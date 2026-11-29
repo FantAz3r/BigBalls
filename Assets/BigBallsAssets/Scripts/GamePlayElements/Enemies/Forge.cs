@@ -59,8 +59,18 @@ public class Forge : Enemy
             ball.EventHandler.Spawn(ball);
 
             Player player = _playerProvider.Player;
-            ball.Mover.SetDirection(new Vector2(player.transform.position.x, player.transform.position.z));
-            ball.transform.rotation = Quaternion.LookRotation(player.transform.position, Vector3.up);
+            if (player == null)
+                continue;
+
+            Vector3 toPlayer = player.transform.position - ball.transform.position;
+            toPlayer.y = 0f;
+
+            if (toPlayer.sqrMagnitude < 0.0001f)
+                toPlayer = ball.transform.forward;
+
+            toPlayer.Normalize();
+            ball.Mover.SetDirection(new Vector2(toPlayer.x, toPlayer.z));
+            ball.transform.rotation = Quaternion.LookRotation(toPlayer, Vector3.up);
         }
     }
 

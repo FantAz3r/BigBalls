@@ -1,7 +1,6 @@
 using BigBalls.GameplayObjects;
 using BigBalls.Services;
 using UnityEngine;
-using UnityEngine.UIElements;
 using VContainer;
 
 public class ReflectCollisionStrategy : ICollisionStrategy
@@ -13,19 +12,19 @@ public class ReflectCollisionStrategy : ICollisionStrategy
     private SoundSpawner _soundSpawner;
     private IPlayerProvider _playerProvider;
 
-    public ReflectCollisionStrategy (bool ifReflectToPlayer = false)
+    public ReflectCollisionStrategy(bool ifReflectToPlayer = false)
     {
         _isReflectToPlayer = ifReflectToPlayer;
     }
 
     [Inject]
-    public void Construct (SoundSpawner soundSpawner, IPlayerProvider playerProvider)
+    public void Construct(SoundSpawner soundSpawner, IPlayerProvider playerProvider)
     {
         _soundSpawner = soundSpawner;
         _playerProvider = playerProvider;
     }
 
-    public bool HandleCollision (Ball ball, Collision collision)
+    public bool HandleCollision(Ball ball, Collision collision)
     {
         if (ball.IsMaterial)
         {
@@ -47,20 +46,26 @@ public class ReflectCollisionStrategy : ICollisionStrategy
         return false;
     }
 
-    public void HandleTrigger (Ball ball, Collider other)
+    public void HandleTrigger(Ball ball, Collider other)
     {
 
     }
 
-    public void ReflectBall (Collision collision, Ball ball)
+    public void ReflectBall(Collision collision, Ball ball)
     {
         if (_isReflectToPlayer)
         {
             if (_playerProvider.Player == null)
                 return;
 
-            Vector3 player = _playerProvider.Player.transform.position;
-            SetDirection(ball, player);
+            Vector3 playerPosition = _playerProvider.Player.transform.position;
+            playerPosition.y = 0;
+
+            Vector3 ballPosition = ball.transform.position;
+            ballPosition.y = 0;
+
+            Vector3 directionToPlayer = (playerPosition - ballPosition).normalized;
+            SetDirection(ball, directionToPlayer);
         }
         else
         {

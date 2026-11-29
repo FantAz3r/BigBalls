@@ -1,6 +1,6 @@
-﻿using System.Collections.Generic;
-using BigBalls.Configs;
+﻿using BigBalls.Configs;
 using BigBalls.Services;
+using System.Collections.Generic;
 using UnityEngine;
 using VContainer;
 
@@ -25,7 +25,7 @@ namespace BigBalls.GameplayObjects
         public Transform MovableObject { get; private set; }
         [field: SerializeField] public Vector2 Direction { get; private set; }
 
-        public MoverPhythics (Stat moveSpeed, Transform movableObject, Rigidbody rigidbody, IEntityConfig playerConfig = null)
+        public MoverPhythics(Stat moveSpeed, Transform movableObject, Rigidbody rigidbody, IEntityConfig playerConfig = null)
         {
             _rigidbody = rigidbody;
             MovableObject = movableObject;
@@ -42,66 +42,67 @@ namespace BigBalls.GameplayObjects
         }
 
         [Inject]
-        public void Construct (IUpdateService updateService, IRaycastService raycastService)
+        public void Construct(IUpdateService updateService, IRaycastService raycastService)
         {
             _updateService = updateService;
             _raycastService = raycastService;
         }
 
-        public void Subscribe () => _updateService.Register(this);
-        public void Unsubscribe () => _updateService.Unregister(this);
+        public void Subscribe() => _updateService.Register(this);
+        public void Unsubscribe() => _updateService.Unregister(this);
 
-        public void SetDirection (Vector2 direction)
+        public void SetDirection(Vector2 direction)
         {
             _target = null;
             Direction = direction;
         }
 
-        public void SetDirection (Vector3 direction)
+        public void SetDirection(Vector3 direction)
         {
             SetDirection(new Vector2(direction.x, direction.z));
         }
 
-        public void SetTarget (Transform target) => _target = target;
+        public void SetTarget(Transform target) => _target = target;
 
-        public void SetReycastInfo (Vector3[] directions, Vector3[] points)
+        public void SetReycastInfo(Vector3[] directions, Vector3[] points)
         {
             _raycastDirections = directions;
             _raycastPoints = points;
         }
-        public void AddModifier (MovementModifier modifier)
+
+        public void AddModifier(MovementModifier modifier)
         {
             _movementModifiers.Add(modifier);
         }
 
-        public void RemoveModifier (MovementModifier modifier)
+        public void RemoveModifier(MovementModifier modifier)
         {
             _movementModifiers.Remove(modifier);
         }
 
-        public void ClearModifiers ()
+        public void ClearModifiers()
         {
             _movementModifiers.Clear();
         }
 
-        public void SetMovableObject (Transform transform) => MovableObject = transform;
+        public void SetMovableObject(Transform transform) => MovableObject = transform;
 
-        public void AddPush (Vector3 pushDirection, float force, float duration = 0.5f)
+        public void AddPush(Vector3 pushDirection, float force, float duration = 0.5f)
         {
             AddModifier(new PushModifier(pushDirection * force, duration));
         }
 
-        public void AddInstantPush (Vector3 pushDirection, float force)
+        public void AddInstantPush(Vector3 pushDirection, float force)
         {
             AddModifier(new InstantPushModifier(pushDirection * force));
         }
 
-        public void AddConstantForce (Vector3 direction, float duration)
+        public void AddConstantForce(Vector3 direction, float duration)
         {
             AddModifier(new ConstantForceModifier(direction, duration));
         }
 
-        public void Tick ()
+        public void Tick()
         {
             if (_rigidbody == null)
                 return;
@@ -138,7 +139,7 @@ namespace BigBalls.GameplayObjects
             }
         }
 
-        public Vector3 GetCurrentVelocity ()
+        public Vector3 GetCurrentVelocity()
         {
             if (_rigidbody == null)
                 return Vector3.zero;
@@ -146,11 +147,11 @@ namespace BigBalls.GameplayObjects
             return _rigidbody.velocity;
         }
 
-        public bool HasActiveModifiers () => _movementModifiers.Count > 0;
+        public bool HasActiveModifiers() => _movementModifiers.Count > 0;
 
-        public void Stop () => _canMove = false;
+        public void Stop() => _canMove = false;
 
-        private void Move (Vector3 moveDirection)
+        private void Move(Vector3 moveDirection)
         {
             Vector3 velocity = moveDirection * _moveSpeed.CurrentValue;
 
@@ -161,7 +162,8 @@ namespace BigBalls.GameplayObjects
 
             _rigidbody.velocity = new Vector3(velocity.x, 0f, velocity.z);
         }
-        private void DrawDirection ()
+
+        private void DrawDirection()
         {
             if (MovableObject == null) return;
 

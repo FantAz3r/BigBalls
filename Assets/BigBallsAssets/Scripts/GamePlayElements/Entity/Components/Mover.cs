@@ -137,5 +137,15 @@ namespace BigBalls.GameplayObjects
                 MovableObject?.Translate(moveDirection * moveStep, Space.World);
             }
         }
+
+        public void AddModifier(MovementModifier modifier)
+        {
+            throw new System.NotImplementedException();
+        }
+
+        public void RemoveModifier(MovementModifier modifier)
+        {
+            throw new System.NotImplementedException();
+        }
     }
 }

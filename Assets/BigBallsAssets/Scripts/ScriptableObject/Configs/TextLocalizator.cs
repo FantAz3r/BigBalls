@@ -343,6 +343,13 @@ namespace BigBalls.Localization
             { Turkish, "Birleşme" },
         };
 
+        private static readonly Dictionary<string, string> SpeedDict = new Dictionary<string, string>
+        {
+            { Russian, "Доп. Скорость" },
+            { English, "Add. Speed" },
+            { Turkish, "Ek. Hız" },
+        };
+
         private static readonly Dictionary<string, string> HitsToProcDict = new Dictionary<string, string>
         {
             { Russian, "Ударов до срабатывания" },
@@ -680,6 +687,7 @@ namespace BigBalls.Localization
         };
 
         public static string ExplosionDamage => GetText(ExplosionDamageDict);
+        public static string Speed => GetText(SpeedDict);
         public static string HitsToProc => GetText(HitsToProcDict);
         public static string SpeedPerKill => GetText(SpeedPerKillDict);
         public static string SplitBalls => GetText(SplitBallsDict);

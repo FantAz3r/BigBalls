@@ -1,7 +1,7 @@
-﻿using System;
-using System.Collections;
-using BigBalls.Configs;
+﻿using BigBalls.Configs;
 using BigBalls.Services;
+using System;
+using System.Collections;
 using UnityEngine;
 using VContainer;
 using Random = UnityEngine.Random;
@@ -26,7 +26,7 @@ namespace BigBalls.GameplayObjects
         private PlayerAttackService _playerAttackService;
         private bool _canShoot = true;
 
-        public Shooter (
+        public Shooter(
             Stat attackSpeed,
             Stat accuracy,
             Cannon cannon,
@@ -41,7 +41,11 @@ namespace BigBalls.GameplayObjects
         public event Action Shooted;
 
         [Inject]
-        public void Construct (ICoroutineRunner coroutineRunner, PlayerAttackService playerAttackService, InputServiceAdapter inputServiceAdapter, SoundSpawner soundSpawner)
+        public void Construct(
+            ICoroutineRunner coroutineRunner,
+            PlayerAttackService playerAttackService,
+            InputServiceAdapter inputServiceAdapter,
+            SoundSpawner soundSpawner)
         {
             _playerAttackService = playerAttackService;
             _coroutineRunner = coroutineRunner;
@@ -49,23 +53,23 @@ namespace BigBalls.GameplayObjects
             _soundSpawner = soundSpawner;
         }
 
-        public void SetCannon (Cannon cannon)
+        public void SetCannon(Cannon cannon)
         {
             _cannon = cannon;
         }
 
-        public void Subscribe ()
+        public void Subscribe()
         {
             _canShoot = true;
             _inputService.Attack += HandleShoot;
         }
 
-        public void StartShoot ()
+        public void StartShoot()
         {
             _shootRoutine = _coroutineRunner?.StartCoroutine(ShootRoutine());
         }
 
-        public void Unsubscribe ()
+        public void Unsubscribe()
         {
             if (_coroutineRunner != null && _coroutineRunner is UnityEngine.Object obj && obj != null && _shootRoutine != null)
             {
@@ -82,7 +86,7 @@ namespace BigBalls.GameplayObjects
             _inputService.Attack -= HandleShoot;
         }
 
-        public void Shoot (Ball ball)
+        public void Shoot(Ball ball)
         {
             Vector3 forward = _cannon.FirePoint.forward;
 
@@ -103,7 +107,7 @@ namespace BigBalls.GameplayObjects
                 _cannon.Particle.Play();
         }
 
-        private IEnumerator ShootRoutine (Ball @ball = null)
+        private IEnumerator ShootRoutine(Ball @ball = null)
         {
             while (_canShoot)
             {
@@ -121,7 +125,7 @@ namespace BigBalls.GameplayObjects
             }
         }
 
-        private void HandleShoot ()
+        private void HandleShoot()
         {
             if (_canShoot && _playerAttackService.IsAutoAttack == false)
             {
@@ -129,7 +133,7 @@ namespace BigBalls.GameplayObjects
             }
         }
 
-        private IEnumerator ShootAllBalls ()
+        private IEnumerator ShootAllBalls()
         {
             _canShoot = false;
 

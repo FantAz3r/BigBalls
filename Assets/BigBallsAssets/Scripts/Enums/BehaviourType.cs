@@ -22,6 +22,7 @@
         Split,
         Golden,
         Phantom,
-        Snow
+        Snow,
+        RustySkates,
     }
 }
