@@ -32,7 +32,7 @@ public class SquashOnShot : MonoBehaviour
             _shooter.Shooted -= OnShooted;
     }
 
-    private void OnShooted()
+    private void OnShooted(Ball _)
     {
         if (_enabled == false)
             return;

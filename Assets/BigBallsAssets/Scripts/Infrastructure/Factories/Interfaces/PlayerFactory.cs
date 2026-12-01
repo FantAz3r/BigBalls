@@ -95,7 +95,7 @@ namespace BigBalls.Factories
             DeathSubscribe();
 
             _louseService.SetLouseReason(deathHandler);
-            _player.Construct(playerID, deathHandler);
+            _player.Construct(playerID, deathHandler, statHolder);
 
             _uIFactory.Get<HUD>(WindowType.HUD).PlayerHealthViewer.Init(statHolder[StatType.Health]);
             _uIFactory.Get<HUD>(WindowType.HUD).PlayerExperienceViewer.Init(_playerExperience);

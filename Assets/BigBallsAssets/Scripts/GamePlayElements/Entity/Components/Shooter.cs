@@ -15,9 +15,9 @@ namespace BigBalls.GameplayObjects
 
         private readonly Vector3 _fireOffset = new Vector3(0.5f, 0.5f, 0.5f);
         private readonly IBallContainer _ballContainer;
-        private readonly WaitForSeconds _attackDelay;
 
         private Stat _accuracy;
+        private Stat _attackDelay;
         private Cannon _cannon;
         private Coroutine _shootRoutine;
         private ICoroutineRunner _coroutineRunner;
@@ -32,13 +32,15 @@ namespace BigBalls.GameplayObjects
             Cannon cannon,
             IBallContainer ballContainer)
         {
-            _attackDelay = new WaitForSeconds(1 / attackSpeed.CurrentValue);
+            _attackDelay = attackSpeed;
             _cannon = cannon;
             _ballContainer = ballContainer;
             _accuracy = accuracy;
         }
 
-        public event Action Shooted;
+        public event Action<Ball> Shooted;
+        public event Action StartShooted;
+        public event Action StopShooted;
 
         [Inject]
         public void Construct(
@@ -100,29 +102,52 @@ namespace BigBalls.GameplayObjects
             ball.transform.position = _cannon.FirePoint.position;
             ball.transform.rotation = _cannon.FirePoint.rotation * deviation;
 
-            Shooted?.Invoke();
+            Shooted?.Invoke(ball);
             _soundSpawner.Spawn(SoundType.ShootBall);
 
             if (_cannon.Particle != null)
                 _cannon.Particle.Play();
         }
 
-        private IEnumerator ShootRoutine(Ball @ball = null)
+        private IEnumerator ShootRoutine (Ball @ball = null)
         {
+            bool isShooting = false;
+
             while (_canShoot)
             {
                 if (_playerAttackService.IsAutoAttack)
                 {
-                    yield return _attackDelay;
-
                     if (_ballContainer.TryGetNextBullet(out Ball ballForShoot))
                     {
+                        if (isShooting == false)
+                        {
+                            isShooting = true;
+                            StartShooted?.Invoke();
+                        }
+
                         Shoot(ballForShoot);
+                        yield return new WaitForSeconds(1f / _attackDelay.CurrentValue);
+                    }
+                    else
+                    {
+                        if (isShooting)
+                        {
+                            yield return new WaitForSeconds(1f / _attackDelay.CurrentValue);
+                            isShooting = false;
+                            StopShooted?.Invoke();
+                        }
+                        else
+                        {
+                            yield return new WaitForSeconds(1f / _attackDelay.CurrentValue);
+                        }
                     }
                 }
 
                 yield return null;
             }
+
+            if (isShooting)
+                StopShooted?.Invoke();
         }
 
         private void HandleShoot()
@@ -136,16 +161,20 @@ namespace BigBalls.GameplayObjects
         private IEnumerator ShootAllBalls()
         {
             _canShoot = false;
+            StartShooted?.Invoke();
+
+            WaitForSeconds wait = new WaitForSeconds(1f / _attackDelay.CurrentValue);
 
             for (int i = 0; i < MaxBallCount; i++)
             {
                 if (_ballContainer.TryGetNextBullet(out Ball ball))
                 {
                     Shoot(ball);
-                    yield return _attackDelay;
+                    yield return wait;
                 }
             }
 
+            StopShooted?.Invoke();
             _canShoot = true;
         }
     }

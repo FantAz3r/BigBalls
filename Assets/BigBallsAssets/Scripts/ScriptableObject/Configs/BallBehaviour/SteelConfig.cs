@@ -23,7 +23,7 @@ public class SteelConfig : EffectConfig
 
         return new List<ItemStat>()
             {
-                new ItemStat(TextLocalizator.DamageMultiply, GetDamageMultiply(level), GetDamageMultiply(nextLevel))
+                new ItemStat(TextLocalizator.DamageMultiply, GetDamageMultiply(level), GetDamageMultiply(nextLevel), true)
             };
     }
 }

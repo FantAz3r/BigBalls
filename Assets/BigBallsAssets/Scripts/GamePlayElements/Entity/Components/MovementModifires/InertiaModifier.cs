@@ -33,12 +33,13 @@ public class InertiaModifier : MovementModifier
             return _currentVelocity;
         }
 
-        float alpha = Mathf.Clamp01(Time.fixedDeltaTime / _slideDuration);
-        _currentVelocity = Vector3.Lerp(_currentVelocity, desiredVelocity, alpha);
+        float distance = Vector3.Distance(_currentVelocity, desiredVelocity);
+        float maxDelta = distance / Mathf.Max(_slideDuration, 0.0001f) * Time.fixedDeltaTime;
+
+        _currentVelocity = Vector3.MoveTowards(_currentVelocity, desiredVelocity, maxDelta);
 
         if (_currentVelocity.sqrMagnitude < 0.0001f)
             _currentVelocity = Vector3.zero;
-
         return _currentVelocity;
     }
 }

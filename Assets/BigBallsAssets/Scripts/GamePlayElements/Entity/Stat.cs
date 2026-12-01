@@ -1,4 +1,5 @@
 ﻿using System;
+using UnityEngine;
 
 namespace BigBalls.GameplayObjects
 {
@@ -15,7 +16,6 @@ namespace BigBalls.GameplayObjects
                 throw new InvalidOperationException(nameof(startMaxValue));
 
             Type = statType;
-
             MinValue = minValue;
             StartMaxValue = startMaxValue;
             StartCurrentValue = MathF.Min(startCurrentValue, StartMaxValue);
@@ -30,6 +30,7 @@ namespace BigBalls.GameplayObjects
         public event Action Unimmuned;
         public event Action ValueIncreased;
 
+        public StatsVisitor StatsVisitor { get; private set; }
         public bool CanReduce { get; private set; } = true;
         public bool CanExceedMaxValue { get; private set; }
 
@@ -56,6 +57,7 @@ namespace BigBalls.GameplayObjects
 
             ValueChanged?.Invoke(this);
             ValueIncreased?.Invoke();
+
             return actualAdd;
         }
 

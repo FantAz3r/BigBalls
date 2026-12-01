@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using BigBalls.Configs;
@@ -86,7 +85,7 @@ namespace BigBalls.GameplayObjects
         private void OnEnable ()
         {
             IsMaterial = Config.IsMaterial;
-            MakeGhost(IsMaterial);
+            MakeGhost(IsMaterial == false);
             transform.position = new Vector3(transform.position.x, 0.5f, transform.position.y);
 
             if (EffectBehaviours != null && EffectBehaviours.Count > 0)
@@ -137,15 +136,15 @@ namespace BigBalls.GameplayObjects
             }
         }
 
-        public void MakeGhost (bool isMaterial)
+        public void MakeGhost (bool isGhost)
         {
-            IsMaterial = isMaterial;
+            IsMaterial = isGhost == false;
 
             if (_body != null)
             {
-                _body.excludeLayers = IsMaterial == false
-                    ? _body.excludeLayers | _enemyLayers
-                    : _body.excludeLayers & ~_enemyLayers;
+                _body.excludeLayers = IsMaterial
+                    ? _body.excludeLayers & ~_enemyLayers
+                    : _body.excludeLayers | _enemyLayers;
             }
         }
 
@@ -172,11 +171,9 @@ namespace BigBalls.GameplayObjects
         {
             CanReturnToBag = canReturnToBag;
 
-            if(Config.IsPlayerBall)
+            if (Config.IsPlayerBall)
                 _body.excludeLayers = canReturnToBag ? _body.excludeLayers & ~_playerLayer : _body.excludeLayers | _playerLayer;
         }
-
-        public void SetIsMaterial (bool isMaterial) => IsMaterial = isMaterial;
 
         public void ClearCollisionStrategies ()
         {

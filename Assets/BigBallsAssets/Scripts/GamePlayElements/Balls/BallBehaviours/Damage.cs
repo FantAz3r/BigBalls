@@ -8,7 +8,6 @@ namespace BigBalls.GameplayObjects
     public class Damage : EffectBehaviour
     {
         private readonly DamageConfig _config;
-        private IDamageService _damageService;
         private SoundSpawner _soundSpawner;
         private IEntityRepository _entityRepository;
 
@@ -20,7 +19,6 @@ namespace BigBalls.GameplayObjects
         [Inject]
         public void Construct (IDamageService damageService, SoundSpawner soundSpawner, IEntityRepository entityRepository)
         {
-            _damageService = damageService;
             _soundSpawner = soundSpawner;
             _entityRepository = entityRepository;
         }

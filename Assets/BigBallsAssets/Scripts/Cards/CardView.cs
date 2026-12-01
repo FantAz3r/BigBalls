@@ -49,9 +49,6 @@ public class CardView : ButtonClickHandler, IPointerEnterHandler, IPointerExitHa
     private List<StatTextHolder> _statTextHolders = new();
     private SoundSpawner _soundSpawner;
 
-    private RectTransform _rectTransform;
-    private Vector2 _restAnchoredPos;
-    private bool _isHovered;
     private bool _isAnimating;
 
 
@@ -69,11 +66,6 @@ public class CardView : ButtonClickHandler, IPointerEnterHandler, IPointerExitHa
         _statTextHolder = resourceLoader.Load<StatTextHolder>();
     }
 
-    private void Awake ()
-    {
-        _rectTransform = transform as RectTransform;
-    }
-
     private void OnEnable ()
     {
         transform.localScale = Vector3.one;
@@ -81,7 +73,6 @@ public class CardView : ButtonClickHandler, IPointerEnterHandler, IPointerExitHa
         if (_canvasGroup != null)
             _canvasGroup.alpha = 1f;
 
-        _isHovered = false;
         _isAnimating = false;
     }
 
@@ -99,9 +90,9 @@ public class CardView : ButtonClickHandler, IPointerEnterHandler, IPointerExitHa
         _name.text = card.Name;
         _level.text = card.HasPlayer ? (card.Level + 1).ToString() : TextLocalizator.New;
         _toggle.isOn = card.HasPlayer == false;
-        _descrioptionPanel.gameObject.SetActive(card.HasPlayer == false);
+        _descrioptionPanel.SetActive(card.HasPlayer == false);
 
-        _advButton.gameObject.SetActive(_advServise.CanShowRewardADV(CardReward));
+        _advButton.SetActive(_advServise.CanShowRewardADV(CardReward));
         _advButton.SetRewardAction(SelectCard, CardReward);
 
         _descrioptionText.text = card.Description;
@@ -131,7 +122,6 @@ public class CardView : ButtonClickHandler, IPointerEnterHandler, IPointerExitHa
             _canvasGroup.DOKill();
 
         _isAnimating = true;
-        _isHovered = false;
 
         transform.localScale = Vector3.one * _appearStartScale;
 
@@ -160,7 +150,6 @@ public class CardView : ButtonClickHandler, IPointerEnterHandler, IPointerExitHa
             _canvasGroup.DOKill();
 
         _isAnimating = true;
-        _isHovered = false;
 
         Sequence seq = DOTween.Sequence()
             .SetUpdate(true);
@@ -180,7 +169,6 @@ public class CardView : ButtonClickHandler, IPointerEnterHandler, IPointerExitHa
 
     public void OnPointerEnter (PointerEventData eventData)
     {
-        _isHovered = true;
 
         if (_isAnimating)
             return;
@@ -190,7 +178,6 @@ public class CardView : ButtonClickHandler, IPointerEnterHandler, IPointerExitHa
 
     public void OnPointerExit (PointerEventData eventData)
     {
-        _isHovered = false;
 
         if (_isAnimating)
             return;

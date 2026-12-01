@@ -28,7 +28,7 @@ public class BlizzardConfig : EffectConfig
         return new List<ItemStat>
         {
             new ItemStat(TextLocalizator.FreezeDuration, GetFreezeDuration(level), GetFreezeDuration(next)),
-            new ItemStat(TextLocalizator.Radius, GetRadius(level),GetRadius(next))
+            new ItemStat(TextLocalizator.Radius, GetRadius(level), GetRadius(next))
         };
     }
 }

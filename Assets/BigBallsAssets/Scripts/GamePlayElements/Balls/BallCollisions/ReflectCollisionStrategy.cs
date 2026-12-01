@@ -43,12 +43,16 @@ public class ReflectCollisionStrategy : ICollisionStrategy
             ball.SetCanReturnToBag(true);
         }
 
+        if (collision.gameObject.TryGetComponent<FrontWall>(out _))
+        {
+            ball.EventHandler.TopWallHit(ball);
+        }
+
         return false;
     }
 
     public void HandleTrigger(Ball ball, Collider other)
     {
-
     }
 
     public void ReflectBall(Collision collision, Ball ball)

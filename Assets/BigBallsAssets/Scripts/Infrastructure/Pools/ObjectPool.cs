@@ -21,11 +21,17 @@ public class ObjectPool<T> : ObjectPoolBase, IObjectPool<T> where T : Component
 
     public T Get ()
     {
+        if (_positionInHierarchy == null)
+            return null;
+
         return Get(Vector3.zero, Quaternion.identity, _positionInHierarchy.transform);
     }
 
     public T Get (Vector3 position)
     {
+        if (_positionInHierarchy == null)
+            return null;
+
         return Get(position, Quaternion.identity, _positionInHierarchy.transform);
     }
 

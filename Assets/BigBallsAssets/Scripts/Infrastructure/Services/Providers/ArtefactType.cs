@@ -5,4 +5,11 @@
     Magnet,
     Horn,
     VimpireKnife,
+    RustySkates,
+    Boomerang,
+    HunterCompass,
+    GlassCannon,
+    LeadBoots,
+    Metronome,
+    GreedyChest,
 }

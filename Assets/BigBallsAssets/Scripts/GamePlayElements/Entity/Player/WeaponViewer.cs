@@ -76,7 +76,7 @@ public class WeaponViewer : MonoBehaviour
             if (cannon.WeaponType == weapon.WeaponConfig.Cannon.WeaponType)
             {
                 WeaponModel = weapon;
-                cannon.gameObject.SetActive(true);
+                cannon.Enable();
                 _playerCardHolder.AddItem(weapon);
                 _shooter.SetCannon(cannon);
                 CurrentCannon = cannon;

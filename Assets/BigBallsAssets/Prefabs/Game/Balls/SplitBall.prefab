@@ -1011,6 +1011,7 @@ GameObject:
   - component: {fileID: 1058083665175991319}
   - component: {fileID: 4810966042591279912}
   - component: {fileID: -9043163211391600801}
+  - component: {fileID: 2551670654347611757}
   m_Layer: 8
   m_Name: SplitBall
   m_TagString: Untagged
@@ -1179,6 +1180,27 @@ MonoBehaviour:
   _scaleMultiplier: {x: 1, y: 1, z: 2}
   _returnDuration: 0.15
   _self: {fileID: 1561185665082181461}
+--- !u!135 &2551670654347611757
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5237651094254933684}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.43923607
+  m_Center: {x: 0, y: 0, z: -0.000000029802322}
 --- !u!1 &5864109854355582433
 GameObject:
   m_ObjectHideFlags: 0

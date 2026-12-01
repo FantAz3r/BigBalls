@@ -43,7 +43,7 @@ public class PhantomConfig : EffectConfig
 
         return new List<ItemStat>()
         {
-            new ItemStat(TextLocalizator.SpeedPerKill, GetSpeedBonusPerKill(level) * 100f, GetSpeedBonusPerKill(next) * 100f, true),
+            new ItemStat(TextLocalizator.SpeedPerKill, GetSpeedBonusPerKill(level), GetSpeedBonusPerKill(next), true),
             new ItemStat(TextLocalizator.HitsToProc,  GetHitsToProc(level), GetHitsToProc(next)),
             new ItemStat(TextLocalizator.DamageMultiply,  CurseDamageMultiplier)
         };

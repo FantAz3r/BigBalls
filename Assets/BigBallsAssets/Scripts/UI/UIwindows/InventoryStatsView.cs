@@ -114,7 +114,7 @@ public class InventoryStatsView : MonoBehaviour
             foreach (var item in card.GetStatsText(true))
             {
                 StatTextHolder statTextHolder = Instantiate(_statTextHolder, _statsParent);
-                statTextHolder.RenderText(item);
+                statTextHolder.RenderText(item, true);
                 _statTextHolders.Add(statTextHolder);
             }
         }

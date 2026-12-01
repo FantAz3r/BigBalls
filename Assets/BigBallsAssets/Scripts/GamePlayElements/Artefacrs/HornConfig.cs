@@ -24,7 +24,7 @@ public class HornConfig : EffectConfig
 
         return new List<ItemStat>()
         {
-            new ItemStat(TextLocalizator.DamageMultiply, GetDamage(level), GetDamage(nextLevel)),
+            new ItemStat(TextLocalizator.DamageMultiply, GetDamage(level), GetDamage(nextLevel), true),
         };
     }
 }

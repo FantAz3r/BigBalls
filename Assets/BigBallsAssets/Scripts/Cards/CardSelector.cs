@@ -14,6 +14,7 @@ public class CardSelector
     private readonly BallRepository _ballsRepository;
     private readonly ArtefactsRepository _artefactsRepository;
     private PlayerCardHolder _playerCardHolder;
+    private HashSet<ICardModel> _lastShownCards = new();
 
     private readonly Dictionary<Rarity, float> _rarityChances = new()
     {
@@ -43,13 +44,28 @@ public class CardSelector
 
         List<ICardModel> availableCards = GetAvailableModels();
 
-        if (availableCards.Count == 0)
+        var filtered = availableCards
+            .Where(card => !_lastShownCards.Contains(card))
+            .ToList();
+
+        if (filtered.Count < CardsPerSelect)
+        {
+            var fallback = availableCards
+                .Where(card => _lastShownCards.Contains(card))
+                .ToList();
+
+            filtered.AddRange(fallback);
+        }
+
+        if (filtered.Count == 0)
             throw new ArgumentNullException(nameof(availableCards));
 
-        int countToSelect = Math.Min(CardsPerSelect, availableCards.Count);
-        var shuffledModels = availableCards.OrderBy(x => Guid.NewGuid()).ToList();
+        int countToSelect = Math.Min(CardsPerSelect, filtered.Count);
+        var shuffledModels = filtered.OrderBy(x => Guid.NewGuid()).ToList();
 
         _currentCards = SelectCardsByRarityChance(shuffledModels, countToSelect);
+        _lastShownCards = new HashSet<ICardModel>(_currentCards);
+
         return _currentCards;
     }
 

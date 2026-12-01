@@ -46,6 +46,7 @@ GameObject:
   - component: {fileID: 4810966042591279912}
   - component: {fileID: -8469640473421416041}
   - component: {fileID: 6636749876448557044}
+  - component: {fileID: 8042447645297282607}
   m_Layer: 8
   m_Name: IceBall
   m_TagString: Untagged
@@ -132,12 +133,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c9d79a003a72fb643ba16ef86dd9b475, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _playerLayer:
-    serializedVersion: 2
-    m_Bits: 4096
+  _body: {fileID: 6636749876448557044}
   <Config>k__BackingField: {fileID: 11400000, guid: 877adf4a5fe0c8d4f80d21a12cff8164,
     type: 2}
   <Particle>k__BackingField: {fileID: 0}
+  <TriggerCollider>k__BackingField: {fileID: 0}
 --- !u!54 &4810966042591279912
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -197,6 +197,27 @@ SphereCollider:
     m_Bits: 0
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.43923607
+  m_Center: {x: 0, y: 0, z: -0.000000029802322}
+--- !u!135 &8042447645297282607
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5237651094254933684}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3

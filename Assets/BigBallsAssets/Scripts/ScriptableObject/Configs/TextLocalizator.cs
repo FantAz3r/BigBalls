@@ -343,6 +343,68 @@ namespace BigBalls.Localization
             { Turkish, "Birleşme" },
         };
 
+        private static readonly Dictionary<string, string> MaxStacksDict = new Dictionary<string, string>
+        {
+            { Russian, "Максимум стаков" },
+            { English, "Max stacks" },
+            { Turkish, "Maksimum yığınlar" },
+        };
+
+        private static readonly Dictionary<string, string> DamagePerLootDict = new Dictionary<string, string>
+        {
+            { Russian, "Урон за ресурс" },
+            { English, "Damage per item" },
+            { Turkish, "Ürün başına hasar" },
+        };
+
+        private static readonly Dictionary<string, string> LootBonusDict = new Dictionary<string, string>
+        {
+            { Russian, "Доп. добыча" },
+            { English, "Add. Loot" },
+            { Turkish, "Ek madencilik" },
+        };
+
+        private static readonly Dictionary<string, string> AttackSpeedDict = new Dictionary<string, string>
+        {
+            { Russian, "Скорость стрельбы" },
+            { English, "Fire rate" },
+            { Turkish, "Yangın oranı" },
+        };
+
+        private static readonly Dictionary<string, string> StackDelayDict = new Dictionary<string, string>
+        {
+            { Russian, "Время 1 стака" },
+            { English, "Stack delay" },
+            { Turkish, "1 yığın süresi" },
+        };
+
+        private static readonly Dictionary<string, string> BreakChanceDict = new Dictionary<string, string>
+        {
+            { Russian, "Шанс разрушения" },
+            { English, "Break chance" },
+            { Turkish, "Şansı kırmak" },
+        };
+        private static readonly Dictionary<string, string> RedirectionsDict = new Dictionary<string, string>
+        {
+            { Russian, "Перенаправления" },
+            { English, "Redirections" },
+            { Turkish, "Yönlendirmeler" },
+        };
+
+        private static readonly Dictionary<string, string> TimeoutDict = new Dictionary<string, string>
+        {
+            { Russian, "Время ожидания" },
+            { English, "Timeout" },
+            { Turkish, "Zaman aşımı" },
+        };
+
+        private static readonly Dictionary<string, string> SlideDurationDict = new Dictionary<string, string>
+        {
+            { Russian, "Время скольжения" },
+            { English, "Slide Duration" },
+            { Turkish, "Slayt Süresi" },
+        };
+
         private static readonly Dictionary<string, string> SpeedDict = new Dictionary<string, string>
         {
             { Russian, "Доп. Скорость" },
@@ -665,6 +727,13 @@ namespace BigBalls.Localization
             { Turkish, "Sev" },
         };
 
+        private static readonly Dictionary<string, string> BallReloadDict = new Dictionary<string, string>
+        {
+            { Russian, "Перезарядка шара" },
+            { English, "Ball reload" },
+            { Turkish, "Topu yeniden yükle" },
+        };
+
         private static readonly Dictionary<string, string> YourBestScoreDict = new Dictionary<string, string>
         {
             { Russian, "ВАШ ЛУЧШИЙ СЧЕТ" },
@@ -687,6 +756,16 @@ namespace BigBalls.Localization
         };
 
         public static string ExplosionDamage => GetText(ExplosionDamageDict);
+        public static string DamagePerLoot => GetText(DamagePerLootDict);
+        public static string LootBonus => GetText(LootBonusDict);
+        public static string StackDelay => GetText(StackDelayDict);
+        public static string MaxStacks => GetText(MaxStacksDict);
+        public static string AttackSpeed => GetText(AttackSpeedDict);
+        public static string Timeout => GetText(TimeoutDict);
+        public static string BallReload => GetText(BallReloadDict);
+        public static string BreakChance => GetText(BreakChanceDict);
+        public static string Redirections => GetText(RedirectionsDict);
+        public static string SlideDuration => GetText(SlideDurationDict);
         public static string Speed => GetText(SpeedDict);
         public static string HitsToProc => GetText(HitsToProcDict);
         public static string SpeedPerKill => GetText(SpeedPerKillDict);

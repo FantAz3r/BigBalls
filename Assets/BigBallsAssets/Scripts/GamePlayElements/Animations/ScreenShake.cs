@@ -63,7 +63,7 @@ public class ScreenShake : MonoBehaviour
         }
     }
 
-    private void OnShot()
+    private void OnShot(Ball _)
     {
         if (_onShot)
             Shake(_shotIntensity, _shotDuration, _shotFrequency);

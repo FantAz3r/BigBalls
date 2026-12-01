@@ -18,6 +18,9 @@ namespace BigBalls.GameplayObjects
 
         private IInputService _inputService;
         private IUpdateService _updateService;
+
+        private bool _lateralMovementBlocked;
+        private Vector2 _lastRawDirection;
         public PlayerMover (EntityRotator rotator, IMover mover)
         {
             _rotator = rotator;
@@ -58,7 +61,22 @@ namespace BigBalls.GameplayObjects
             _inputService.RotateDirectionSeted -= OnRotate;
         }
 
+        public void BlockSideMove (bool isBlock)
+        {
+            if (_lateralMovementBlocked == isBlock)
+                return;
+
+            _lateralMovementBlocked = isBlock;
+            ApplyDirection(_lastRawDirection);
+        }
+
         private void OnMove (Vector2 direction)
+        {
+            _lastRawDirection = direction;
+            ApplyDirection(direction);
+        }
+
+        private void ApplyDirection (Vector2 direction)
         {
             Vector3 mainDirection = new Vector3(direction.normalized.x, 0, direction.normalized.y);
             Vector3 leftDirection = Quaternion.Euler(0, -_reycastAngle, 0) * mainDirection;
@@ -69,7 +87,13 @@ namespace BigBalls.GameplayObjects
             _raycastDirections[2] = rightDirection;
 
             _mover.SetReycastInfo(_raycastDirections, _raycastPoints);
-            _mover.SetDirection(direction);
+
+            Vector2 result = direction;
+
+            if (_lateralMovementBlocked)
+                result.x = 0f;
+
+            _mover.SetDirection(result);
         }
 
         private void OnRotate (Vector2 cursorScreenPos)

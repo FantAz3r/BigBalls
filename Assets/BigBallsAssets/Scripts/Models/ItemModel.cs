@@ -127,28 +127,21 @@ namespace BigBalls.StaticData
 
         protected virtual List<ItemStat> GetStats () => null;
 
-        public List<List<string>> GetStatsText (bool isViewNextLevel)
+        public List<ItemStat> GetStatsText (bool isViewNextLevel)
         {
             var stats = GetStats();
-            var table = new List<List<string>>();
 
             if (stats == null || stats.Count == 0)
-                return table;
+                return new List<ItemStat>();
 
+            if (isViewNextLevel)
+                return stats;
+
+            var result = new List<ItemStat>(stats.Count);
             foreach (var stat in stats)
-            {
-                if (isViewNextLevel)
-                {
-                    string nextValue = stat.NextValue.ToString();
-                    table.Add(new List<string> { stat.Name, stat.Value.ToString(), nextValue });
-                }
-                else
-                {
-                    table.Add(new List<string> { stat.Name, stat.Value.ToString(), string.Empty });
-                }
-            }
+                result.Add(new ItemStat(stat.Name, stat.Value, 0f, stat.IsPercent));
 
-            return table;
+            return result;
         }
 
         private string OnCorrectLanguage (string ru, string en, string tr)

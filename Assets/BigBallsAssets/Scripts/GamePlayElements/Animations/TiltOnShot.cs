@@ -36,7 +36,7 @@ public class TiltOnShot : MonoBehaviour
             _shooter.Shooted -= OnShooted;
     }
 
-    private void OnShooted()
+    private void OnShooted(Ball _)
     {
         if (!_enabled)
             return;

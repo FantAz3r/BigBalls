@@ -36,7 +36,7 @@ public class VimpireKnife : EffectBehaviour
         _damageService = damageService;
     }
 
-    private void OnShoot ()
+    private void OnShoot (Ball _)
     {
         _damageService.ApplySelfDamage(_playerProvider.Player, _config.DamagePerShot);
     }

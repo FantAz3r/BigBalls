@@ -1,4 +1,5 @@
-﻿using BigBalls.GameplayObjects;
+﻿using System.Collections.Generic;
+using BigBalls.GameplayObjects;
 
 public interface IEntityRepository
 {
@@ -6,4 +7,8 @@ public interface IEntityRepository
     StatHolder GetStatHolder(IEntity entity);
     ComponentContainer GetContainer(IEntity entity);
     void Add(IEntity entity, StatHolder statHolder, ComponentContainer componentContainer);
+    List<Ball> GetPlayerBalls ();
+    List<Ball> GetEnemyBalls ();
+    List<Ball> GetAllBalls ();
+    List<Enemy> GetAllEnemies ();
 }

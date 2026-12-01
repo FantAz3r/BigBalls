@@ -32,9 +32,9 @@ public class ElasticBandConfig : EffectConfig
 
         return new List<ItemStat>()
         {
-            new ItemStat(TextLocalizator.MaxMoveSpeedMultiplyer, GetStartMoveSpeed(level), GetStartMoveSpeed(nextLevel)),
-            new ItemStat(TextLocalizator.AddMoveSpeedPerHit, GetSpeedMyltiplyer(level), GetSpeedMyltiplyer(nextLevel)),
-            new ItemStat(TextLocalizator.StartBallMoveSpeed, StartBallMoveSpeed)
+            new ItemStat(TextLocalizator.AddMoveSpeedPerHit , GetStartMoveSpeed(level), GetStartMoveSpeed(nextLevel), true),
+            new ItemStat(TextLocalizator.MaxMoveSpeedMultiplyer, GetSpeedMyltiplyer(level), GetSpeedMyltiplyer(nextLevel), true),
+            new ItemStat(TextLocalizator.StartBallMoveSpeed, StartBallMoveSpeed, true)
         };
     }
 }

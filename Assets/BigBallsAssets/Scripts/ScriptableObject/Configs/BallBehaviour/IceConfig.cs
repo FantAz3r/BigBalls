@@ -36,7 +36,7 @@ namespace BigBalls.StaticData
             return new List<ItemStat>()
             {
                 new ItemStat(TextLocalizator.FreezeDuration, GetFreezeDuration(level), GetFreezeDuration(nextLevel)),
-                new ItemStat(TextLocalizator.SlowPercent, GetSlowPercent(level), GetSlowPercent(nextLevel)),
+                new ItemStat(TextLocalizator.SlowPercent, GetSlowPercent(level), GetSlowPercent(nextLevel), true),
                 new ItemStat(TextLocalizator.ArmorReduction, GetArmorReduction(level), GetArmorReduction(nextLevel))
             };
         }

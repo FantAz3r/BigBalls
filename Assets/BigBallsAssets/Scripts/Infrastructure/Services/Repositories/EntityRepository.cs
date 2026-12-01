@@ -16,9 +16,7 @@ public class EntityRepository : IEntityRepository
     public void Remove (IEntity entity)
     {
         if (_entities.ContainsKey(entity))
-        {
             _entities.Remove(entity);
-        }
     }
 
     public StatHolder GetStatHolder (IEntity entity)
@@ -31,5 +29,51 @@ public class EntityRepository : IEntityRepository
     {
         _entities.TryGetValue(entity, out (StatHolder StatHolder, ComponentContainer Container) statHolder);
         return statHolder.Container;
+    }
+
+
+    public List<Ball> GetAllBalls ()
+    {
+        List<Ball> balls = new List<Ball>();
+
+        foreach (var entity in _entities.Keys)
+            if (entity is Ball ball)
+                balls.Add(ball);
+
+        return balls;
+    }
+
+    public List<Ball> GetPlayerBalls ()
+    {
+        List<Ball> balls = new List<Ball>();
+
+        foreach (var entity in _entities.Keys)
+            if (entity is Ball ball && ball.Config.IsPlayerBall)
+                balls.Add(ball);
+
+        return balls;
+    }
+
+    public List<Ball> GetEnemyBalls ()
+    {
+        List<Ball> balls = new List<Ball>();
+
+        foreach (var entity in _entities.Keys)
+            if (entity is Ball ball && ball.Config.IsPlayerBall == false)
+                balls.Add(ball);
+
+        return balls;
+    }
+
+
+    public List<Enemy> GetAllEnemies ()
+    {
+        List<Enemy> enemies = new List<Enemy>();
+
+        foreach (var entity in _entities.Keys)
+            if (entity is Enemy enemy)
+                enemies.Add(enemy);
+
+        return enemies;
     }
 }

@@ -23,6 +23,7 @@ namespace BigBalls.GameplayObjects
         public PlayerAnimator PlayerAnimator { get; private set; }
         public Transform Transform => transform;
         public EntityEventHandler EventHandler { get; private set; }
+        public StatHolder StatHolder { get; private set; }
 
         public Collider TriggerCollider => throw new System.NotImplementedException();
 
@@ -37,10 +38,11 @@ namespace BigBalls.GameplayObjects
             DeathHandler?.Unsubscribe();
         }
 
-        public void Construct(int id, HealthHandler<Player> playerDeathHandler)
+        public void Construct(int id, HealthHandler<Player> playerDeathHandler, StatHolder statHolder)
         {
             Id = id;
             DeathHandler = playerDeathHandler;
+            StatHolder = statHolder;
         }
     }
 }

@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 1058083665175991319}
   - component: {fileID: 4810966042591279912}
   - component: {fileID: -9043163211391600801}
+  - component: {fileID: -1130468036338735013}
   m_Layer: 8
   m_Name: GroundBall
   m_TagString: Untagged
@@ -121,12 +122,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c9d79a003a72fb643ba16ef86dd9b475, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _playerLayer:
-    serializedVersion: 2
-    m_Bits: 4096
+  _body: {fileID: 3681188566611527495}
   <Config>k__BackingField: {fileID: 11400000, guid: d6e906da70445b448ab701a7de0579d9,
     type: 2}
   <Particle>k__BackingField: {fileID: 0}
+  <TriggerCollider>k__BackingField: {fileID: 0}
 --- !u!54 &4810966042591279912
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -170,6 +170,27 @@ MonoBehaviour:
   _scaleMultiplier: {x: 1, y: 1, z: 2}
   _returnDuration: 0.15
   _self: {fileID: 1561185665082181461}
+--- !u!135 &-1130468036338735013
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5237651094254933684}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.5
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &8205130410551416584
 PrefabInstance:
   m_ObjectHideFlags: 0

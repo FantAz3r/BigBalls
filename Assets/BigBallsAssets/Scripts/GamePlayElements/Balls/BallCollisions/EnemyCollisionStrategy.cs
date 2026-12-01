@@ -45,8 +45,6 @@ public class EnemyCollisionStrategy : ICollisionStrategy
             OnHit(sunOrb, ball);
         }
 
-
-        ball.EventHandler.Hit();
         return false;
     }
 
@@ -56,24 +54,39 @@ public class EnemyCollisionStrategy : ICollisionStrategy
 
         if (statHolder.TryGetStat(out Stat stat, StatType.Damage))
         {
-            float damage = _damageService.ApplyDamage(ball, entity, stat.CurrentValue, ball.Config.DamageColor);
-            ball.CalculateDamage(damage);
+            float finalDamage = _damageService.ApplyDamage(ball, entity, stat.CurrentValue, ball.Config.DamageColor);
+            ball.CalculateDamage(finalDamage);
         }
 
         ball.SetCanReturnToBag(true);
+
         ball.EventHandler.HitEntity(entity);
 
         if (entity is Enemy enemy && enemy.EnemyHitedAnimation != null)
         {
             enemy.EnemyHitedAnimation.OnHit(ball);
         }
+
+        ball.EventHandler.Hit();
     }
 
     public void HandleTrigger (Ball ball, Collider other)
     {
+        if (other.TryGetComponent<Shield>(out _))
+            return;
+
         if (other.TryGetComponent(out Enemy enemy))
         {
             OnHit(enemy, ball);
+        }
+        else if (other.TryGetComponent(out EnemyPart part))
+        {
+            if (part.Enemy != null)
+                OnHit(part.Enemy, ball);
+        }
+        else if (other.TryGetComponent(out SunOrb sunOrb))
+        {
+            OnHit(sunOrb, ball);
         }
     }
 }

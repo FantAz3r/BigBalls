@@ -29,7 +29,7 @@ public interface ICardModel
     void AddToPlayer();
 
     CardSaveData CreateSaveData();
-    List<List<string>> GetStatsText(bool isViewNextLevel);
+    List<ItemStat> GetStatsText (bool isViewNextLevel);
     void InitFromData(CardSaveData data);
     void OpenItem();
     void RemoveFromPlayer ();

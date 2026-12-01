@@ -24,5 +24,11 @@
         Phantom,
         Snow,
         RustySkates,
+        Boomerang,
+        HunterCompass,
+        GlassCannon,
+        LeadBoots,
+        Metronome,
+        GreedyChest,
     }
 }
