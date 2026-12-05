@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
+using VContainer;
 
 public class PlayerSlots : MonoBehaviour
 {
@@ -10,144 +12,88 @@ public class PlayerSlots : MonoBehaviour
     [SerializeField] private RectTransform _artefactPanel;
 
     private PlayerCardHolder _cardHolder;
+    private ISlotService _slotService;
 
-    private void Awake ()
+    [Inject]
+    public void Construct (ISlotService slotService)
     {
-        _ballPanel.Disable();
-
-        foreach (Slot slot in _ballSlots)
-            slot.Enable();
-
-        foreach (Slot slot in _artefactSlots)
-            slot.Disable();
-    }
-
-    private void OnEnable ()
-    {
-        if (_cardHolder == null)
-            return;
-
-        Refresh();
-    }
-
-    public void Init (PlayerCardHolder playerCardHolder)
-    {
-        if (_cardHolder != null)
-        {
-            _cardHolder.CardAdded -= OnCardAdded;
-            _cardHolder.CardRemoved -= OnCardRemoved;
-            _cardHolder.CardChanged -= OnCardChanged;
-        }
-
-        _cardHolder = playerCardHolder;
-
-        _cardHolder.CardAdded += OnCardAdded;
-        _cardHolder.CardRemoved += OnCardRemoved;
-        _cardHolder.CardChanged += OnCardChanged;
-
-        Refresh();
+        _slotService = slotService;
     }
 
     private void OnDestroy ()
     {
-        if (_cardHolder == null)
-            return;
+        if (_cardHolder != null)
+        {
+            _cardHolder.CardAdded -= OnCardChanged;
+            _cardHolder.CardRemoved -= OnCardChanged;
+            _cardHolder.CardChanged -= OnCardChanged;
+        }
 
-        _cardHolder.CardAdded -= OnCardAdded;
-        _cardHolder.CardRemoved -= OnCardRemoved;
-        _cardHolder.CardChanged -= OnCardChanged;
+        if (_slotService != null)
+            _slotService.SlotUnlocked -= OnSlotUnlocked;
     }
 
-
-    private void OnCardAdded (ICardModel card) => AddCard(card);
-
-    private void OnCardRemoved (ICardModel card) => RemoveCard(card);
-
-    private void OnCardChanged (ICardModel card)
+    public void Init (PlayerCardHolder holder)
     {
-        var slot = FindSlot(card);
+        if (_cardHolder != null)
+        {
+            _cardHolder.CardAdded -= OnCardChanged;
+            _cardHolder.CardRemoved -= OnCardChanged;
+            _cardHolder.CardChanged -= OnCardChanged;
+        }
 
-        if (slot != null)
-            slot.View(card);
+        if (_slotService != null)
+            _slotService.SlotUnlocked -= OnSlotUnlocked;
+
+        _cardHolder = holder;
+        _cardHolder.CardAdded += OnCardChanged;
+        _cardHolder.CardRemoved += OnCardChanged;
+        _cardHolder.CardChanged += OnCardChanged;
+        _slotService.SlotUnlocked += OnSlotUnlocked;
+
+        Refresh();
     }
 
+    private void OnCardChanged (ICardModel card) => Refresh();
+    private void OnSlotUnlocked (SlotCategory category) => Refresh();
 
     private void Refresh ()
     {
-        foreach (var slot in _ballSlots)
-            slot.Clear();
-
-        foreach (var slot in _artefactSlots)
-            slot.Clear();
-
-        _ballPanel.Disable();
-
-        if (_cardHolder == null) return;
-
-        foreach (var card in _cardHolder.Cards)
-            AddCard(card);
-    }
-
-    // ---------- ADD / REMOVE ----------
-
-    private void AddCard (ICardModel card)
-    {
-        if (card == null)
+        if (_cardHolder == null)
             return;
 
-        if (card is BallModel)
+        RefreshSlots(_ballSlots, _ballPanel, _cardHolder.Balls, SlotCategory.Ball);
+        RefreshSlots(_artefactSlots, _artefactPanel, _cardHolder.Artefacts, SlotCategory.Artefact);
+    }
+
+    private void RefreshSlots<T> (
+        List<Slot> slots,
+        RectTransform panel,
+        IEnumerable<T> items,
+        SlotCategory category) where T : ICardModel
+    {
+        var list = items.ToList();
+        int max = _slotService.GetUnlockedCount(category);
+
+        if (panel != null)
+            panel.gameObject.SetActive(max > 0);
+
+        for (int i = 0; i < slots.Count; i++)
         {
-            var slot = _ballSlots.Find(s => s.Card == null);
-            if (slot == null)
-                return;
+            bool active = i < max;
 
-            _ballPanel.Enable();
-            slot.Enable();
-            slot.View(card);
+            slots[i].SetActive(active);
+
+            if (active && i < list.Count)
+            {
+                slots[i].Enable();
+                slots[i].View(list[i]);
+            }
+            else
+            {
+                slots[i].Disable();
+                slots[i].Clear();
+            }
         }
-        else if (card is ArtefactModel)
-        {
-            var slot = _artefactSlots.Find(s => s.Card == null);
-            if (slot == null)
-                return;
-
-            slot.Enable();
-            slot.View(card);
-        }
-    }
-
-    private void RemoveCard (ICardModel card)
-    {
-        if (card == null)
-            return;
-
-        var slot = FindSlot(card);
-
-        if (slot == null)
-            return;
-
-        slot.Clear();
-
-        UpdatePanelVisibility();
-    }
-
-    private Slot FindSlot (ICardModel card)
-    {
-        if (card is BallModel)
-            return _ballSlots.Find(s => s.Card == card);
-
-        if (card is ArtefactModel)
-            return _artefactSlots.Find(s => s.Card == card);
-
-        return null;
-    }
-
-    private void UpdatePanelVisibility ()
-    {
-        bool hasBalls = _ballSlots.Exists(s => s.Card != null);
-        bool hasArtefacts = _artefactSlots.Exists(s => s.Card != null);
-
-        _ballPanel.gameObject.SetActive(hasBalls);
-        _artefactPanel.gameObject.SetActive(hasArtefacts);
     }
 }

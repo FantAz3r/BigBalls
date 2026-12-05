@@ -67,7 +67,10 @@ namespace BigBalls.Factories
         public Background CreateBackgroung () => GetOrCreateWindow(WindowType.Background, UIRoot.BackgroundUIHolder) as Background;
 
         public ChestItemDropView CreateChestWindow () => GetOrCreateWindow(WindowType.OpenChest, UIRoot.BackgroundUIHolder) as ChestItemDropView;
+
         public LeaderBoard CreateLeaderboard () => GetOrCreateWindow(WindowType.LeaderBoard) as LeaderBoard;
+
+        public Shop CreateShop () => GetOrCreateWindow(WindowType.Shop) as Shop;
 
         public void CreateJoystick (IInputService inputService)
         {
@@ -111,5 +114,7 @@ namespace BigBalls.Factories
             _resolverProvider.CurrentResolver.Inject(window);
             return window;
         }
+
+       
     }
 }

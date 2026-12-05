@@ -764,7 +764,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 47.45
+  m_fontSize: 10
   m_fontSizeBase: 30
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -1470,8 +1470,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 1f1a6d58b41114e1f8f646f570691e18, type: 3}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: a94971971ee7b4145994ec17926ef0e2, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -1479,7 +1479,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 3
+  m_PixelsPerUnitMultiplier: 1.5
 --- !u!114 &840518191518225570
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1494,12 +1494,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _image: {fileID: 1545982182174060276}
   _text: {fileID: 0}
+  _slotImage: {fileID: 1545982182174060276}
+  _sprites:
+    _serializedList:
+    - Key: 0
+      Value: {fileID: 21300000, guid: a94971971ee7b4145994ec17926ef0e2, type: 3}
+    - Key: 1
+      Value: {fileID: 2123178643, guid: 1f1a6d58b41114e1f8f646f570691e18, type: 3}
+    - Key: 2
+      Value: {fileID: 850716543, guid: 0b1d9b606e5a748ab98dd3ebe174161b, type: 3}
+    - Key: 3
+      Value: {fileID: 21300000, guid: 40199c574a2f64dc1873061e81af0c32, type: 3}
+    - Key: 4
+      Value: {fileID: 21300000, guid: 4a15aad8540d849e7a699a11e3f0913d, type: 3}
   _weaponTip: {fileID: 8650141402630999885}
   _armorTip: {fileID: 2670192675148671728}
   _helmetTip: {fileID: 4376777797756970957}
   _slotType: 2
   <IsActiveSlot>k__BackingField: 1
-  <HighliterUI>k__BackingField: {fileID: 0}
+  <HighliterUI>k__BackingField: {fileID: 6525898554101563560}
 --- !u!223 &6520432713172758793
 Canvas:
   m_ObjectHideFlags: 0
@@ -2451,8 +2464,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 1f1a6d58b41114e1f8f646f570691e18, type: 3}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: a94971971ee7b4145994ec17926ef0e2, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -2460,7 +2473,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 3
+  m_PixelsPerUnitMultiplier: 1.5
 --- !u!114 &4658503743548960124
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2475,6 +2488,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _image: {fileID: 1029776482067331924}
   _text: {fileID: 0}
+  _slotImage: {fileID: 1029776482067331924}
+  _sprites:
+    _serializedList:
+    - Key: 0
+      Value: {fileID: 21300000, guid: a94971971ee7b4145994ec17926ef0e2, type: 3}
+    - Key: 1
+      Value: {fileID: 2123178643, guid: 1f1a6d58b41114e1f8f646f570691e18, type: 3}
+    - Key: 2
+      Value: {fileID: 850716543, guid: 0b1d9b606e5a748ab98dd3ebe174161b, type: 3}
+    - Key: 3
+      Value: {fileID: 21300000, guid: 40199c574a2f64dc1873061e81af0c32, type: 3}
+    - Key: 4
+      Value: {fileID: 21300000, guid: 4a15aad8540d849e7a699a11e3f0913d, type: 3}
   _weaponTip: {fileID: 4782095171623716428}
   _armorTip: {fileID: 5049031697131296056}
   _helmetTip: {fileID: 6286783368179833138}
@@ -2498,7 +2524,7 @@ Canvas:
   m_OverrideSorting: 0
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
-  m_VertexColorAlwaysGammaSpace: 0
+  m_VertexColorAlwaysGammaSpace: 1
   m_AdditionalShaderChannelsFlag: 0
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
@@ -3872,7 +3898,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 56.15
+  m_fontSize: 18
   m_fontSizeBase: 40
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -4649,11 +4675,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a19a548934baf044bb6e564705041243, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _points:
-  - {x: -800, y: 100, z: 0}
-  - {x: 489, y: 164, z: 0}
-  - {x: 730, y: -360, z: 0}
-  - {x: 914.6, y: 413.7, z: 0}
   _highliterUIs:
   - {fileID: 6525898554101563560}
   - {fileID: 5640100938243808958}
@@ -4670,6 +4691,7 @@ MonoBehaviour:
   _upgradePanel: {fileID: 2816492864732778652}
   _inventory: {fileID: 3033777212626129756}
   _clickHand: {fileID: 4407484691201813096}
+  _canvasRect: {fileID: 0}
 --- !u!1 &4133705792752964558
 GameObject:
   m_ObjectHideFlags: 0
@@ -6931,8 +6953,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 1f1a6d58b41114e1f8f646f570691e18, type: 3}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: a94971971ee7b4145994ec17926ef0e2, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -6940,7 +6962,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 3
+  m_PixelsPerUnitMultiplier: 1.5
 --- !u!114 &7866882638198173544
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6955,12 +6977,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _image: {fileID: 1896513479035496731}
   _text: {fileID: 0}
+  _slotImage: {fileID: 1896513479035496731}
+  _sprites:
+    _serializedList:
+    - Key: 0
+      Value: {fileID: 21300000, guid: a94971971ee7b4145994ec17926ef0e2, type: 3}
+    - Key: 1
+      Value: {fileID: 2123178643, guid: 1f1a6d58b41114e1f8f646f570691e18, type: 3}
+    - Key: 2
+      Value: {fileID: 850716543, guid: 0b1d9b606e5a748ab98dd3ebe174161b, type: 3}
+    - Key: 3
+      Value: {fileID: 21300000, guid: 40199c574a2f64dc1873061e81af0c32, type: 3}
+    - Key: 4
+      Value: {fileID: 21300000, guid: 4a15aad8540d849e7a699a11e3f0913d, type: 3}
   _weaponTip: {fileID: 4717736488877633594}
   _armorTip: {fileID: 8534438906501154061}
   _helmetTip: {fileID: 6821302551163845573}
   _slotType: 3
   <IsActiveSlot>k__BackingField: 1
-  <HighliterUI>k__BackingField: {fileID: 0}
+  <HighliterUI>k__BackingField: {fileID: 7079191851569581670}
 --- !u!223 &1960178601027588205
 Canvas:
   m_ObjectHideFlags: 0
@@ -7489,6 +7524,7 @@ GameObject:
   - component: {fileID: 7960934954330374501}
   - component: {fileID: 6649406365975686972}
   - component: {fileID: 2454765087921188761}
+  - component: {fileID: 3672700190014149230}
   m_Layer: 5
   m_Name: Text (TMP) (3)
   m_TagString: Untagged
@@ -7629,6 +7665,176 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _delayBetweenLetters: 0.0015
   _playOnStart: 1
+--- !u!114 &3672700190014149230
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8024196292701427453}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f34f36451b093ee4c83ad4aa5459d2ac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  textMPComponent: {fileID: 6649406365975686972}
+  uniqueFontTMP: {fileID: 0}
+  textLComponent: {fileID: 0}
+  info:
+    domainAutoLocalization: com
+    languages:
+      ru: 1
+      en: 1
+      tr: 1
+      az: 0
+      be: 0
+      he: 0
+      hy: 0
+      ka: 0
+      et: 0
+      fr: 0
+      kk: 0
+      ky: 0
+      lt: 0
+      lv: 0
+      ro: 0
+      tg: 0
+      tk: 0
+      uk: 0
+      uz: 0
+      es: 0
+      pt: 0
+      ar: 0
+      id: 0
+      ja: 0
+      it: 0
+      de: 0
+      hi: 0
+    fonts:
+      defaultFont: []
+      ru: []
+      en: []
+      tr: []
+      az: []
+      be: []
+      he: []
+      hy: []
+      ka: []
+      et: []
+      fr: []
+      kk: []
+      ky: []
+      lt: []
+      lv: []
+      ro: []
+      tg: []
+      tk: []
+      uk: []
+      uz: []
+      es: []
+      pt: []
+      ar: []
+      id: []
+      ja: []
+      it: []
+      de: []
+      hi: []
+    fontsTMP:
+      defaultFont: []
+      ru: []
+      en: []
+      tr: []
+      az: []
+      be: []
+      he: []
+      hy: []
+      ka: []
+      et: []
+      fr: []
+      kk: []
+      ky: []
+      lt: []
+      lv: []
+      ro: []
+      tg: []
+      tk: []
+      uk: []
+      uz: []
+      es: []
+      pt: []
+      ar: []
+      id: []
+      ja: []
+      it: []
+      de: []
+      hi: []
+    fontsSizeCorrect:
+      ru: 
+      en: 
+      tr: 
+      az: 
+      be: 
+      he: 
+      hy: 
+      ka: 
+      et: 
+      fr: 
+      kk: 
+      ky: 
+      lt: 
+      lv: 
+      ro: 
+      tg: 
+      tk: 
+      uk: 
+      uz: 
+      es: 
+      pt: 
+      ar: 
+      id: 
+      ja: 
+      it: 
+      de: 
+      hi: 
+  text: 
+  ru: "\u0422\u0435\u043F\u0435\u0440\u044C \u0434\u0430\u0432\u0430\u0439 \u043F\u0440\u043E\u043A\u0430\u0447\u0430\u0435\u043C
+    \u043E\u0440\u0443\u0434\u0438\u0435, \u0447\u0442\u043E\u0431\u044B \u0441\u0442\u0430\u0440\u0442\u043E\u0432\u044B\u0435
+    \u0448\u0430\u0440\u044B \u0441\u0442\u0430\u043B\u0438 \u0441\u0438\u043B\u044C\u043D\u0435\u0435"
+  en: Now let's upgrade the cannon to make the starting balls stronger.
+  tr: "\u015Eimdi silah\u0131 geli\u015Ftirelim, b\xF6ylece ba\u015Flang\u0131\xE7
+    toplar\u0131 daha g\xFC\xE7l\xFC olsun."
+  az: 
+  be: 
+  he: 
+  hy: 
+  ka: 
+  et: 
+  fr: 
+  kk: 
+  ky: 
+  lt: 
+  lv: 
+  ro: 
+  tg: 
+  tk: 
+  uk: 
+  uz: 
+  es: 
+  pt: 
+  ar: 
+  id: 
+  ja: 
+  it: 
+  de: 
+  hi: 
+  changeOnlyFont: 0
+  fontNumber: 0
+  uniqueFont: {fileID: 0}
+  additionalText: {fileID: 0}
+  textHeight: 20
+  processTranslateLabel: 
+  componentTextField: 1
+  countLang: 0
 --- !u!1 &8089566434337666641
 GameObject:
   m_ObjectHideFlags: 0
@@ -8331,7 +8537,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 47.45
+  m_fontSize: 10
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -9176,6 +9382,16 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5189840416314709565, guid: 2071b35998a8c304590fd7241e4853f6,
         type: 3}
+      propertyPath: _handOffset.x
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 5189840416314709565, guid: 2071b35998a8c304590fd7241e4853f6,
+        type: 3}
+      propertyPath: _handOffset.y
+      value: -40
+      objectReference: {fileID: 0}
+    - target: {fileID: 5189840416314709565, guid: 2071b35998a8c304590fd7241e4853f6,
+        type: 3}
       propertyPath: _moveLoopDelay
       value: 0.3
       objectReference: {fileID: 0}
@@ -9204,6 +9420,11 @@ PrefabInstance:
       propertyPath: m_Name
       value: TutorialPanel
       objectReference: {fileID: 0}
+    - target: {fileID: 8759550825354399074, guid: 2071b35998a8c304590fd7241e4853f6,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8850209212528459317, guid: 2071b35998a8c304590fd7241e4853f6,
         type: 3}
       propertyPath: m_RaycastTarget
@@ -9229,6 +9450,22 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 8725307244980368389}
+    - targetCorrespondingSourceObject: {fileID: 4845969976797127405, guid: 2071b35998a8c304590fd7241e4853f6,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7783935076839332669}
+    - targetCorrespondingSourceObject: {fileID: 5716745238628148384, guid: 2071b35998a8c304590fd7241e4853f6,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7464519804049764050}
+    - targetCorrespondingSourceObject: {fileID: 3576228074407113642, guid: 2071b35998a8c304590fd7241e4853f6,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3896605559299441517}
+    - targetCorrespondingSourceObject: {fileID: 6637192270939800631, guid: 2071b35998a8c304590fd7241e4853f6,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1892867668792539475}
   m_SourcePrefab: {fileID: 100100000, guid: 2071b35998a8c304590fd7241e4853f6, type: 3}
 --- !u!1 &917800520017752375 stripped
 GameObject:
@@ -9304,19 +9541,554 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!1 &2968022312470509666 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6637192270939800631, guid: 2071b35998a8c304590fd7241e4853f6,
+    type: 3}
+  m_PrefabInstance: {fileID: 8443268146565561429}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1892867668792539475
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2968022312470509666}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f34f36451b093ee4c83ad4aa5459d2ac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  textMPComponent: {fileID: 4317619574325651069}
+  uniqueFontTMP: {fileID: 0}
+  textLComponent: {fileID: 0}
+  info:
+    domainAutoLocalization: com
+    languages:
+      ru: 1
+      en: 1
+      tr: 1
+      az: 0
+      be: 0
+      he: 0
+      hy: 0
+      ka: 0
+      et: 0
+      fr: 0
+      kk: 0
+      ky: 0
+      lt: 0
+      lv: 0
+      ro: 0
+      tg: 0
+      tk: 0
+      uk: 0
+      uz: 0
+      es: 0
+      pt: 0
+      ar: 0
+      id: 0
+      ja: 0
+      it: 0
+      de: 0
+      hi: 0
+    fonts:
+      defaultFont: []
+      ru: []
+      en: []
+      tr: []
+      az: []
+      be: []
+      he: []
+      hy: []
+      ka: []
+      et: []
+      fr: []
+      kk: []
+      ky: []
+      lt: []
+      lv: []
+      ro: []
+      tg: []
+      tk: []
+      uk: []
+      uz: []
+      es: []
+      pt: []
+      ar: []
+      id: []
+      ja: []
+      it: []
+      de: []
+      hi: []
+    fontsTMP:
+      defaultFont: []
+      ru: []
+      en: []
+      tr: []
+      az: []
+      be: []
+      he: []
+      hy: []
+      ka: []
+      et: []
+      fr: []
+      kk: []
+      ky: []
+      lt: []
+      lv: []
+      ro: []
+      tg: []
+      tk: []
+      uk: []
+      uz: []
+      es: []
+      pt: []
+      ar: []
+      id: []
+      ja: []
+      it: []
+      de: []
+      hi: []
+    fontsSizeCorrect:
+      ru: 
+      en: 
+      tr: 
+      az: 
+      be: 
+      he: 
+      hy: 
+      ka: 
+      et: 
+      fr: 
+      kk: 
+      ky: 
+      lt: 
+      lv: 
+      ro: 
+      tg: 
+      tk: 
+      uk: 
+      uz: 
+      es: 
+      pt: 
+      ar: 
+      id: 
+      ja: 
+      it: 
+      de: 
+      hi: 
+  text: 
+  ru: "\u041E\u0442\u043B\u0438\u0447\u043D\u043E! \u041E\u0442\u043A\u0440\u044B\u0432\u0430\u0439
+    \u043D\u043E\u0432\u044B\u0435 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u044B
+    \u0434\u043B\u044F \u0443\u0441\u0438\u043B\u0435\u043D\u0438\u044F \u0432 \u043C\u0430\u0433\u0430\u0437\u0438\u043D\u0435
+    \u0438\u043B\u0438 \u043F\u043E\u043B\u0443\u0447\u0430\u0439 \u0438\u0445 \u0437\u0430
+    \u043F\u0440\u043E\u0445\u043E\u0436\u0434\u0435\u043D\u0438\u0435 \u0443\u0440\u043E\u0432\u043D\u0435\u0439! "
+  en: Great! Unlock new power-up items in the store or get them for completing levels!
+  tr: "Harika! Ma\u011Fazada g\xFC\xE7lendirmek i\xE7in yeni e\u015Fyalar a\xE7 veya
+    seviyeleri tamamlayarak bunlar\u0131 elde et!"
+  az: 
+  be: 
+  he: 
+  hy: 
+  ka: 
+  et: 
+  fr: 
+  kk: 
+  ky: 
+  lt: 
+  lv: 
+  ro: 
+  tg: 
+  tk: 
+  uk: 
+  uz: 
+  es: 
+  pt: 
+  ar: 
+  id: 
+  ja: 
+  it: 
+  de: 
+  hi: 
+  changeOnlyFont: 0
+  fontNumber: 0
+  uniqueFont: {fileID: 0}
+  additionalText: {fileID: 0}
+  textHeight: 20
+  processTranslateLabel: 
+  componentTextField: 1
+  countLang: 0
 --- !u!224 &3327731060197913577 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6558079305082490812, guid: 2071b35998a8c304590fd7241e4853f6,
     type: 3}
   m_PrefabInstance: {fileID: 8443268146565561429}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &3921750863430442680 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4845969976797127405, guid: 2071b35998a8c304590fd7241e4853f6,
+    type: 3}
+  m_PrefabInstance: {fileID: 8443268146565561429}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7783935076839332669
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3921750863430442680}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f34f36451b093ee4c83ad4aa5459d2ac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  textMPComponent: {fileID: 7208507732380128803}
+  uniqueFontTMP: {fileID: 0}
+  textLComponent: {fileID: 0}
+  info:
+    domainAutoLocalization: com
+    languages:
+      ru: 1
+      en: 1
+      tr: 1
+      az: 0
+      be: 0
+      he: 0
+      hy: 0
+      ka: 0
+      et: 0
+      fr: 0
+      kk: 0
+      ky: 0
+      lt: 0
+      lv: 0
+      ro: 0
+      tg: 0
+      tk: 0
+      uk: 0
+      uz: 0
+      es: 0
+      pt: 0
+      ar: 0
+      id: 0
+      ja: 0
+      it: 0
+      de: 0
+      hi: 0
+    fonts:
+      defaultFont: []
+      ru: []
+      en: []
+      tr: []
+      az: []
+      be: []
+      he: []
+      hy: []
+      ka: []
+      et: []
+      fr: []
+      kk: []
+      ky: []
+      lt: []
+      lv: []
+      ro: []
+      tg: []
+      tk: []
+      uk: []
+      uz: []
+      es: []
+      pt: []
+      ar: []
+      id: []
+      ja: []
+      it: []
+      de: []
+      hi: []
+    fontsTMP:
+      defaultFont: []
+      ru: []
+      en: []
+      tr: []
+      az: []
+      be: []
+      he: []
+      hy: []
+      ka: []
+      et: []
+      fr: []
+      kk: []
+      ky: []
+      lt: []
+      lv: []
+      ro: []
+      tg: []
+      tk: []
+      uk: []
+      uz: []
+      es: []
+      pt: []
+      ar: []
+      id: []
+      ja: []
+      it: []
+      de: []
+      hi: []
+    fontsSizeCorrect:
+      ru: 
+      en: 
+      tr: 
+      az: 
+      be: 
+      he: 
+      hy: 
+      ka: 
+      et: 
+      fr: 
+      kk: 
+      ky: 
+      lt: 
+      lv: 
+      ro: 
+      tg: 
+      tk: 
+      uk: 
+      uz: 
+      es: 
+      pt: 
+      ar: 
+      id: 
+      ja: 
+      it: 
+      de: 
+      hi: 
+  text: 
+  ru: "\u042D\u0442\u043E \u0438\u043D\u0432\u0435\u043D\u0442\u0430\u0440\u044C
+    - \u043C\u0435\u0441\u0442\u043E \u0445\u0440\u0430\u043D\u0435\u043D\u0438\u044F
+    \u0438 \u043F\u0440\u0438\u043C\u0435\u043D\u0435\u043D\u0438\u044F \u0432\u0441\u0435\u0439
+    \u0442\u0432\u043E\u0435\u0439 \u044D\u043A\u0438\u043F\u0435\u0440\u043E\u0432\u043A\u0438. "
+  en: This inventory is a place to store and use all your equipment.
+  tr: "Bu envanter, t\xFCm ekipmanlar\u0131n\u0131z\u0131n sakland\u0131\u011F\u0131
+    ve kullan\u0131ld\u0131\u011F\u0131 yerdir."
+  az: 
+  be: 
+  he: 
+  hy: 
+  ka: 
+  et: 
+  fr: 
+  kk: 
+  ky: 
+  lt: 
+  lv: 
+  ro: 
+  tg: 
+  tk: 
+  uk: 
+  uz: 
+  es: 
+  pt: 
+  ar: 
+  id: 
+  ja: 
+  it: 
+  de: 
+  hi: 
+  changeOnlyFont: 0
+  fontNumber: 0
+  uniqueFont: {fileID: 0}
+  additionalText: {fileID: 0}
+  textHeight: 20
+  processTranslateLabel: processing... 0/3 error
+  componentTextField: 1
+  countLang: 0
+--- !u!1 &4213528825935370485 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5716745238628148384, guid: 2071b35998a8c304590fd7241e4853f6,
+    type: 3}
+  m_PrefabInstance: {fileID: 8443268146565561429}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7464519804049764050
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4213528825935370485}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f34f36451b093ee4c83ad4aa5459d2ac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  textMPComponent: {fileID: 7246935960044831544}
+  uniqueFontTMP: {fileID: 0}
+  textLComponent: {fileID: 0}
+  info:
+    domainAutoLocalization: com
+    languages:
+      ru: 1
+      en: 1
+      tr: 1
+      az: 0
+      be: 0
+      he: 0
+      hy: 0
+      ka: 0
+      et: 0
+      fr: 0
+      kk: 0
+      ky: 0
+      lt: 0
+      lv: 0
+      ro: 0
+      tg: 0
+      tk: 0
+      uk: 0
+      uz: 0
+      es: 0
+      pt: 0
+      ar: 0
+      id: 0
+      ja: 0
+      it: 0
+      de: 0
+      hi: 0
+    fonts:
+      defaultFont: []
+      ru: []
+      en: []
+      tr: []
+      az: []
+      be: []
+      he: []
+      hy: []
+      ka: []
+      et: []
+      fr: []
+      kk: []
+      ky: []
+      lt: []
+      lv: []
+      ro: []
+      tg: []
+      tk: []
+      uk: []
+      uz: []
+      es: []
+      pt: []
+      ar: []
+      id: []
+      ja: []
+      it: []
+      de: []
+      hi: []
+    fontsTMP:
+      defaultFont: []
+      ru: []
+      en: []
+      tr: []
+      az: []
+      be: []
+      he: []
+      hy: []
+      ka: []
+      et: []
+      fr: []
+      kk: []
+      ky: []
+      lt: []
+      lv: []
+      ro: []
+      tg: []
+      tk: []
+      uk: []
+      uz: []
+      es: []
+      pt: []
+      ar: []
+      id: []
+      ja: []
+      it: []
+      de: []
+      hi: []
+    fontsSizeCorrect:
+      ru: 
+      en: 
+      tr: 
+      az: 
+      be: 
+      he: 
+      hy: 
+      ka: 
+      et: 
+      fr: 
+      kk: 
+      ky: 
+      lt: 
+      lv: 
+      ro: 
+      tg: 
+      tk: 
+      uk: 
+      uz: 
+      es: 
+      pt: 
+      ar: 
+      id: 
+      ja: 
+      it: 
+      de: 
+      hi: 
+  text: 
+  ru: "\u0421\u043C\u043E\u0442\u0440\u0438, \u043A\u0430\u0436\u0435\u0442\u0441\u044F
+    \u0443 \u0442\u0435\u0431\u044F \u0437\u0430\u0432\u0430\u043B\u044F\u043B\u0430\u0441\u044C
+    \u0441\u0442\u0430\u0440\u0430\u044F \u043F\u0438\u0440\u0430\u0442\u0441\u043A\u0430\u044F
+    \u043F\u0443\u0448\u043A\u0430,  \u043D\u0430\u0436\u043C\u0438 \u043D\u0430
+    \u043D\u0435\u0451, \u0447\u0442\u043E\u0431\u044B \u0443\u0437\u043D\u0430\u0442\u044C
+    \u0435\u0451 \u0441\u043E\u0434\u0435\u0440\u0436\u0438\u043C\u043E\u0435! "
+  en: Look, it seems you have an old pirate cannon lying around, click on it to find
+    out its contents!
+  tr: "Bak, eski bir korsan topunun \xE7\xF6km\xFC\u015F gibi g\xF6r\xFCn\xFCyor,
+    i\xE7eri\u011Fini \xF6\u011Frenmek i\xE7in \xFCzerine t\u0131kla!"
+  az: 
+  be: 
+  he: 
+  hy: 
+  ka: 
+  et: 
+  fr: 
+  kk: 
+  ky: 
+  lt: 
+  lv: 
+  ro: 
+  tg: 
+  tk: 
+  uk: 
+  uz: 
+  es: 
+  pt: 
+  ar: 
+  id: 
+  ja: 
+  it: 
+  de: 
+  hi: 
+  changeOnlyFont: 0
+  fontNumber: 0
+  uniqueFont: {fileID: 0}
+  additionalText: {fileID: 0}
+  textHeight: 20
+  processTranslateLabel: 
+  componentTextField: 1
+  countLang: 0
 --- !u!114 &4317619574325651069 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5676725231811369512, guid: 2071b35998a8c304590fd7241e4853f6,
     type: 3}
   m_PrefabInstance: {fileID: 8443268146565561429}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 2968022312470509666}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
@@ -9334,13 +10106,188 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 80d6013183b806849b4bff0e64d64730, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!1 &4939837297164652543 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3576228074407113642, guid: 2071b35998a8c304590fd7241e4853f6,
+    type: 3}
+  m_PrefabInstance: {fileID: 8443268146565561429}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3896605559299441517
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4939837297164652543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f34f36451b093ee4c83ad4aa5459d2ac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  textMPComponent: {fileID: 5552684677575621857}
+  uniqueFontTMP: {fileID: 0}
+  textLComponent: {fileID: 0}
+  info:
+    domainAutoLocalization: com
+    languages:
+      ru: 1
+      en: 1
+      tr: 1
+      az: 0
+      be: 0
+      he: 0
+      hy: 0
+      ka: 0
+      et: 0
+      fr: 0
+      kk: 0
+      ky: 0
+      lt: 0
+      lv: 0
+      ro: 0
+      tg: 0
+      tk: 0
+      uk: 0
+      uz: 0
+      es: 0
+      pt: 0
+      ar: 0
+      id: 0
+      ja: 0
+      it: 0
+      de: 0
+      hi: 0
+    fonts:
+      defaultFont: []
+      ru: []
+      en: []
+      tr: []
+      az: []
+      be: []
+      he: []
+      hy: []
+      ka: []
+      et: []
+      fr: []
+      kk: []
+      ky: []
+      lt: []
+      lv: []
+      ro: []
+      tg: []
+      tk: []
+      uk: []
+      uz: []
+      es: []
+      pt: []
+      ar: []
+      id: []
+      ja: []
+      it: []
+      de: []
+      hi: []
+    fontsTMP:
+      defaultFont: []
+      ru: []
+      en: []
+      tr: []
+      az: []
+      be: []
+      he: []
+      hy: []
+      ka: []
+      et: []
+      fr: []
+      kk: []
+      ky: []
+      lt: []
+      lv: []
+      ro: []
+      tg: []
+      tk: []
+      uk: []
+      uz: []
+      es: []
+      pt: []
+      ar: []
+      id: []
+      ja: []
+      it: []
+      de: []
+      hi: []
+    fontsSizeCorrect:
+      ru: 
+      en: 
+      tr: 
+      az: 
+      be: 
+      he: 
+      hy: 
+      ka: 
+      et: 
+      fr: 
+      kk: 
+      ky: 
+      lt: 
+      lv: 
+      ro: 
+      tg: 
+      tk: 
+      uk: 
+      uz: 
+      es: 
+      pt: 
+      ar: 
+      id: 
+      ja: 
+      it: 
+      de: 
+      hi: 
+  text: 
+  ru: "\u0422\u0435\u043F\u0435\u0440\u044C \u043F\u0435\u0440\u0435\u0442\u0430\u0449\u0438
+    \u043F\u0440\u0435\u0434\u043C\u0435\u0442 \u0432 \u0430\u043A\u0442\u0438\u0432\u043D\u044B\u0439
+    \u0441\u043B\u043E\u0442 \u0434\u043B\u044F \u0435\u0433\u043E \u043F\u0440\u0438\u043C\u0435\u043D\u0435\u043D\u0438\u044F."
+  en: Now drag the item to the active slot to apply it.
+  tr: "\u015Eimdi \xF6\u011Feyi kullanmak i\xE7in aktif yuvaya s\xFCr\xFCkleyin."
+  az: 
+  be: 
+  he: 
+  hy: 
+  ka: 
+  et: 
+  fr: 
+  kk: 
+  ky: 
+  lt: 
+  lv: 
+  ro: 
+  tg: 
+  tk: 
+  uk: 
+  uz: 
+  es: 
+  pt: 
+  ar: 
+  id: 
+  ja: 
+  it: 
+  de: 
+  hi: 
+  changeOnlyFont: 0
+  fontNumber: 0
+  uniqueFont: {fileID: 0}
+  additionalText: {fileID: 0}
+  textHeight: 20
+  processTranslateLabel: 
+  componentTextField: 1
+  countLang: 0
 --- !u!114 &5552684677575621857 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4045247239043350708, guid: 2071b35998a8c304590fd7241e4853f6,
     type: 3}
   m_PrefabInstance: {fileID: 8443268146565561429}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 4939837297164652543}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
@@ -9376,7 +10323,7 @@ MonoBehaviour:
     type: 3}
   m_PrefabInstance: {fileID: 8443268146565561429}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 3921750863430442680}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
@@ -9388,7 +10335,7 @@ MonoBehaviour:
     type: 3}
   m_PrefabInstance: {fileID: 8443268146565561429}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 4213528825935370485}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}

@@ -5,7 +5,7 @@ using VContainer;
 
 public class BallTreeTutorial : MonoBehaviour
 {
-    [SerializeField] private List<Vector3> _points = new List<Vector3>();
+    [SerializeField] private RectTransform _canvasRect;
 
     [SerializeField] private HighliterUI _statsPanel;
     [SerializeField] private TutorialPanel _tutorialPanel;
@@ -75,12 +75,10 @@ public class BallTreeTutorial : MonoBehaviour
         _tutorialPanel.Clicked -= ClickBase;
         _textViewer.WriteNext();
 
-
-
-        _clickHand.PlayClick(_points[0], _backPanel);
-        BallTreeNodeUI nodeUI = _tree.Get(BallType.Base);
-        nodeUI.OnClick += UpgradeBase;
-        nodeUI.HighliterUI.Show();
+        var baseNode = _tree.Get(BallType.Base);
+        _clickHand.PlayClick(baseNode.transform as RectTransform, _canvasRect);
+        baseNode.OnClick += UpgradeBase;
+        baseNode.HighliterUI.Show();
         _clickHand.transform.localScale = Vector3.one;
     }
 
@@ -88,11 +86,14 @@ public class BallTreeTutorial : MonoBehaviour
     {
         nodeUI.OnClick -= UpgradeBase;
         nodeUI.HighliterUI.Hide();
+
         _addedEXP = nodeUI.BallModel.EXPForNextLevel;
         nodeUI.BallModel.AddItemEXP(_addedEXP);
         nodeUI.UpdateState();
 
-        _clickHand.PlayClick(_points[1], _frontPanel);
+        RectTransform button = _upgradeButton.transform as RectTransform;
+        _clickHand.PlayClick(button, _canvasRect);
+        Debug.Log(button.anchoredPosition);
         _upgradeButton.HighliterUI.Show(3);
         _upgradeButton.Clicked += ClickFire;
     }
@@ -100,15 +101,14 @@ public class BallTreeTutorial : MonoBehaviour
     public void ClickFire ()
     {
         _textViewer.WriteNext();
-
         _upgradeButton.Clicked -= ClickFire;
 
-        BallTreeNodeUI nodeUI = _tree.Get(BallType.Fire);
-        nodeUI.HighliterUI.Show();
-        nodeUI.OnClick += OpenFire;
+        var fireNode = _tree.Get(BallType.Fire);
+        fireNode.HighliterUI.Show();
+        fireNode.OnClick += OpenFire;
 
         _upgradeButton.HighliterUI.Hide();
-        _clickHand.PlayClick(_points[2], _backPanel);
+        _clickHand.PlayClick(fireNode.transform as RectTransform, _canvasRect);
     }
 
     public void OpenFire (BallTreeNodeUI nodeUI)
@@ -118,7 +118,8 @@ public class BallTreeTutorial : MonoBehaviour
 
         _addedGold = nodeUI.BallModel.BallConfig.UnlockPrice;
         _globalWallet.AddCoins(_addedGold);
-        _clickHand.PlayClick(_points[3], _frontPanel);
+
+        _clickHand.PlayClick(_upgradeButton.transform as RectTransform, _canvasRect);
         _upgradeButton.HighliterUI.Show();
         _upgradeButton.Clicked += Close;
     }
@@ -126,10 +127,10 @@ public class BallTreeTutorial : MonoBehaviour
     public void Close ()
     {
         _textViewer.WriteNext();
-
         _upgradeButton.Clicked -= Close;
         _upgradeButton.HighliterUI.Hide();
-        _clickHand.PlayClick(_points[4]);
+
+        _clickHand.PlayClick(_exit.transform as RectTransform, _canvasRect);
         _exit.Show();
 
         _saveService.GameProgress.BallTreeTutotialComplite = true;

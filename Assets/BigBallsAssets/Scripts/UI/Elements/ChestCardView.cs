@@ -1,4 +1,3 @@
-using BigBalls.Localization;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
@@ -8,7 +7,8 @@ public class ChestCardView : MonoBehaviour
 {
     [SerializeField] private Image _iconImage;
     [SerializeField] private TMP_Text _amountText;
-    [SerializeField] private TMP_Text _rarityText;
+    [SerializeField] private RectTransform _newText;
+    [SerializeField] private Slider _itemExpSlider;
     [SerializeField] private Image _rarityBackground;
     [SerializeField] private CanvasGroup _canvasGroup;
     [SerializeField] private RectTransform _rectTransform;
@@ -24,12 +24,17 @@ public class ChestCardView : MonoBehaviour
     public CanvasGroup CanvasGroup => _canvasGroup;
 
     public void RenderCard (ICardModel cardModel) => RenderCard(cardModel, 1);
-    public void RenderCard (ICardModel cardModel, int count)
+    public void RenderCard (ICardModel cardModel, int count, bool isOpen = false)
     {
-        gameObject.SetActive(true);
+        this.SetActive(true);
         _iconImage.sprite = cardModel.Config.Icon;
         _amountText.text = $"x{count}";
-        _rarityText.text = TextLocalizator.GetRarityText(cardModel.Config.Rarity);
+
+        _newText.SetActive(isOpen);
+
+        _itemExpSlider.Enable();
+        _itemExpSlider.maxValue = cardModel.EXPForNextLevel;
+        _itemExpSlider.value = cardModel.ItemEXP;
 
         SetRarityColor(cardModel.Config.Rarity);
 
@@ -37,13 +42,12 @@ public class ChestCardView : MonoBehaviour
         _rectTransform.localScale = Vector3.zero;
     }
 
-    public void RenderGold (Sprite sprite,  int amount)
+    public void RenderGold (Sprite sprite, int amount)
     {
         gameObject.SetActive(true);
 
         _iconImage.sprite = sprite;
         _amountText.text = $"+{amount}";
-        _rarityText.text = $"{TextLocalizator.Gold}";
 
         SetRarityColor(Rarity.Common, true);
 
@@ -102,11 +106,9 @@ public class ChestCardView : MonoBehaviour
     {
         Sequence sequence = DOTween.Sequence();
 
-        // Пульсация при получении карты
         sequence.Append(_rectTransform.DOScale(1.2f, 0.2f).SetEase(Ease.OutQuad));
         sequence.Append(_rectTransform.DOScale(1f, 0.2f).SetEase(Ease.InQuad));
         sequence.SetUpdate(true);
-        // Обновление информации
         sequence.AppendCallback(() => RenderCard(cardModel));
 
         return sequence;

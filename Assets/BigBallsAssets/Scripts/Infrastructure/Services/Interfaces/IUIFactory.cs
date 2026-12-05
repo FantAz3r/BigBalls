@@ -23,6 +23,7 @@ namespace BigBalls.Services
         ChestItemDropView CreateChestWindow();
         SplitingPanel CreateSplitingPanel ();
         LeaderBoard CreateLeaderboard ();
+        Shop CreateShop ();
         void CreateJoystick (IInputService inputService);
     }
 }

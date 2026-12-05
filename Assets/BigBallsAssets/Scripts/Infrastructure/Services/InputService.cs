@@ -10,6 +10,7 @@ namespace BigBalls.Services
     {
         private readonly IWindowService _windowService;
         private readonly ITimeService _timeService;
+        private readonly IGameSpeedService _gameSpeedService;
         private PlayerInputActions _inputActions;
 
         public event Action<Vector2> MoveDirectionSeted;
@@ -19,11 +20,12 @@ namespace BigBalls.Services
         public event Action<Vector2> CameraOrbitSeted;
         public event Action<float> CameraZoomSeted;
 
-        public InputService (IWindowService windowService, ITimeService timeService)
+        public InputService (IWindowService windowService, ITimeService timeService, IGameSpeedService gameSpeedService)
         {
             _inputActions = new PlayerInputActions();
             _windowService = windowService;
             _timeService = timeService;
+            _gameSpeedService = gameSpeedService;
         }
 
         public Vector2 CursorOrigin { get; set; }
@@ -85,12 +87,12 @@ namespace BigBalls.Services
 
         private void SetTimescale2 (InputAction.CallbackContext context)
         {
-            _timeService.SetTimescale(2);
+            _gameSpeedService.TryActivateSpeed(2);
         }
 
         private void SetTimescale3 (InputAction.CallbackContext context)
         {
-            _timeService.SetTimescale(3);
+            _gameSpeedService.TryActivateSpeed(3);
         }
 
         private void OnRotatePerformed (InputAction.CallbackContext context)

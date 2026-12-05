@@ -23,10 +23,10 @@ public class BallUnlockService : IBallUnlockService
         if (CanUnlock(ballModel) == false)
             return false;
 
-        if (_globalWallet.CanSpendCoins(ballModel.BallConfig.UnlockPrice) == false)
+        if (_globalWallet.CanSpendCoins(ballModel.Config.UnlockPrice) == false)
             return false;
 
-        _globalWallet.TrySpendCoins(ballModel.BallConfig.UnlockPrice);
+        _globalWallet.TrySpendCoins(ballModel.Config.UnlockPrice);
 
         if (_ballsRepository.AllModels.TryGetValue(type, out var ball))
         {

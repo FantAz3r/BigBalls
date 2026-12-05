@@ -47,6 +47,11 @@ namespace BigBalls.Infrastructure.DI
         {
             builder.Register<IMergeService, MergeService>(Lifetime.Scoped);
             builder.Register<IPoolService, PoolService>(Lifetime.Scoped);
+            builder.Register<ISlotService, SlotService>(Lifetime.Scoped);
+            builder.Register<IBoosterService, BoosterService>(Lifetime.Scoped);
+            builder.Register<IShopService, ShopService>(Lifetime.Scoped);
+            builder.Register<IGameSpeedService, GameSpeedService>(Lifetime.Scoped);
+            
             builder.Register<DebuffService>(Lifetime.Scoped);
             builder.RegisterEntryPoint<InputService>(Lifetime.Scoped).AsSelf();
             builder.RegisterEntryPoint<MobileInputService>(Lifetime.Scoped).AsSelf();

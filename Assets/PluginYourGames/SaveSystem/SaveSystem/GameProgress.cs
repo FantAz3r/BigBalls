@@ -20,7 +20,9 @@ namespace BigBalls.Saves
         public List<SoundSaveData> Sounds = new();
 
         public List<LevelSaveData> Levels = new();
-
+        public ShopSaveData Shop = new();
+        public bool X2Unlocked;
+        public bool X3Unlocked;
         public string Language = "auto";
         public bool ShowDamageNumbers = true;
         public bool ShowFPS = false;

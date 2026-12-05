@@ -29,7 +29,7 @@ namespace BigBalls.Factories
         private readonly ArtefactsRepository _artefactsRepository;
         private readonly ICameraProvider _cameraProvider;
         private readonly IMergeService _mergeService;
-
+        private readonly ISlotService _slotService;
         private PlayerConfig _playerConfig;
         private PlayerCardHolder _cardHolder;
         private Shooter _shooter;
@@ -51,7 +51,8 @@ namespace BigBalls.Factories
             EnemySpawner enemySpawner,
             ArtefactsRepository artefactsRepository,
             ICameraProvider cameraProvider,
-            IMergeService mergeService)
+            IMergeService mergeService,
+            ISlotService slotService)
         {
             _objectResolver = objectResolver;
             _resourceLoader = resourceLoader;
@@ -69,6 +70,7 @@ namespace BigBalls.Factories
             _artefactsRepository = artefactsRepository;
             _cameraProvider = cameraProvider;
             _mergeService = mergeService;
+            _slotService = slotService;
             _playerConfig = resourceLoader.Load<PlayerConfig>();
         }
 
@@ -154,7 +156,7 @@ namespace BigBalls.Factories
 
             ArtefactContainer artefactContainer = new ArtefactContainer(_effectFactory, _enemySpawner, playerBallContainer, statHolder, _artefactsRepository);
 
-            _cardHolder = new PlayerCardHolder(playerBallContainer, artefactContainer, _itemConainerProvider);
+            _cardHolder = new PlayerCardHolder(playerBallContainer, artefactContainer, _itemConainerProvider, _slotService);
             _mergeService.Init(_cardHolder);
 
             if (statHolder.TryGetStat(out Stat collectRange, StatType.CollectRange))

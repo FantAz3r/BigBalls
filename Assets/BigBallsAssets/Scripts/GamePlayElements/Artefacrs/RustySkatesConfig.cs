@@ -24,7 +24,7 @@ public class RustySkatesConfig : EffectConfig
     {
         return new List<ItemStat>()
         {
-            new ItemStat(TextLocalizator.Speed, GetSpeedMyltypier(level) * 100f, GetSpeedMyltypier(level +1) * 100f, true),
+            new ItemStat(TextLocalizator.Speed, GetSpeedMyltypier(level), GetSpeedMyltypier(level +1), true),
             new ItemStat(TextLocalizator.SlideDuration, SlideDuration),
         };
     }

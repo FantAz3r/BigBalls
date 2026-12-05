@@ -5,8 +5,9 @@ public class StatsButton : ButtonClickHandler
     private UIItem _item;
     private InventoryStatsView _stats;
 
-    private void Awake ()
+    protected override void Awake ()
     {
+        base.Awake ();
         _item = GetComponent<UIItem>();
     }
 

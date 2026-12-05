@@ -25,7 +25,6 @@ namespace BigBalls.Configs
         [field: SerializeField] public List<EffectConfig> Effects { get; private set; }
 
         [field: SerializeField] public List<BallType> ParentTypes { get; private set; }
-        [field: SerializeField] public int UnlockPrice { get; private set; }
         [field: SerializeField] public int RequiredEXP { get; private set; }
         [field: SerializeField] public Vector2 Position { get; set; }
         public bool IsRoot => ParentTypes == null || ParentTypes.Count == 0;

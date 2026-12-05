@@ -192,8 +192,11 @@ public class ChestItemDropView : WindowBase
         {
             ChestCardView cardView = GetCard();
 
-            cardView.RenderCard(card.Key, card.Value);
+            bool isOpen = card.Key.IsOpen == false;
+            if (isOpen)
+                card.Key.OpenItem();
             card.Key.AddItemEXP(card.Value);
+            cardView.RenderCard(card.Key, card.Value, isOpen);
 
             i++;
             float delay = i * _cardAppearDelay;

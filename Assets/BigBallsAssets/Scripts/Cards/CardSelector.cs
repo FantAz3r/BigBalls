@@ -5,10 +5,6 @@ using BigBalls.StaticData;
 
 public class CardSelector
 {
-    private const int MaxBallSlots = 5;
-    private const int MaxArtefactSlots = 5;
-
-    private const int MaxLevel = 5;
     private const int CardsPerSelect = 3;
 
     private readonly BallRepository _ballsRepository;
@@ -78,8 +74,8 @@ public class CardSelector
     {
         var result = new List<ICardModel>();
 
-        bool ballsFull = _playerCardHolder.Balls.Count() >= MaxBallSlots;
-        bool artefactsFull = _playerCardHolder.Artefacts.Count() >= MaxArtefactSlots;
+        bool ballsFull = _playerCardHolder.Balls.Count() >= _playerCardHolder.MaxBallCout;
+        bool artefactsFull = _playerCardHolder.Artefacts.Count() >= _playerCardHolder.MaxArtefactCout;
 
         if (ballsFull)
         {
@@ -108,7 +104,7 @@ public class CardSelector
         {
             foreach (var artefact in _artefactsRepository.AllModels.Values)
             {
-                if (artefact.IsOpen && artefact.InGameLevel < MaxLevel)
+                if (artefact.IsOpen && artefact.InGameLevel < artefact.MaxInGameLevel)
                     result.Add(artefact);
             }
         }

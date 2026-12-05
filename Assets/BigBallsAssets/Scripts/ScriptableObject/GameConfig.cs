@@ -1,6 +1,7 @@
+using System;
 using System.Collections.Generic;
 using AYellowpaper.SerializedCollections;
-using BigBalls.Infrastructure;
+using CustomInspector;
 using UnityEngine;
 using UnityEngine.Audio;
 
@@ -20,7 +21,41 @@ public class GameConfig : ScriptableObject
     public float LevelGrowth = 1.2f;
     public List<float> StarMyltyplyers = new();
 
-
     [Header("Liderboards")]
     public string MainLiderboard;
+
+    [Header("Shop Settings")]
+    public int[] DailyOfferPrices = new int[] { 50, 150, 450, 1050, 3000, 6000 };
+    public SerializedDictionary<Rarity, int> CostPerRarity = new();
+    public int MaxAdRefreshesPerDay = 3;
+
+    [Header("Slots")]
+    public int[] BallSlotPrices;
+    public int[] ArtefactSlotPrices;
+
+    [Header("Boosters")]
+    public int X2Price = 500;
+    public int X3Price = 10000;
+    public float TemporaryX3DurationSeconds = 20 * 60;
+
+    [Header("RewardID")]
+    public string DailyRefreshID;
+    public string TemporaryX3AdvId = "temp_x3_20min";
+}
+
+[Serializable]
+public class EquipmentOfferConfig
+{
+    public ItemType ItemType;
+    //public EquipmentSlot Slot;
+    public int ExpReward;
+    public int Price;
+}
+
+[Serializable]
+public class BoosterConfig
+{
+    public int Multiplier;
+    public int Price;
+    public float DurationSec;
 }

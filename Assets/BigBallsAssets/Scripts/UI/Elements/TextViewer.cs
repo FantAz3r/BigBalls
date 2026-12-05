@@ -15,7 +15,7 @@ public class TextViewer : MonoBehaviour
         }
 
         _texts[_id].Enable();
-        Debug.Log(123);
+
         if (_texts[_id].gameObject.TryGetComponent(out LetterWriter letterWriter))
         {
             letterWriter.StartTyping();

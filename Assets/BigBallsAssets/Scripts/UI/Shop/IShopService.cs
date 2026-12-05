@@ -3,18 +3,18 @@ using System.Collections.Generic;
 
 public interface IShopService
 {
-    IReadOnlyList<ShopOffer> EquipmentOffers { get; }
-    IReadOnlyList<ShopOffer> ArtefactOffers { get; }
-    int PriceForSlot (int slotIndex);
-    int MaxSlots { get; }
-    int UnlockedSlots { get; }
+    event Action DailyRefreshed;
+    event Action<ICardModel> OfferPurchased;
+    IReadOnlyList<ICardModel> ArtefactOffers { get; }
+    DateTime NextRefreshUtc { get; }
+    IReadOnlyList<ShopOffer> EquipmentCards { get; }
 
-    event Action<ShopOffer> OfferPurchased;
-    event Action<int> SlotPurchased;
-
-    void Init ();
+    bool TryBuyArtefact (ICardModel offer);
+    void RefreshDaily (bool force = false);
     bool TryBuyEquipment (ShopOffer offer);
-    bool TryBuyArtefact (ShopOffer offer);
-    bool TryBuySlot (int slotIndex);
-    void RefreshDaily ();
+    bool TryUpgradeArtefact (ICardModel offer);
+    bool IsSlotPurchased (int slotIndex);
+    bool TryRefreshForAd ();
+    int GetRemainingAdRefreshes ();
+    bool CanRefreshForAd ();
 }

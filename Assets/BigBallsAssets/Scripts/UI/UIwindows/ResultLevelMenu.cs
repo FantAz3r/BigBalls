@@ -37,7 +37,7 @@ namespace BigBalls.UI
         protected DamageCalculator DamageCalculator { get; private set; }
         protected IEnemyFactory EnemyFactory { get; private set; }
         protected SoundSpawner SoundSpawner { get; private set; }
-        protected ScoreCounter ScoreCounter  { get; private set; }
+        protected ScoreCounter ScoreCounter { get; private set; }
         protected IWalletModel WalletModel { get; private set; }
         protected LevelTimeCounter LevelTimeCounter { get; private set; }
 
@@ -68,13 +68,14 @@ namespace BigBalls.UI
 
         protected void ApplyResult (LevelConfig config, int compliteWaves, LevelButton levelButton)
         {
-            Debug.Log(compliteWaves);
             SetupChest(config.Level, compliteWaves, levelButton);
             StartCoroutine(RenderStars(compliteWaves, config));
             PlayResultSound();
             OnResultApplied(config.Level, compliteWaves, levelButton);
 
-            _chestButton.SetActive(compliteWaves > 0);
+            if (_chestButton)
+                _chestButton.SetActive(compliteWaves > 0);
+
             levelButton.SetActive(compliteWaves > 0 == false);
         }
 
@@ -121,7 +122,7 @@ namespace BigBalls.UI
                 _time.text = LevelTimeCounter.ElapsedFormatted;
 
             if (_score)
-                _score.text = ((int)ScoreCounter.CurrentScore).ToString();
+                _score.text = ((int) ScoreCounter.CurrentScore).ToString();
         }
 
         private IEnumerator RenderStars (int compliteWaves, LevelConfig levelConfig)

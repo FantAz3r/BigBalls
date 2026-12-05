@@ -7,20 +7,23 @@ using BigBalls.StaticData;
 
 public class PlayerCardHolder
 {
+    private readonly ISlotService _slotService;
     private readonly IBallContainer _ballContainer;
     private readonly IArtefactContainer _artefactContainer;
     private readonly IItemConainerProvider _itemConainer;
     private readonly List<ICardModel> _cards = new();
     private readonly Dictionary<ItemModel, List<ICardModel>> _itemCards = new();
+
     private bool _canEnable;
     private List<BallModel> _balls = new();
     private List<ArtefactModel> _artefacts = new();
 
-    public PlayerCardHolder (IBallContainer ballContainer, IArtefactContainer artefactContainer, IItemConainerProvider itemConainer)
+    public PlayerCardHolder (IBallContainer ballContainer, IArtefactContainer artefactContainer, IItemConainerProvider itemConainer, ISlotService slotService)
     {
         _ballContainer = ballContainer;
         _artefactContainer = artefactContainer;
         _itemConainer = itemConainer;
+        _slotService = slotService;
 
         _itemConainer.HelmetSeted += AddItem;
         _itemConainer.WeaponSeted += AddItem;
@@ -44,6 +47,8 @@ public class PlayerCardHolder
     public event Action<ItemModel> ItemRemoved;
 
     public int ArtefactCount { get; private set; }
+    public int MaxBallCout => _slotService.GetUnlockedCount(SlotCategory.Ball);
+    public int MaxArtefactCout => _slotService.GetUnlockedCount(SlotCategory.Artefact);
     public IEnumerable<BallModel> Balls => _balls;
     public IEnumerable<ArtefactModel> Artefacts => _artefacts;
     public IReadOnlyList<ICardModel> Cards => _cards;
@@ -142,10 +147,10 @@ public class PlayerCardHolder
 
         if (card is BallModel ball)
         {
+            _balls.Add(ball);
+
             if (_ballContainer.Balls.Contains(ball))
                 return;
-
-            _balls.Add(ball);
 
             if (_canEnable)
                 _ballContainer.AddUniqueBall(ball);
@@ -213,4 +218,5 @@ public class PlayerCardHolder
     }
 
     private void OnCardChanged (ICardModel card) => CardChanged?.Invoke(card);
+
 }

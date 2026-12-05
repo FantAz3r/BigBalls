@@ -72,7 +72,6 @@ namespace BigBalls.GameplayObjects
 
         public void AddModifier(MovementModifier modifier)
         {
-            Debug.Log(modifier);
             _movementModifiers.Add(modifier);
         }
 

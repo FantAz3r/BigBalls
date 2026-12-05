@@ -1,4 +1,5 @@
 using System;
+using AYellowpaper.SerializedCollections;
 using BigBalls.Providers;
 using TMPro;
 using UnityEngine;
@@ -11,6 +12,9 @@ public class Slot : MonoBehaviour, IDropHandler
 {
     [SerializeField] private Image _image;
     [SerializeField] private TMP_Text _text;
+
+    [SerializeField] private Image _slotImage;
+    [SerializeField] private SerializedDictionary<Rarity, Sprite> _sprites = new SerializedDictionary<Rarity, Sprite>();
 
     [SerializeField] private Image _weaponTip;
     [SerializeField] private Image _armorTip;
@@ -39,6 +43,7 @@ public class Slot : MonoBehaviour, IDropHandler
         _slotType = slotType;
         IsActiveSlot = isActiveSlot;
         HighliterUI = GetComponent<HighliterUI>();
+        _slotImage.sprite = _sprites[Rarity.None];
         ShowTip(true);
     }
 
@@ -127,6 +132,7 @@ public class Slot : MonoBehaviour, IDropHandler
         if (IsActiveSlot)
             _itemContainer.Remove(item.Model);
 
+        _slotImage.sprite = _sprites[Rarity.None];
         item.SetSourceSlot(null);
         SetItem(null);
         ShowTip(true);
@@ -135,6 +141,10 @@ public class Slot : MonoBehaviour, IDropHandler
     public void SetItem (UIItem item)
     {
         CurrentItem = item;
+
+        if(item)
+            _slotImage.sprite = _sprites[CurrentItem.Model.Config.Rarity];
+
         ShowTip(false);
     }
 

@@ -83,7 +83,7 @@ public class BallTreeNodeUI : MonoBehaviour, IPointerClickHandler
 
             if (canUnlock)
             {
-                _priceText.text = $"{TextLocalizator.Cost}: {BallModel.BallConfig.UnlockPrice}";
+                _priceText.text = $"{TextLocalizator.Cost}: {BallModel.Config.UnlockPrice}";
                 _background.color = _colors[BallModel.Config.Rarity];
                 _icon.color = Color.white;
             }

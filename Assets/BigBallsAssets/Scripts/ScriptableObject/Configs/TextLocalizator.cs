@@ -343,6 +343,62 @@ namespace BigBalls.Localization
             { Turkish, "Birleşme" },
         };
 
+        private static readonly Dictionary<string, string> BuyDict = new Dictionary<string, string>
+        {
+            { Russian, "Купить" },
+            { English, "Buy" },
+            { Turkish, "Almak" },
+        };
+
+        private static readonly Dictionary<string, string> BallSlotsDict = new Dictionary<string, string>
+        {
+            { Russian, "+ Слот для шара" },
+            { English, "+ Ball Slot" },
+            { Turkish, "+ Top yuvası" },
+        };
+
+        private static readonly Dictionary<string, string> ArtefactSlotsDict = new Dictionary<string, string>
+        {
+            { Russian, "+ Слот для артефакта" },
+            { English, "+ Artefact Slot" },
+            { Turkish, "+ Eser yuvası" },
+        };
+
+        private static readonly Dictionary<string, string> PurchasedDict = new Dictionary<string, string>
+        {
+            { Russian, "Куплено" },
+            { English, "Purchased" },
+            { Turkish, "Satın Alındı" },
+        };
+
+        private static readonly Dictionary<string, string> HourDict = new Dictionary<string, string>
+        {
+            { Russian, "ч" },
+            { English, "h" },
+            { Turkish, "s" },
+        };
+
+        private static readonly Dictionary<string, string> AllSlotsOpenDict = new Dictionary<string, string>
+        {
+            { Russian, "Все слоты открыты" },
+            { English, "All slots are open" },
+            { Turkish, "Tüm slotlar açık" },
+        };
+
+        private static readonly Dictionary<string, string> MinuteDict = new Dictionary<string, string>
+        {
+            { Russian, "м" },
+            { English, "m" },
+            { Turkish, "d" },
+        };
+
+        private static readonly Dictionary<string, string> UpdateInDict = new Dictionary<string, string>
+        {
+            { Russian, "Обновление через" },
+            { English, "Update in" },
+            { Turkish, "Sonra güncelleme" },
+        };
+
         private static readonly Dictionary<string, string> MaxStacksDict = new Dictionary<string, string>
         {
             { Russian, "Максимум стаков" },
@@ -756,6 +812,14 @@ namespace BigBalls.Localization
         };
 
         public static string ExplosionDamage => GetText(ExplosionDamageDict);
+        public static string Buy => GetText(BuyDict);
+        public static string ArtefactSlots => GetText(ArtefactSlotsDict);
+        public static string BallSlots => GetText(BallSlotsDict);
+        public static string Purchased => GetText(PurchasedDict);
+        public static string Hour => GetText(HourDict);
+        public static string AllSlotsOpen => GetText(AllSlotsOpenDict);
+        public static string Minute => GetText(MinuteDict);
+        public static string UpdateIn => GetText(UpdateInDict);
         public static string DamagePerLoot => GetText(DamagePerLootDict);
         public static string LootBonus => GetText(LootBonusDict);
         public static string StackDelay => GetText(StackDelayDict);

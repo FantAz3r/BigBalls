@@ -49,6 +49,8 @@ namespace BigBalls.StaticData
         public string Name => OnCorrectLanguage(Config.NameRU, Config.NameEN, Config.NameTR);
         public string Description => OnCorrectLanguage(Config.DescriptionRU, Config.DescriptionEN, Config.DescriptionTR);
 
+        public int Price => IsOpen ? (int) EXPForNextLevel : Config.UnlockPrice;
+
         public void Upgrade ()
         {
             if (InGameLevel < MaxInGameLevel)

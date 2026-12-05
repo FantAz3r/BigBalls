@@ -32,6 +32,7 @@ namespace BigBalls.Services
                 [typeof(ChestItemDropView)] = uiFactory.CreateChestWindow,
                 [typeof(SplitingPanel)] = uiFactory.CreateSplitingPanel,
                 [typeof(LeaderBoard)] = uiFactory.CreateLeaderboard,
+                [typeof(Shop)] = uiFactory.CreateShop,
             };
         }
 

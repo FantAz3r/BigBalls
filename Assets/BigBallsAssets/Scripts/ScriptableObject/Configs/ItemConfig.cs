@@ -17,6 +17,7 @@ namespace BigBalls.Configs
         [field: SerializeField] public CardType Type { get; private set; }
         [field: SerializeField] public Rarity Rarity { get; private set; }
         [field: SerializeField] public Sprite Icon { get; private set; }
+        [field: SerializeField] public int UnlockPrice { get; private set; }
         [field: SerializeField] public int BaseEXPForUpgrade { get; private set; } = 50;
         [field: SerializeField] public float LevelEXPMultipy { get; private set; } = 1.5f;
         [field: SerializeField] public bool IsOpen { get; private set; } = false;
@@ -24,5 +25,6 @@ namespace BigBalls.Configs
         public virtual List<ItemStat> GetStats(int level) => null;
         public virtual List<BallConfig> GetBalls(int level) => null;
         public virtual List<ArtefactConfig> GetArtefacts(int level) => null;
+
     }
 }

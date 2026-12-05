@@ -40,6 +40,7 @@ public class GlobalWalletView : MonoBehaviour
             _globalWallet.OnValueChange -= View;
             _globalWallet.Rejected -= OnPurchaseRejected;
         }
+
         _rejectedTween?.Kill();
     }
 

@@ -1,4 +1,5 @@
 ﻿using System;
+using UnityEngine;
 
 public class GlobalWallet
 {
@@ -13,6 +14,7 @@ public class GlobalWallet
 
     public event Action OnValueChange;
     public event Action Rejected;
+    public event Action<int> Changed;
 
     public bool CanSpendCoins(int cost)
     {
@@ -25,6 +27,7 @@ public class GlobalWallet
         {
             Coins -= cost;
             OnValueChange?.Invoke();
+            Changed?.Invoke(Coins);
             return true;
         }
 

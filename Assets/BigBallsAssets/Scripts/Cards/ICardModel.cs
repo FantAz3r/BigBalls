@@ -21,6 +21,7 @@ public interface ICardModel
     int ID { get; }
     int NoneGameLevel { get; }
     int MaxInGameLevel { get; }
+    int Price { get; }
 
     event Action<ICardModel> Upgraded;
     event Action<ICardModel> Changed;

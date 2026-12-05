@@ -28,6 +28,7 @@ public class CardSelectionMenu : PauseWindow
     private IObjectResolverProvider _objectResolverProvider;
     private IPlayerExperience _playerExperience;
     private PlayerCardHolder _playerCardHolder;
+    private bool _isTransitioning;
 
     private void Awake ()
     {
@@ -112,6 +113,9 @@ public class CardSelectionMenu : PauseWindow
 
     public void Reroll ()
     {
+        if (_isTransitioning)
+            return;
+
         _selector.SaveCurrentCards(null);
         _currentCards = _selector.GetCardsForSelection().ToList();
 
@@ -125,9 +129,11 @@ public class CardSelectionMenu : PauseWindow
             return;
         }
 
+        _isTransitioning = true;
         HideCards(() =>
         {
             ShowCards(_currentCards);
+            _isTransitioning = false;
         });
     }
 
@@ -141,12 +147,19 @@ public class CardSelectionMenu : PauseWindow
             return;
         }
 
+        bool completed = false;
+
         foreach (var card in _cardsButtons)
         {
             if (card == null)
             {
                 remaining--;
-                if (remaining <= 0) onComplete?.Invoke();
+                if (remaining <= 0 && !completed)
+                {
+                    completed = true;
+                    _cardsButtons.Clear();
+                    onComplete?.Invoke();
+                }
                 continue;
             }
 
@@ -154,8 +167,9 @@ public class CardSelectionMenu : PauseWindow
             card.PlayDisappear(() =>
             {
                 remaining--;
-                if (remaining <= 0)
+                if (remaining <= 0 && !completed)
                 {
+                    completed = true;
                     _cardsButtons.Clear();
                     onComplete?.Invoke();
                 }
