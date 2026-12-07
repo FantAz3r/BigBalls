@@ -1,26 +1,32 @@
-﻿using System;
+﻿using BigBalls.Saves;
+using System;
 using UnityEngine;
 
 public class GlobalWallet
 {
     private ISaveService _saveService;
+    private GameProgress _gameProgress;
     public int Coins { get; private set; }
 
     public GlobalWallet (ISaveService saveService)
     {
         _saveService = saveService;
-        Coins = _saveService.GameProgress.Coins;
     }
 
     public event Action OnValueChange;
     public event Action Rejected;
     public event Action<int> Changed;
 
-    public bool CanSpendCoins(int cost)
+
+    public void LoadMoney()
     {
-        return cost <= Coins;
+        _gameProgress = _saveService.GameProgress;
+        Coins = _gameProgress.Coins;
+        OnValueChange?.Invoke();
+        Changed?.Invoke(Coins);
     }
 
+    public bool CanSpendCoins(int cost) => cost <= Coins;
     public bool TrySpendCoins (int cost)
     {
         if (CanSpendCoins(cost))
@@ -35,9 +41,12 @@ public class GlobalWallet
         return false;
     }
 
-    public void AddCoins (float coin)
+    public void AddCoins(int coin)
     {
-        _saveService.GameProgress.Coins += Convert.ToInt32(coin);
+        Coins += coin;
+        _saveService.GameProgress.Coins = Coins;
         _saveService.Save();
+        OnValueChange?.Invoke();
+        Changed?.Invoke(Coins);
     }
 }

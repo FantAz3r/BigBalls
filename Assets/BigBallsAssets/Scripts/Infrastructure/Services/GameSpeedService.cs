@@ -35,7 +35,7 @@ public class GameSpeedService : IGameSpeedService
             return;
         }
 
-        if (!_adService.CanShowRewardADV(_config.TemporaryX3AdvId))
+        if (_adService.CanShowRewardADV(_config.TemporaryX3AdvId) == false)
             return;
 
         _adService.TryShowRewardADV(_config.TemporaryX3AdvId, () =>

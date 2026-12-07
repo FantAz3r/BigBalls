@@ -20,13 +20,38 @@ public class ChestCardView : MonoBehaviour
     [SerializeField] private Color _legendaryColor = Color.yellow;
     [SerializeField] private Color _goldColor = Color.yellow;
 
+    [Header("EXP Animation")]
+    [SerializeField] private float _expFillDuration = 0.5f;
+
+    private ICardModel _currentCard;
+    private Tween _expTween;
+
     public RectTransform RectTransform => _rectTransform;
     public CanvasGroup CanvasGroup => _canvasGroup;
 
-    public void RenderCard (ICardModel cardModel) => RenderCard(cardModel, 1);
-    public void RenderCard (ICardModel cardModel, int count, bool isOpen = false)
+    private void OnDisable()
+    {
+        _expTween?.Kill();
+
+        if (_currentCard != null)
+        {
+            _currentCard.Changed -= OnExpAdded;
+            _currentCard = null;
+        }
+    }
+
+    public void RenderCard(ICardModel cardModel) => RenderCard(cardModel, 1);
+
+    public void RenderCard(ICardModel cardModel, int count, bool isOpen = false)
     {
         this.SetActive(true);
+
+        if (_currentCard != null)
+            _currentCard.Changed -= OnExpAdded;
+
+        _currentCard = cardModel;
+        cardModel.Changed += OnExpAdded;
+
         _iconImage.sprite = cardModel.Config.Icon;
         _amountText.text = $"x{count}";
 
@@ -34,7 +59,9 @@ public class ChestCardView : MonoBehaviour
 
         _itemExpSlider.Enable();
         _itemExpSlider.maxValue = cardModel.EXPForNextLevel;
-        _itemExpSlider.value = cardModel.ItemEXP;
+
+        float startExp = _itemExpSlider.value;
+        _itemExpSlider.value = startExp;
 
         SetRarityColor(cardModel.Config.Rarity);
 
@@ -42,19 +69,28 @@ public class ChestCardView : MonoBehaviour
         _rectTransform.localScale = Vector3.zero;
     }
 
-    public void RenderGold (Sprite sprite, int amount)
+    public void RenderGold(Sprite sprite, int amount)
     {
-        gameObject.SetActive(true);
+        this.Enable();
+
+        if (_currentCard != null)
+        {
+            _currentCard.Changed -= OnExpAdded;
+            _currentCard = null;
+        }
 
         _iconImage.sprite = sprite;
         _amountText.text = $"+{amount}";
+
+        _newText.Disable();
+        _itemExpSlider.Disable();
 
         SetRarityColor(Rarity.Common, true);
 
         _canvasGroup.alpha = 0f;
     }
 
-    private void SetRarityColor (Rarity rarity, bool isGold = false)
+    private void SetRarityColor(Rarity rarity, bool isGold = false)
     {
         Color color = rarity switch
         {
@@ -66,24 +102,18 @@ public class ChestCardView : MonoBehaviour
         };
 
         if (isGold)
-        {
             color = _goldColor;
-        }
 
         if (_rarityBackground != null)
-        {
             _rarityBackground.color = color;
-        }
     }
 
-    public Sequence CreateAppearAnimation (float delay = 0f)
+    public Sequence CreateAppearAnimation(float delay = 0f)
     {
         Sequence sequence = DOTween.Sequence();
 
         if (delay > 0f)
-        {
             sequence.AppendInterval(delay);
-        }
 
         sequence.Append(_canvasGroup.DOFade(1f, 0.3f));
         sequence.Join(_rectTransform.DOScale(1f, 0.3f).SetEase(Ease.OutBack));
@@ -91,7 +121,7 @@ public class ChestCardView : MonoBehaviour
         return sequence;
     }
 
-    public Sequence CreateCollectAnimation (Transform targetTransform, float duration = 0.5f)
+    public Sequence CreateCollectAnimation(Transform targetTransform, float duration = 0.5f)
     {
         Sequence sequence = DOTween.Sequence();
 
@@ -102,7 +132,7 @@ public class ChestCardView : MonoBehaviour
         return sequence;
     }
 
-    public Sequence CreateUpgradeAnimation (ICardModel cardModel)
+    public Sequence CreateUpgradeAnimation(ICardModel cardModel)
     {
         Sequence sequence = DOTween.Sequence();
 
@@ -112,5 +142,22 @@ public class ChestCardView : MonoBehaviour
         sequence.AppendCallback(() => RenderCard(cardModel));
 
         return sequence;
+    }
+
+    private void OnExpAdded(ICardModel card)
+    {
+        AnimateExpTo(card.ItemEXP);
+    }
+
+    private void AnimateExpTo(float targetExp)
+    {
+        _expTween?.Kill();
+
+        float clamped = Mathf.Clamp(targetExp, _itemExpSlider.minValue, _itemExpSlider.maxValue);
+
+        _expTween = _itemExpSlider
+            .DOValue(clamped, _expFillDuration)
+            .SetEase(Ease.OutQuad)
+            .SetUpdate(true);
     }
 }

@@ -44,7 +44,6 @@ public class Joystick : MonoBehaviour, IPointerDownHandler, IDragHandler, IPoint
 
     private Vector2 input = Vector2.zero;
 
-    // Флаги состояния
     private bool _isPressed;
     private bool _isDragging;
     private Vector2 _pointerDownPosition;
@@ -60,9 +59,6 @@ public class Joystick : MonoBehaviour, IPointerDownHandler, IDragHandler, IPoint
         baseRect = GetComponent<RectTransform>();
         canvas = GetComponentInParent<Canvas>();
 
-        if (canvas == null)
-            Debug.LogError("The Joystick is not placed inside a canvas");
-
         Vector2 center = new Vector2(0.5f, 0.5f);
         background.pivot = center;
         handle.anchorMin = center;
@@ -77,7 +73,6 @@ public class Joystick : MonoBehaviour, IPointerDownHandler, IDragHandler, IPoint
         _isDragging = false;
         _pointerDownPosition = eventData.position;
 
-        // Если нажали мимо ручки (на фон), сразу разрешаем драг
         if (!RectTransformUtility.RectangleContainsScreenPoint(handle, eventData.position, eventData.pressEventCamera))
         {
             _isDragging = true;
@@ -89,20 +84,18 @@ public class Joystick : MonoBehaviour, IPointerDownHandler, IDragHandler, IPoint
     {
         if (!_isPressed) return;
 
-        // Если мы еще не в режиме драга, проверяем, сдвинулся ли палец достаточно
         if (!_isDragging)
         {
             if (Vector2.Distance(_pointerDownPosition, eventData.position) > dragThreshold)
             {
-                _isDragging = true; // Порог пройден, начинаем драг
+                _isDragging = true;
             }
             else
             {
-                return; // Палец двигается, но это пока считается "кликом", джойстик не трогаем
+                return; 
             }
         }
 
-        // Обновляем позицию джойстика
         UpdateJoystick(eventData);
     }
 
@@ -112,14 +105,12 @@ public class Joystick : MonoBehaviour, IPointerDownHandler, IDragHandler, IPoint
 
         _isPressed = false;
 
-        // Если мы так и не начали драг - это был клик
         if (!_isDragging)
         {
             Clicked?.Invoke();
         }
         else
         {
-            // Если был драг - сбрасываем ручку
             input = Vector2.zero;
             handle.anchoredPosition = Vector2.zero;
             MoveCanceled?.Invoke();
@@ -142,7 +133,6 @@ public class Joystick : MonoBehaviour, IPointerDownHandler, IDragHandler, IPoint
         HandleInput(input.magnitude, input.normalized, radius, cam);
         handle.anchoredPosition = input * radius * handleRange;
 
-        // Отправляем событие движения
         MovePerformed?.Invoke(Direction);
     }
 

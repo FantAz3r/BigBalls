@@ -29,11 +29,10 @@ namespace BigBalls.Configs
 
         [Header("Loot Settings")]
         [field: SerializeField] public List<LootInfo> PossibleLoot = new List<LootInfo>();
-        [field: SerializeField] public int BaseExperience = 10;
-        [field: SerializeField] public int BaseCoins = 5;
+
+        public int Weight => BlocksPositions.Count;
 
         public StatStruct Get (StatType statType) => Stats.Where(stat => stat.StatType == statType).FirstOrDefault();
-        public int Weight => BlocksPositions.Count;
 
         public int GetWidth ()
         {
@@ -45,24 +44,14 @@ namespace BigBalls.Configs
 
             foreach (var block in BlocksPositions)
             {
-                if (block.x < minX) minX = block.x;
-                if (block.x > maxX) maxX = block.x;
+                if (block.x < minX)
+                    minX = block.x;
+
+                if (block.x > maxX)
+                    maxX = block.x;
             }
 
-            return maxX - minX;
-        }
-
-        public List<Vector2Int> GetEnemyRow (int rowIndex)
-        {
-            List<Vector2Int> blocksPositionsInRow = new List<Vector2Int>();
-
-            foreach (var block in BlocksPositions)
-            {
-                if (block.y == rowIndex)
-                    blocksPositionsInRow.Add(block);
-            }
-
-            return blocksPositionsInRow;
+            return maxX - minX + 1;
         }
 
         public List<Vector2Int> GetBlocksWithoutFrontNeighbor ()
@@ -78,6 +67,7 @@ namespace BigBalls.Configs
                     result.Add(block);
                 }
             }
+
             return result;
         }
     }

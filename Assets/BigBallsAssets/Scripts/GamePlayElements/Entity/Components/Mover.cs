@@ -1,6 +1,6 @@
-﻿using System.Collections.Generic;
-using BigBalls.Configs;
+﻿using BigBalls.Configs;
 using BigBalls.Services;
+using System.Collections.Generic;
 using UnityEngine;
 using VContainer;
 
@@ -32,7 +32,7 @@ namespace BigBalls.GameplayObjects
         }
 
         [Inject]
-        public void Construct (IUpdateService updateService, IRaycastService raycastService)
+        public void Construct(IUpdateService updateService, IRaycastService raycastService)
         {
             _updateService = updateService;
             _raycastService = raycastService;
@@ -46,10 +46,7 @@ namespace BigBalls.GameplayObjects
             Direction = direction;
         }
 
-        public void SetDirection(Vector3 direction)
-        {
-            SetDirection(new Vector2(direction.x, direction.z));
-        }
+        public void SetDirection(Vector3 direction) => SetDirection(new Vector2(direction.x, direction.z));
 
         public void SetTarget(Transform target) => _target = target;
 
@@ -84,24 +81,29 @@ namespace BigBalls.GameplayObjects
 
         public void AddConstantForce(Vector3 force, float duration)
         {
-            throw new System.NotImplementedException();
         }
 
-        public void AddInstantPush (Vector3 pushDirection, float force)
+        public void AddInstantPush(Vector3 pushDirection, float force)
         {
-            throw new System.NotImplementedException();
         }
 
-        public void AddPush (Vector3 pushDirection, float force, float duration = 0.5F)
+        public void AddPush(Vector3 pushDirection, float force, float duration = 0.5F)
         {
-            throw new System.NotImplementedException();
         }
 
-        public void SetMovableObject (Transform transform) => MovableObject = transform;
+        public void AddModifier(MovementModifier modifier)
+        {
+        }
 
-        public void Stop () => _canMove = false;
+        public void RemoveModifier(MovementModifier modifier)
+        {
+        }
 
-        private void Move (Vector2 direction)
+        public void SetMovableObject(Transform transform) => MovableObject = transform;
+
+        public void Stop() => _canMove = false;
+
+        private void Move(Vector2 direction)
         {
             if (direction.sqrMagnitude < 0.001f) return;
 
@@ -136,16 +138,6 @@ namespace BigBalls.GameplayObjects
             {
                 MovableObject?.Translate(moveDirection * moveStep, Space.World);
             }
-        }
-
-        public void AddModifier(MovementModifier modifier)
-        {
-            throw new System.NotImplementedException();
-        }
-
-        public void RemoveModifier(MovementModifier modifier)
-        {
-            throw new System.NotImplementedException();
         }
     }
 }

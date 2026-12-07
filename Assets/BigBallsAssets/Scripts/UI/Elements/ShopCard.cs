@@ -1,8 +1,9 @@
-using System;
-using System.Collections.Generic;
 using AYellowpaper.SerializedCollections;
 using BigBalls.Localization;
 using BigBalls.Services;
+using DG.Tweening;
+using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -21,13 +22,19 @@ public class ShopCard : MonoBehaviour
     [SerializeField] private Button _buyButton;
     [SerializeField] private RectTransform _statsParent;
 
-    [Header("Плашки и состояния")]
+    [Header("panels & states ")]
     [SerializeField] private RectTransform _buyedPanel;
 
-    [Header("Опыт и количество")]
+    [Header("Exp & amount")]
     [SerializeField] private Slider _expSlider;
     [SerializeField] private TMP_Text _expText;
     [SerializeField] private TMP_Text _amountText;
+
+    [Header("Appear Animation")]
+    [SerializeField] private CanvasGroup _canvasGroup;
+    [SerializeField] private RectTransform _rectTransform;
+    [SerializeField] private float _appearDuration = 0.3f;
+    [SerializeField] private float _appearStartScale = 0.7f;
 
     private ICardModel _card;
     private ShopOffer _offer;
@@ -35,10 +42,11 @@ public class ShopCard : MonoBehaviour
     private GlobalWallet _globalWallet;
     private StatTextHolder _statTextHolderPrefab;
     private List<StatTextHolder> _statTextHolders = new();
+    private Tween _appearTween;
+    private bool _isPurchased;
 
     private Action<ICardModel, ShopCard> _artefactAction;
     private Action<ShopOffer, ShopCard> _equipmentAction;
-    private bool _isPurchased;
 
     [Inject]
     public void Construct (IPoolService poolService, IResourceLoader resourceLoader, GlobalWallet globalWallet)
@@ -134,6 +142,35 @@ public class ShopCard : MonoBehaviour
             _expText.text = "0/0";
 
         ResrtStats();
+    }
+
+    public Tween PlayAppear(float delay = 0f)
+    {
+        _appearTween?.Kill();
+
+        transform.localScale = Vector3.one * _appearStartScale;
+
+        if (_canvasGroup != null)
+            _canvasGroup.alpha = 0f;
+
+        Sequence seq = DOTween.Sequence().SetUpdate(true);
+
+        if (delay > 0f)
+            seq.AppendInterval(delay);
+
+        seq.Append(_rectTransform.DOScale(Vector3.one, _appearDuration).SetEase(Ease.OutBack));
+
+        if (_canvasGroup != null)
+            seq.Join(_canvasGroup.DOFade(1f, _appearDuration * 0.7f).SetEase(Ease.OutQuad));
+
+        _appearTween = seq;
+        return seq;
+    }
+
+    public void KillAppear()
+    {
+        _appearTween?.Kill();
+        _appearTween = null;
     }
 
     private void RenderCardData (ICardModel card)

@@ -1,9 +1,9 @@
-using System;
-using System.Collections.Generic;
 using BigBalls.Configs;
 using BigBalls.GameplayObjects;
 using BigBalls.Infrastructure.DI;
 using BigBalls.Services;
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace BigBalls.Factories
@@ -17,7 +17,7 @@ namespace BigBalls.Factories
         private readonly IPoolService _poolService;
         private readonly IDropService _dropService;
 
-        public EnemyFactory (
+        public EnemyFactory(
             IObjectResolverProvider resolverProvider,
             IIdentifierService identifierService,
             IPlayerProvider playerProvider,
@@ -37,13 +37,13 @@ namespace BigBalls.Factories
         public event Action<IEntity> Died;
         public event Action<IEntity> Killed;
         public event Action BossKilled;
-        public int AliveCount { get; private set;}
+        public int AliveCount { get; private set; }
         public bool HasAliveEnemies => AliveCount > 0;
         public int KillCount { get; private set; }
         public int DiedCount { get; private set; }
         public int SuisidedCount { get; private set; }
 
-        public Enemy Create (EnemyConfig enemyConfig, Vector3 spawnPosition)
+        public Enemy Create(EnemyConfig enemyConfig, Vector3 spawnPosition)
         {
             Enemy enemy = _poolService.Get(enemyConfig.Prefab, spawnPosition, enemyConfig.Prefab.transform.rotation);
             int enemyID = _identifierService.ID;
@@ -56,6 +56,7 @@ namespace BigBalls.Factories
             HealthHandler<Enemy> deathHandler = new HealthHandler<Enemy>(statHolder[StatType.Health], subscribables, enemy);
             deathHandler.Subscribe();
             enemy.EventHandler.Died += OnDied;
+            enemy.EventHandler.Suisided += OnSuisided;
 
             EntityRotator enemyRotator = null;
             Mover enemyMover = null;
@@ -83,7 +84,7 @@ namespace BigBalls.Factories
             return enemy;
         }
 
-        private void OnSuisided (IEntity entity)
+        private void OnSuisided(IEntity entity)
         {
             if (entity is not Enemy enemy)
                 return;
@@ -94,13 +95,15 @@ namespace BigBalls.Factories
             OnDied(entity);
         }
 
-        private void OnDied (IEntity entity)
+        private void OnDied(IEntity entity)
         {
             if (entity is not Enemy enemy)
                 return;
 
             DiedCount++;
             enemy.DeathHandler.Unsubscribe();
+
+            enemy.EventHandler.Suisided -= OnSuisided;
             enemy.EventHandler.Died -= OnDied;
             _entityRepository.Remove(enemy);
 
@@ -113,7 +116,7 @@ namespace BigBalls.Factories
             ReleaseToPool(enemy);
         }
 
-        private void ReleaseToPool (Enemy enemy)
+        private void ReleaseToPool(Enemy enemy)
         {
             if (enemy.DeathHandler.IsBallAttacked)
             {
@@ -133,7 +136,7 @@ namespace BigBalls.Factories
                 BossKilled?.Invoke();
         }
 
-        private List<ISubscribable> CreateComponents (StatHolder statHolder, Enemy enemy, EnemyConfig enemyConfig)
+        private List<ISubscribable> CreateComponents(StatHolder statHolder, Enemy enemy, EnemyConfig enemyConfig)
         {
             Mover mover = null;
             EnemyShooter shooter = null;
@@ -166,8 +169,6 @@ namespace BigBalls.Factories
                 _resolverProvider.CurrentResolver.Inject(enemyAttacker);
             }
 
-            enemy.EventHandler.Suisided += OnDied;
-
             List<ISubscribable> subscribables = new List<ISubscribable>()
             {
                 mover,
@@ -179,8 +180,9 @@ namespace BigBalls.Factories
             return subscribables;
         }
 
-        private void Init (Mover mover, EnemyConfig enemyConfig)
+        private void Init(Mover mover, EnemyConfig enemyConfig)
         {
+            float raycastOffsetY = 0.25f;
             mover.SetDirection(new Vector2(0, -1));
             List<Vector2Int> frontRowBlocks = enemyConfig.GetBlocksWithoutFrontNeighbor();
 
@@ -190,7 +192,7 @@ namespace BigBalls.Factories
             for (int i = 0; i < frontRowBlocks.Count; i++)
             {
                 Vector2Int blockPos = frontRowBlocks[i];
-                raycastPoints[i] = new Vector3(blockPos.x, 0.25f, blockPos.y);
+                raycastPoints[i] = new Vector3(blockPos.x, raycastOffsetY, blockPos.y);
                 raycastDirections[i] = Vector3.back;
             }
 

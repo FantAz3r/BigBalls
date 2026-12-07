@@ -1,7 +1,7 @@
-using System.Collections;
 using BigBalls.Configs;
 using BigBalls.Services;
 using DG.Tweening;
+using System.Collections;
 using UnityEngine;
 using VContainer;
 
@@ -11,6 +11,9 @@ namespace BigBalls.GameplayObjects
     {
         private const float PushForce = 7f;
         private const float PushStunDuration = 0.5f;
+        private const float JumpForce = 3f;
+        private const float JumpTime = 0.4f;
+        private const int JumpCount = 1;
 
         private readonly EnemyConfig _config;
         private readonly Stat _damage;
@@ -24,9 +27,11 @@ namespace BigBalls.GameplayObjects
         private IPlayerProvider _playerProvider;
         private IDamageService _damageService;
         private ICoroutineRunner _coroutineRunner;
+        private Coroutine _jumpRoutine;
+        private Sequence _attackSequence;
         private bool _canAttack;
 
-        public EnemyAttacker (Stat damage, Enemy owner, EnemyConfig config)
+        public EnemyAttacker(Stat damage, Enemy owner, EnemyConfig config)
         {
             _damage = damage;
             _owner = owner;
@@ -36,7 +41,7 @@ namespace BigBalls.GameplayObjects
         }
 
         [Inject]
-        public void Construst (
+        public void Construst(
             IPlayerProvider playerProvider,
             IDamageService damageService,
             ICoroutineRunner coroutineRunner,
@@ -52,7 +57,7 @@ namespace BigBalls.GameplayObjects
             _debuffService = debuffService;
         }
 
-        public void Subscribe ()
+        public void Subscribe()
         {
             if (_entityTrigger != null)
             {
@@ -65,7 +70,7 @@ namespace BigBalls.GameplayObjects
                 _entityCollision.PlayerCollision += CollisionAttack;
         }
 
-        public void Unsubscribe ()
+        public void Unsubscribe()
         {
             if (_entityTrigger != null)
             {
@@ -73,23 +78,31 @@ namespace BigBalls.GameplayObjects
                 _entityTrigger.PlayerStayedLongEnough -= JumpAttack;
             }
 
+            if (_jumpRoutine != null && _coroutineRunner is Object obj && obj != null)
+            {
+                try { _coroutineRunner.StopCoroutine(_jumpRoutine); }
+                catch (MissingReferenceException) { }
+            }
+
+            _jumpRoutine = null;
             if (_entityCollision != null)
                 _entityCollision.PlayerCollision -= CollisionAttack;
         }
 
-        private void CollisionAttack ()
+        private void CollisionAttack()
         {
             _damageService.ApplyDamage(_owner, _playerProvider.Player, _damage.CurrentValue);
             _soundSpawner.Spawn(SoundType.PlayerTouchEnemy);
             PlayerKnockBack();
         }
 
-        private void JumpAttack ()
+        private void JumpAttack()
         {
-            _coroutineRunner.StartCoroutine(JumpAttackRoutine(_config.CanSuiside));
+            if(_canAttack)
+                _jumpRoutine = _coroutineRunner.StartCoroutine(JumpAttackRoutine(_config.CanSuiside));
         }
 
-        private IEnumerator JumpAttackRoutine (bool needSuiside)
+        private IEnumerator JumpAttackRoutine(bool needSuiside)
         {
             if (_owner == null)
                 yield break;
@@ -99,33 +112,27 @@ namespace BigBalls.GameplayObjects
 
             Vector3 startPosition = _owner.transform.position;
             Vector3 playerPosition = _playerProvider.Player.transform.position;
-            Vector3 targetPosition = playerPosition;
 
-            float jumpPower = 3f;
-            float jumpDuration = 0.4f;
-            float returnDuration = 0.2f;
+            _attackSequence = DOTween.Sequence()
+                .SetLink(_owner.gameObject, LinkBehaviour.KillOnDisable);
 
-            Sequence attackSequence = DOTween.Sequence();
+            _attackSequence.Append(_owner.transform.DOJump(playerPosition, JumpForce, JumpCount, JumpTime));
+            _attackSequence.AppendCallback(() => ApplyMeeleDamage(needSuiside));
 
-            attackSequence.Append(
-                _owner.transform.DOJump(targetPosition, jumpPower, 1, jumpDuration)
-            );
+            if(needSuiside == false)
+                _attackSequence.Append(_owner.transform.DOMove(startPosition, 0.2f).SetEase(Ease.InOutQuad));
 
-            attackSequence.AppendCallback(() =>
-            {
-                ApplyMeeleDamage(needSuiside);
-            });
+            yield return _attackSequence.WaitForCompletion();
 
-            attackSequence.Append(
-                _owner.transform.DOMove(startPosition, returnDuration).SetEase(Ease.InOutQuad)
-            );
+            if (_owner == null)
+                yield break;
 
-            yield return attackSequence.WaitForCompletion();
             _owner.EntityCollision?.Enable();
             _canAttack = true;
+            _attackSequence = null;
         }
 
-        private void ApplyMeeleDamage (bool needSuiside)
+        private void ApplyMeeleDamage(bool needSuiside)
         {
             var player = _playerProvider.Player;
             _damageService.ApplyDamage(_owner, player, _damage.CurrentValue);
@@ -138,7 +145,7 @@ namespace BigBalls.GameplayObjects
 
         }
 
-        private void PlayerKnockBack ()
+        private void PlayerKnockBack()
         {
             Player player = _playerProvider.Player;
 

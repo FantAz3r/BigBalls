@@ -107,7 +107,9 @@ namespace BigBalls.StaticData
         {
             if (value <= 0)
                 return;
+
             ItemEXP += value;
+            Changed?.Invoke(this);
         }
 
         public void RemoveItemEXP (float value)
@@ -119,6 +121,9 @@ namespace BigBalls.StaticData
 
             if (ItemEXP < 0)
                 ItemEXP = 0;
+
+            Changed?.Invoke(this);
+
         }
 
         public void SetEquipmentLevel (int level) => EuqipmentLevel = level;

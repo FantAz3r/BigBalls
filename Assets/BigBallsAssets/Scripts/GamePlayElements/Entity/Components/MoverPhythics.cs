@@ -9,15 +9,10 @@ namespace BigBalls.GameplayObjects
     public class MoverPhythics : IMover, ISubscribable, IUpdateble
     {
         private IUpdateService _updateService;
-        private IRaycastService _raycastService;
-
-        private readonly LayerMask _obstacleLayerMask;
         private readonly Stat _moveSpeed;
 
         private Rigidbody _rigidbody;
         private Transform _target;
-        private Vector3[] _raycastDirections;
-        private Vector3[] _raycastPoints;
         private bool _canMove = true;
 
         private List<MovementModifier> _movementModifiers = new List<MovementModifier>();
@@ -30,7 +25,6 @@ namespace BigBalls.GameplayObjects
             _rigidbody = rigidbody;
             MovableObject = movableObject;
             _moveSpeed = moveSpeed;
-            _obstacleLayerMask = playerConfig?.ObstacleLayers ?? 0;
 
             if (_rigidbody != null)
             {
@@ -42,10 +36,9 @@ namespace BigBalls.GameplayObjects
         }
 
         [Inject]
-        public void Construct(IUpdateService updateService, IRaycastService raycastService)
+        public void Construct(IUpdateService updateService)
         {
             _updateService = updateService;
-            _raycastService = raycastService;
         }
 
         public void Subscribe() => _updateService.Register(this);
@@ -66,8 +59,6 @@ namespace BigBalls.GameplayObjects
 
         public void SetReycastInfo(Vector3[] directions, Vector3[] points)
         {
-            _raycastDirections = directions;
-            _raycastPoints = points;
         }
 
         public void AddModifier(MovementModifier modifier)
@@ -135,7 +126,6 @@ namespace BigBalls.GameplayObjects
                 }
 
                 Move(moveDirection);
-                DrawDirection();
             }
         }
 
@@ -146,8 +136,6 @@ namespace BigBalls.GameplayObjects
 
             return _rigidbody.velocity;
         }
-
-        public bool HasActiveModifiers() => _movementModifiers.Count > 0;
 
         public void Stop() => _canMove = false;
 
@@ -161,26 +149,6 @@ namespace BigBalls.GameplayObjects
             }
 
             _rigidbody.velocity = new Vector3(velocity.x, 0f, velocity.z);
-        }
-
-        private void DrawDirection()
-        {
-            if (MovableObject == null) return;
-
-            Vector3 origin = MovableObject.position + Vector3.up * 0.5f;
-
-            // направление, по которому реально идёт движение
-            Vector3 dir = _target != null
-                ? new Vector3(_target.position.x - MovableObject.position.x, 0f, _target.position.z - MovableObject.position.z).normalized
-                : new Vector3(Direction.x, 0f, Direction.y).normalized;
-
-            if (dir.sqrMagnitude < 0.001f) return;
-
-            // жёлтый луч направления
-            Debug.DrawRay(origin, dir * 2f, Color.yellow);
-
-            // красный — фактическая скорость
-            Debug.DrawRay(origin, GetCurrentVelocity(), Color.red);
         }
     }
 }

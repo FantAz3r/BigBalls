@@ -1,8 +1,8 @@
+using BigBalls.Configs;
+using BigBalls.Factories;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using BigBalls.Configs;
-using BigBalls.Factories;
 using UnityEngine;
 using Math = Utils.Math;
 using Random = UnityEngine.Random;
@@ -11,17 +11,25 @@ namespace BigBalls.GameplayObjects
 {
     public class EnemySpawner : IArtefactUser
     {
+        private const int DefaultFieldWidth = 7;
+        private const int DefaultRowWeight = 4;
+        private const int BossCenterRow = 0;
+        private const int ReinforcementRows = 4;
+        private const int ReinforcementMaxAttempts = 10;
+
+        private const float SpawnOffsetY = 0.5f;
+        private const float SpawnOffsetZBase = 5f;
+
         private readonly IEnemyFactory _enemyFactory;
         private readonly IWinService _winService;
+        private readonly HashSet<Vector2Int> _occupiedPositions = new();
+        private List<EnemyConfig> _enemies = new();
 
-        private int _fieldWidth = 7;
-        private int _rowWeight = 4;
-        private int _rowIndex = 0;
+        private int _fieldWidth = DefaultFieldWidth;
+        private int _rowWeight = DefaultRowWeight;
+        private int _rowIndex;
 
-        private HashSet<Vector2Int> _occupiedPositions = new HashSet<Vector2Int>();
-        private List<EnemyConfig> _enemies = new List<EnemyConfig>();
-
-        public EnemySpawner (IEnemyFactory enemyFactory, IWinService winService)
+        public EnemySpawner(IEnemyFactory enemyFactory, IWinService winService)
         {
             _enemyFactory = enemyFactory;
             _winService = winService;
@@ -29,23 +37,22 @@ namespace BigBalls.GameplayObjects
 
         public int FieldWidth => _fieldWidth;
         public int RowIndex => _rowIndex;
-
         public IEnumerable<Vector2Int> OccupiedPositions => _occupiedPositions;
 
-        public void SetEnemies (List<EnemyConfig> enemies)
+        public void SetEnemies(List<EnemyConfig> enemies)
         {
             var debugView = new GameObject("EnemySpawnerDebugView").AddComponent<EnemySpawnerDebugView>();
             debugView.Init(this);
             _enemies = enemies;
         }
 
-        public void Reset ()
+        public void Reset()
         {
             _rowIndex = 0;
             _occupiedPositions.Clear();
         }
 
-        public void ScaleField (int fieldWidth)
+        public void ScaleField(int fieldWidth)
         {
             if (fieldWidth <= _fieldWidth)
                 throw new InvalidOperationException();
@@ -54,125 +61,148 @@ namespace BigBalls.GameplayObjects
             _rowWeight = (_fieldWidth + 1) / 2;
         }
 
-        public Boss SpawnBoss (EnemyConfig enemyConfig)
+        public Boss SpawnBoss(EnemyConfig enemyConfig)
         {
             if (enemyConfig == null)
                 return null;
+
             int centerX = (_fieldWidth - 1) / 2;
-            Vector2Int spawnPosition = new Vector2Int(centerX, 0);
+            var spawnPosition = new Vector2Int(centerX, BossCenterRow);
             MarkOccupied(spawnPosition, enemyConfig);
 
             _rowIndex++;
             return SpawnEnemyAt(enemyConfig, spawnPosition) as Boss;
         }
 
-        public void SpawnLevelBoss (EnemyConfig enemyConfig)
+        public void SpawnLevelBoss(EnemyConfig enemyConfig)
         {
             _winService.SetWinReason(SpawnBoss(enemyConfig) as LevelBoss);
         }
 
-        public void SpawnLine ()
+        public void SpawnLine()
         {
             var chosenCombination = GenerateRandomValidCombination(_rowWeight, _occupiedPositions);
 
+            if (chosenCombination == null)
+                return;
+
             foreach (var spawn in chosenCombination)
-            {
-                SpawnEnemyAt(spawn.enemy, spawn.position);
-                MarkOccupied(spawn.position, spawn.enemy);
-            }
+                PlaceAndSpawn(spawn.enemy, spawn.position);
 
             _rowIndex++;
         }
 
-        public void SpawnReinforcement (List<EnemyConfig> enemies, int count)
+        public void SpawnReinforcement(List<EnemyConfig> enemies, int count)
         {
-
             if (enemies == null || enemies.Count == 0 || count <= 0)
                 return;
 
             _occupiedPositions.Clear();
             int minRow = _rowIndex;
-            int maxRow = _rowIndex - 4;
+            int maxRow = _rowIndex - ReinforcementRows;
 
             for (int i = 0; i < count; i++)
             {
                 var config = enemies[Random.Range(0, enemies.Count)];
 
-                if (config == null || config.GetWidth() > _fieldWidth)
+                if (!IsConfigValid(config))
                     continue;
 
-                bool placed = false;
-
-                for (int attempt = 0; attempt < 10 && placed == false; attempt++)
-                {
-                    int x = Random.Range(0, _fieldWidth - config.GetWidth() + 1);
-                    int y = Random.Range(maxRow, minRow);
-                    Vector2Int pos = new Vector2Int(x, y);
-
-                    var cells = config.BlocksPositions.Select(b => b + pos);
-                    if (cells.Any(c => _occupiedPositions.Contains(c)))
-                        continue;
-
-                    MarkOccupied(pos, config);
-                    SpawnEnemyAt(config, pos);
-                    placed = true;
-                }
+                TryPlaceReinforcement(config, maxRow, minRow);
             }
         }
 
-        private void MarkOccupied (Vector2Int position, EnemyConfig config)
+        private bool IsConfigValid(EnemyConfig config)
+            => config != null && config.GetWidth() <= _fieldWidth;
+
+        private void TryPlaceReinforcement(EnemyConfig config, int maxRow, int minRow)
+        {
+            for (int attempt = 0; attempt < ReinforcementMaxAttempts; attempt++)
+            {
+                int x = Random.Range(0, _fieldWidth - 1);
+                int y = Random.Range(maxRow, minRow);
+                var pos = new Vector2Int(x, y);
+
+                if (!IsWithinField(config, pos))
+                    continue;
+                if (IsOccupied(config, pos))
+                    continue;
+
+                PlaceAndSpawn(config, pos);
+                return;
+            }
+        }
+
+        private void PlaceAndSpawn(EnemyConfig config, Vector2Int pos)
+        {
+            MarkOccupied(pos, config);
+            SpawnEnemyAt(config, pos);
+        }
+
+        private void MarkOccupied(Vector2Int position, EnemyConfig config)
         {
             foreach (var blockPosition in config.BlocksPositions)
-            {
                 _occupiedPositions.Add(position + blockPosition);
-            }
         }
 
-        private List<(EnemyConfig enemy, Vector2Int position)> GenerateRandomValidCombination (int targetWeight, HashSet<Vector2Int> occupiedCellsInPreviousRows)
+        private bool IsWithinField(EnemyConfig config, Vector2Int pos)
+            => config.BlocksPositions
+                .Select(b => b + pos)
+                .All(cell => cell.x >= 0 && cell.x < _fieldWidth);
+
+        private bool IsOccupied(EnemyConfig config, Vector2Int pos)
+            => config.BlocksPositions
+                .Select(b => b + pos)
+                .Any(cell => _occupiedPositions.Contains(cell));
+
+        private List<(EnemyConfig enemy, Vector2Int position)> GenerateRandomValidCombination(
+            int targetWeight, HashSet<Vector2Int> occupiedCellsInPreviousRows)
         {
-            List<List<EnemyConfig>> enemyCombinations = new List<List<EnemyConfig>>();
+            var enemyCombinations = new List<List<EnemyConfig>>();
             GenerateEnemyCombinations(targetWeight, null, new List<EnemyConfig>(), enemyCombinations);
 
             if (enemyCombinations.Count == 0)
                 return null;
 
             var uncheckedIndices = new List<int>(Enumerable.Range(0, enemyCombinations.Count));
-            int totalCombosAttempted = 0;
 
             while (uncheckedIndices.Count > 0)
             {
-                totalCombosAttempted++;
-                int randomIndexPos = Random.Range(0, uncheckedIndices.Count - 1);
+                int randomIndexPos = Random.Range(0, uncheckedIndices.Count);
                 var enemyCombo = enemyCombinations[uncheckedIndices[randomIndexPos]];
 
-                Dictionary<EnemyConfig, int> enemyGroups = enemyCombo
+                var enemyGroups = enemyCombo
                     .GroupBy(enemy => enemy)
                     .ToDictionary(group => group.Key, group => group.Count());
 
                 var validPlacements = new List<List<(EnemyConfig enemy, Vector2Int position)>>();
 
-                var groupsList = enemyGroups.ToList();
-                GenerateGroupPlacements(0, groupsList, new List<(EnemyConfig enemy, Vector2Int position)>(),
-                                       new HashSet<Vector2Int>(occupiedCellsInPreviousRows),
-                                       _fieldWidth, _rowIndex, validPlacements);
+                GenerateGroupPlacements(
+                    0,
+                    enemyGroups.ToList(),
+                    new List<(EnemyConfig enemy, Vector2Int position)>(),
+                    new HashSet<Vector2Int>(occupiedCellsInPreviousRows),
+                    _fieldWidth,
+                    _rowIndex,
+                    validPlacements);
 
                 if (validPlacements.Count > 0)
-                    return validPlacements[Random.Range(0, validPlacements.Count - 1)];
-                else
-                    uncheckedIndices.RemoveAt(randomIndexPos);
+                    return validPlacements[Random.Range(0, validPlacements.Count)];
+
+                uncheckedIndices.RemoveAt(randomIndexPos);
             }
 
             return null;
         }
 
-        private void GenerateGroupPlacements (
-             int groupIndex,
-             List<KeyValuePair<EnemyConfig, int>> groups,
-             List<(EnemyConfig enemy, Vector2Int position)> currentPlacement,
-             HashSet<Vector2Int> occupiedCells,
-             int fieldWidth,
-             int rowIndex,
-             List<List<(EnemyConfig enemy, Vector2Int position)>> results)
+        private void GenerateGroupPlacements(
+            int groupIndex,
+            List<KeyValuePair<EnemyConfig, int>> groups,
+            List<(EnemyConfig enemy, Vector2Int position)> currentPlacement,
+            HashSet<Vector2Int> occupiedCells,
+            int fieldWidth,
+            int rowIndex,
+            List<List<(EnemyConfig enemy, Vector2Int position)>> results)
         {
             if (groupIndex >= groups.Count)
             {
@@ -181,19 +211,17 @@ namespace BigBalls.GameplayObjects
             }
 
             var currentGroup = groups[groupIndex];
-            EnemyConfig enemy = currentGroup.Key;
+            EnemyConfig config = currentGroup.Key;
             int countToPlace = currentGroup.Value;
+
             var availableX = new List<int>();
-
-            for (int x = 0; x <= fieldWidth - 1 - enemy.GetWidth(); x++)
+            for (int x = 0; x <= fieldWidth - 1; x++)
             {
-                Vector2Int pos = new Vector2Int(x, rowIndex);
-                var enemyCells = enemy.BlocksPositions.Select(b => b + pos);
-
-                if (enemyCells.Any(cell => occupiedCells.Contains(cell)) == false)
-                {
+                var pos = new Vector2Int(x, rowIndex);
+                if (!IsWithinField(config, pos))
+                    continue;
+                if (!IsOccupied(config, pos))
                     availableX.Add(x);
-                }
             }
 
             if (availableX.Count < countToPlace)
@@ -201,35 +229,48 @@ namespace BigBalls.GameplayObjects
 
             foreach (var xCombo in Math.GetCombinations(availableX, countToPlace))
             {
-                var newOccupied = new HashSet<Vector2Int>(occupiedCells);
-                var newPlacement = new List<(EnemyConfig enemy, Vector2Int position)>(currentPlacement);
-                bool possible = true;
-
-                foreach (int x in xCombo)
+                if (TryBuildPlacement(config, xCombo, rowIndex, occupiedCells, currentPlacement,
+                                      out var newOccupied, out var newPlacement))
                 {
-                    Vector2Int pos = new Vector2Int(x, rowIndex);
-                    var enemyCells = enemy.BlocksPositions.Select(b => b + pos);
-
-                    if (enemyCells.Any(cell => newOccupied.Contains(cell)))
-                    {
-                        possible = false;
-                        break;
-                    }
-
-                    foreach (var cell in enemyCells)
-                        newOccupied.Add(cell);
-
-                    newPlacement.Add((enemy, pos));
-                }
-
-                if (possible)
-                {
-                    GenerateGroupPlacements(groupIndex + 1, groups, newPlacement, newOccupied, fieldWidth, rowIndex, results);
+                    GenerateGroupPlacements(groupIndex + 1, groups, newPlacement, newOccupied,
+                                            fieldWidth, rowIndex, results);
                 }
             }
         }
 
-        private void GenerateEnemyCombinations (int targetWeight, EnemyConfig lastEnemy, List<EnemyConfig> currentCombo, List<List<EnemyConfig>> combinations)
+        private static bool TryBuildPlacement(
+            EnemyConfig config,
+            IEnumerable<int> xCombo,
+            int rowIndex,
+            HashSet<Vector2Int> occupiedCells,
+            List<(EnemyConfig enemy, Vector2Int position)> currentPlacement,
+            out HashSet<Vector2Int> newOccupied,
+            out List<(EnemyConfig enemy, Vector2Int position)> newPlacement)
+        {
+            newOccupied = new HashSet<Vector2Int>(occupiedCells);
+            newPlacement = new List<(EnemyConfig enemy, Vector2Int position)>(currentPlacement);
+
+            foreach (int x in xCombo)
+            {
+                var pos = new Vector2Int(x, rowIndex);
+                foreach (var blockPosition in config.BlocksPositions)
+                {
+                    var cell = pos + blockPosition;
+                    if (!newOccupied.Add(cell))
+                        return false;
+                }
+
+                newPlacement.Add((config, pos));
+            }
+
+            return true;
+        }
+
+        private void GenerateEnemyCombinations(
+            int targetWeight,
+            EnemyConfig lastEnemy,
+            List<EnemyConfig> currentCombo,
+            List<List<EnemyConfig>> combinations)
         {
             if (targetWeight == 0)
             {
@@ -239,8 +280,10 @@ namespace BigBalls.GameplayObjects
 
             foreach (var enemy in _enemies)
             {
-                if (enemy.Weight > targetWeight) continue;
-                if (lastEnemy != null && enemy.Weight > lastEnemy.Weight) continue;
+                if (enemy.Weight > targetWeight)
+                    continue;
+                if (lastEnemy != null && enemy.Weight > lastEnemy.Weight)
+                    continue;
 
                 currentCombo.Add(enemy);
                 GenerateEnemyCombinations(targetWeight - enemy.Weight, enemy, currentCombo, combinations);
@@ -248,26 +291,21 @@ namespace BigBalls.GameplayObjects
             }
         }
 
-        private Enemy SpawnEnemyAt (EnemyConfig prefab, Vector2Int position)
+        private Enemy SpawnEnemyAt(EnemyConfig prefab, Vector2Int position)
         {
             float spawnOffsetX = Mathf.CeilToInt((_fieldWidth - 1) / 2);
-            float spawnOffsetY = 0.5f;
-            float spawnOffsetZ = 5 + position.y - _rowIndex;
+            float spawnOffsetZ = SpawnOffsetZBase + position.y - _rowIndex;
 
-            Vector3 spawnPosition = new Vector3(position.x - spawnOffsetX, spawnOffsetY, spawnOffsetZ);
+            var spawnPosition = new Vector3(position.x - spawnOffsetX, SpawnOffsetY, spawnOffsetZ);
             Enemy enemy = _enemyFactory.Create(prefab, spawnPosition);
             enemy.EnemySpawnAnimation.Value?.PlaySpawn(spawnPosition);
             return enemy;
         }
 
-        public void AddEffects (ArtefactModel artefactModel)
-        {
-            throw new NotImplementedException();
-        }
+        public void AddEffects(ArtefactModel artefactModel)
+            => throw new NotImplementedException();
 
-        public void RemoveEffects (ArtefactModel artefactModel)
-        {
-            throw new NotImplementedException();
-        }
+        public void RemoveEffects(ArtefactModel artefactModel)
+            => throw new NotImplementedException();
     }
 }

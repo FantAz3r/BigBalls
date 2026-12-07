@@ -26,7 +26,6 @@ namespace BigBalls.Infrastructure
         private readonly TileFactory _tileGenerator;
         private readonly TileMover _tileMover;
         private readonly LevelTimeline _levelTimeline;
-        private readonly IDropService _dropService;
         private readonly BallRepository _ballsRepository;
         private readonly ArtefactsRepository _artefactsRepository;
         private readonly WeaponRepository _weaponRepository;
@@ -45,7 +44,7 @@ namespace BigBalls.Infrastructure
         private readonly IDeviceService _deviceService;
         private readonly LevelTimeCounter _levelTimeCounter;
         private readonly ScoreCounter _scoreCounter;
-        private List<EnemyConfig> _currentEnemyConfigs;
+        private readonly GlobalWallet _globalWallet;
 
         public CreateLevelState (
             IObjectResolverProvider objectResolverProvider,
@@ -61,7 +60,6 @@ namespace BigBalls.Infrastructure
             TileFactory tileGenerator,
             TileMover tileMover,
             LevelTimeline levelTimeline,
-            IDropService dropService,
             BallRepository ballsRepository,
             ArtefactsRepository artefactsRepository,
             WeaponRepository weaponRepository,
@@ -79,7 +77,8 @@ namespace BigBalls.Infrastructure
             ILootFactory lootFactory,
             IDeviceService deviceService,
             LevelTimeCounter levelTimeCounter,
-            ScoreCounter scoreCounter)
+            ScoreCounter scoreCounter,
+            GlobalWallet globalWallet)
         {
             _objectResolverProvider = objectResolverProvider;
             _playerFactory = playerFactory;
@@ -93,7 +92,6 @@ namespace BigBalls.Infrastructure
             _tileGenerator = tileGenerator;
             _tileMover = tileMover;
             _levelTimeline = levelTimeline;
-            _dropService = dropService;
             _ballsRepository = ballsRepository;
             _artefactsRepository = artefactsRepository;
             _weaponRepository = weaponRepository;
@@ -112,6 +110,7 @@ namespace BigBalls.Infrastructure
             _deviceService = deviceService;
             _levelTimeCounter = levelTimeCounter;
             _scoreCounter = scoreCounter;
+            _globalWallet = globalWallet;
         }
 
         public LevelConfig LevelConfig { get; private set; }
@@ -145,6 +144,7 @@ namespace BigBalls.Infrastructure
             _inputService.Start();
             _inputService.EnableCamera();
             _soundSpawner.Enable();
+            _globalWallet.LoadMoney();
         }
 
         public void StartLevel ()

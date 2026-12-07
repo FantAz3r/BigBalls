@@ -17,7 +17,6 @@ public class SolarBeam : MonoBehaviour
     private float _windup;
     private float _active;
     private float _damage;
-    private LayerMask _mask;
     private bool _baked;
     private bool _fired;
 
@@ -28,12 +27,11 @@ public class SolarBeam : MonoBehaviour
         _poolService = poolService;
     }
 
-    public void Init (float windup, float active, float damage, LayerMask mask)
+    public void Init (float windup, float active, float damage)
     {
         _windup = windup;
         _active = active;
         _damage = damage;
-        _mask = mask;
         _baked = false;
         _fired = false;
 
@@ -79,9 +77,10 @@ public class SolarBeam : MonoBehaviour
         }
     }
 
-    private void FireOnce ()
+    private void FireOnce()
     {
-        _laser.ParticleSystem.startSize = _activeSize;
+        var main = _laser.ParticleSystem.main;
+        main.startSize = _activeSize;
         _collider.enabled = true;
     }
 
@@ -90,6 +89,8 @@ public class SolarBeam : MonoBehaviour
         Vector3 markSpawnPoint = new Vector3(transform.position.x, 0, transform.position.z);
         _mark = _poolService.Get(_markPrefab, markSpawnPoint);
         _laser.Play();
-        _laser.ParticleSystem.startSize = _windupSize;
+
+        var main = _laser.ParticleSystem.main;
+        main.startSize = _windupSize;
     }
 }

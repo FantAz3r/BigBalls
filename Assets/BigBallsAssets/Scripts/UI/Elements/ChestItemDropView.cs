@@ -26,7 +26,6 @@ public class ChestItemDropView : WindowBase
     [SerializeField] private float _chestShakeDuration = 0.5f;
     [SerializeField] private float _chestShakeStrength = 10f;
     [SerializeField] private float _cardAppearDelay = 0.3f;
-    [SerializeField] private float _cardSpacing = 150f;
     [SerializeField] private float _cardDisplayDuration = 2f;
 
     [Header("Sounds")]
@@ -195,8 +194,8 @@ public class ChestItemDropView : WindowBase
             bool isOpen = card.Key.IsOpen == false;
             if (isOpen)
                 card.Key.OpenItem();
-            card.Key.AddItemEXP(card.Value);
             cardView.RenderCard(card.Key, card.Value, isOpen);
+            card.Key.AddItemEXP(card.Value);
 
             i++;
             float delay = i * _cardAppearDelay;

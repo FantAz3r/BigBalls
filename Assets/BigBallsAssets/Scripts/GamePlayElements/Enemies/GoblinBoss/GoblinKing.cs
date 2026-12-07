@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using BigBalls.GameplayObjects;
 using BigBalls.Infrastructure.DI;
@@ -20,7 +19,6 @@ public class GoblinKing : LevelBoss
 
     private IPoolService _poolService;
     private IObjectResolverProvider _resolverProvider;
-    private bool _isSpawned;
 
     public event Action Spawned;
     public EnemyStateMachine StateMachine { get; private set; }
@@ -67,7 +65,7 @@ public class GoblinKing : LevelBoss
 
     public AxeProjectile SpawnFanAxe (Vector3 pos, Vector3 dir)
     {
-        var axe = _poolService.Get<AxeProjectile>(AxeProjectilePrefab);
+        var axe = _poolService.Get(AxeProjectilePrefab);
         axe.Launch(pos, dir, BossConfig.AxeFanProjectileSpeed, BossConfig.AxeFanDamage);
         return axe;
     }
@@ -79,7 +77,6 @@ public class GoblinKing : LevelBoss
 
     private void OnSpawnEnded ()
     {
-        _isSpawned = true;
         Mover.Stop();
         Spawned?.Invoke();
         StateMachine.Start<GoblinKingIdleState>();

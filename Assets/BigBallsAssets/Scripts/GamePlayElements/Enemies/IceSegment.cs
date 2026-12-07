@@ -11,7 +11,6 @@ public class IceSegment : MonoBehaviour
     [SerializeField] private float _slowDuration = 0.7f;
     [SerializeField] private float _slowPower = 0.4f;
 
-    private float _timer = 0f;
     private Coroutine _coroutine;
     private DebuffService _debuffService;
 

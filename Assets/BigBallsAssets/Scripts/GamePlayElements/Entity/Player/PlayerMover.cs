@@ -1,5 +1,4 @@
-﻿using System;
-using BigBalls.Services;
+﻿using BigBalls.Services;
 using UnityEngine;
 using VContainer;
 
@@ -12,7 +11,6 @@ namespace BigBalls.GameplayObjects
         private readonly IMover _mover;
         private readonly int _reycastAngle = 30;
 
-        private Vector2 _direction;
         private Vector3[] _raycastPoints = new Vector3[3];
         private Vector3[] _raycastDirections = new Vector3[3];
 
@@ -39,8 +37,6 @@ namespace BigBalls.GameplayObjects
             _updateService = updateService;
         }
 
-        public event Action Moved;
-
         public void Subscribe ()
         {
             _updateService.Register(this);
@@ -50,7 +46,6 @@ namespace BigBalls.GameplayObjects
 
         public void Tick ()
         {
-
         }
 
         public void Unsubscribe ()
@@ -85,8 +80,6 @@ namespace BigBalls.GameplayObjects
             _raycastDirections[0] = mainDirection;
             _raycastDirections[1] = leftDirection;
             _raycastDirections[2] = rightDirection;
-
-            _mover.SetReycastInfo(_raycastDirections, _raycastPoints);
 
             Vector2 result = direction;
 

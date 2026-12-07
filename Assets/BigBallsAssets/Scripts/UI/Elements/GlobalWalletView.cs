@@ -6,6 +6,7 @@ using VContainer;
 public class GlobalWalletView : MonoBehaviour
 {
     [SerializeField] private TMP_Text _moneyText;
+    [SerializeField] private Color _errorColor = new Color(1f, 0.25f, 0.25f, 1f);
 
     private GlobalWallet _globalWallet;
     private SoundSpawner _soundSpawner;
@@ -16,7 +17,7 @@ public class GlobalWalletView : MonoBehaviour
     private Color _baseColor;
 
     [Inject]
-    public void Construct (GlobalWallet globalWallet, SoundSpawner soundSpawner)
+    public void Construct(GlobalWallet globalWallet, SoundSpawner soundSpawner)
     {
         _globalWallet = globalWallet;
         _soundSpawner = soundSpawner;
@@ -26,14 +27,14 @@ public class GlobalWalletView : MonoBehaviour
 
         _basePosition = _textTransform.anchoredPosition;
         _baseColor = _moneyText.color;
+    }
 
+    public void Enable()
+    {
         View();
     }
 
-    public void Enable () => gameObject.SetActive(true);
-    public void Disable () => gameObject.SetActive(false);
-
-    private void OnDestroy ()
+    private void OnDestroy()
     {
         if (_globalWallet != null)
         {
@@ -44,21 +45,20 @@ public class GlobalWalletView : MonoBehaviour
         _rejectedTween?.Kill();
     }
 
-    private void View ()
+    private void View()
     {
-        _moneyText.text = _globalWallet.Coins.ToString();
+        if (_moneyText && _globalWallet != null)
+            _moneyText.text = $"{_globalWallet.Coins}$";
     }
 
-    private void OnPurchaseRejected ()
+    private void OnPurchaseRejected()
     {
         _soundSpawner.Spawn(SoundType.PurchaseRejected);
         PlayNotEnoughMoney();
     }
 
-    private void PlayNotEnoughMoney ()
+    private void PlayNotEnoughMoney()
     {
-        Color errorColor = new Color(1f, 0.25f, 0.25f, 1f);
-
         _rejectedTween?.Kill();
         _textTransform.anchoredPosition = _basePosition;
         _moneyText.color = _baseColor;
@@ -66,7 +66,7 @@ public class GlobalWalletView : MonoBehaviour
         Sequence seq = DOTween.Sequence().SetUpdate(true);
 
         seq.Append(_textTransform.DOPunchAnchorPos(new Vector2(10f, 0f), 0.3f, 10, 0.5f));
-        seq.Join(_moneyText.DOColor(errorColor, 0.15f).SetLoops(2, LoopType.Yoyo));
+        seq.Join(_moneyText.DOColor(_errorColor, 0.15f).SetLoops(2, LoopType.Yoyo));
 
         seq.OnComplete(() =>
         {

@@ -101,7 +101,6 @@ public class UIItem : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDragHa
         if (_previousParent != null)
         {
             transform.SetParent(_previousParent);
-            //HighliterUI.Hide();
             transform.localPosition = Vector3.zero;
             DragEnded?.Invoke();
         }

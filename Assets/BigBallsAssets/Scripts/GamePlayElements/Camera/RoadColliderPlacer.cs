@@ -13,7 +13,6 @@ namespace BigBalls.GameplayObjects
         [SerializeField] private BackWall _backWallPrefab;
         [SerializeField] private LayerMask _roadLayerMask;
         [SerializeField] private float _raycastDistance = 50f;
-        [SerializeField] private float _debugRayDuration = 2f;
 
         private FrontWall _topWallInstance;
         private BackWall _bottomWallInstance;
@@ -55,15 +54,15 @@ namespace BigBalls.GameplayObjects
                 if (instance == null)
                     instance = Instantiate(prefab, _camera.transform);
                 else
-                    instance.gameObject.SetActive(true);
+                    instance.Enable();
 
                 instance.transform.position = hit.point + offset;
                 instance.transform.rotation = Quaternion.identity;
             }
             else
             {
-                if (instance != null)
-                    instance.gameObject.SetActive(false);
+                if (instance)
+                    instance.Disable();
             }
 
             return instance;

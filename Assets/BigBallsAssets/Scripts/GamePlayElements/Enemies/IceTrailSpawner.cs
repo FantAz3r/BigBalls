@@ -8,7 +8,6 @@ public class IceTrailSpawner : MonoBehaviour
     [Header("Settings")]
     [SerializeField] private IceSegment _segmentPrefab;
     [SerializeField] private float _distanceBetweenSegments = 0.5f;
-    [SerializeField] private float _segmentScale = 1.5f;
     [SerializeField] private float _segmentLifeTime = 3f;
 
     private Vector3 _lastSpawnPosition;
@@ -17,17 +16,7 @@ public class IceTrailSpawner : MonoBehaviour
     private Coroutine _coroutine;
     private bool _canSpawn = true;
 
-    [Inject]
-    public void Construct (ICoroutineRunner coroutineRunner, IPoolService poolService)
-    {
-        _poolService = poolService;
-        _coroutineRunner = coroutineRunner;
-
-        _lastSpawnPosition = transform.position;
-        _coroutine = _coroutineRunner.StartCoroutine(SpawnRoutine());
-    }
-
-    private void OnEnable ()
+    private void OnEnable()
     {
         _canSpawn = true;
 
@@ -38,7 +27,7 @@ public class IceTrailSpawner : MonoBehaviour
         }
     }
 
-    private void OnDisable ()
+    private void OnDisable()
     {
         _canSpawn = false;
 
@@ -46,6 +35,16 @@ public class IceTrailSpawner : MonoBehaviour
         {
             _coroutineRunner.StopCoroutine(_coroutine);
         }
+    }
+
+    [Inject]
+    public void Construct (ICoroutineRunner coroutineRunner, IPoolService poolService)
+    {
+        _poolService = poolService;
+        _coroutineRunner = coroutineRunner;
+
+        _lastSpawnPosition = transform.position;
+        _coroutine = _coroutineRunner.StartCoroutine(SpawnRoutine());
     }
 
     private IEnumerator SpawnRoutine ()
@@ -64,7 +63,7 @@ public class IceTrailSpawner : MonoBehaviour
         }
     }
 
-    void SpawnSegment ()
+    private void SpawnSegment ()
     {
         IceSegment segment = _poolService.Get(_segmentPrefab, transform.position, Quaternion.identity);
         segment.Returned += OnSegmentReturned;

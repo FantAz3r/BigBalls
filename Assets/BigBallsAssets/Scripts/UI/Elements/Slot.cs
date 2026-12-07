@@ -103,13 +103,13 @@ public class Slot : MonoBehaviour, IDropHandler
         PlaceItem(draggedItem);
         draggedItem.MarkDropHandled();
         draggedItem.StatsButton.View();
-        Droped?.Invoke();
     }
 
     public void PlaceItem (UIItem item)
     {
         if (CurrentItem == item)
             return;
+
 
         var oldSlot = item.SourceSlot;
         if (oldSlot != null && oldSlot != this)
@@ -142,8 +142,11 @@ public class Slot : MonoBehaviour, IDropHandler
     {
         CurrentItem = item;
 
-        if(item)
+        if (item)
+        {
+            Droped?.Invoke();
             _slotImage.sprite = _sprites[CurrentItem.Model.Config.Rarity];
+        }
 
         ShowTip(false);
     }

@@ -15,8 +15,6 @@ public class Catapult : Enemy
 
     [Header("Settings")]
     [SerializeField] private float _damageRange = 2f;
-    [SerializeField] private float _launchForce = 15f;
-    [SerializeField] private float _minLaunchAngle = 45f;
     [SerializeField] private float _leverStartAngle = 0f;
     [SerializeField] private float _leverEndAngle = 70f;
     [SerializeField] private float _shotTime = 0.4f;

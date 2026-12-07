@@ -37,7 +37,6 @@ public class UpgradePanel : MonoBehaviour
     private ItemStat _noneStat = new ItemStat(None, 0);
 
     public event Action Upgraded;
-    public event Action PurchaseRejected;
 
     private void Start ()
     {

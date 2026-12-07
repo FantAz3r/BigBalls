@@ -1,11 +1,10 @@
+using BigBalls.Factories;
+using BigBalls.GameplayObjects;
+using BigBalls.Services;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using BigBalls.Factories;
-using BigBalls.GameplayObjects;
-using BigBalls.Services;
-using Unity.VisualScripting.FullSerializer;
 using UnityEngine;
 using VContainer;
 
@@ -52,12 +51,16 @@ public class EarthShake : EffectBehaviour
     {
         float elapsed = 0;
         float totalDamage = 0;
-        SoundStruct sound = _config.Sound; 
+        SoundStruct sound = _config.Sound;
         Vector3 position = ball.Transform.position;
 
         while (_config.Duration > elapsed)
         {
             ParticleObject particleObject = _particleFactory.Create(_config.EarthShakeParticle, position);
+
+            if (particleObject == null)
+                yield break;
+
             particleObject.transform.rotation = Quaternion.Euler(new Vector3(90, 0, 0));
             totalDamage += ApplyAreaDamage(position, _config.Radius, _config.GetDamage(Level));
             yield return _oneSecond;
@@ -65,7 +68,7 @@ public class EarthShake : EffectBehaviour
             sound.Volume = (_config.Duration - elapsed) / _config.Duration;
             _soundSpawner.Spawn(sound);
 
-            elapsed ++;
+            elapsed++;
         }
 
         ball.CalculateDamage(totalDamage);

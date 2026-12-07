@@ -1,6 +1,5 @@
 using System;
 using System.Collections;
-using BigBalls.Configs;
 using BigBalls.Services;
 using UnityEngine;
 using VContainer;
@@ -31,6 +30,16 @@ namespace BigBalls.GameplayObjects
         {
             _waitDelay = new WaitForSeconds(_playerDetectionDelay);
             _enemy = GetComponentInParent<Enemy>();
+        }
+
+        private void OnDisable()
+        {
+            if (_wallDetectionRoutine != null)
+            {
+                _coroutineRunner.StopCoroutine(_wallDetectionRoutine);
+                _wallDetectionRoutine = null;
+            }
+            _canDetectWall = true;
         }
 
         private void OnTriggerEnter (Collider other)

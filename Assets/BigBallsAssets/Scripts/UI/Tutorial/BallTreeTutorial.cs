@@ -93,7 +93,6 @@ public class BallTreeTutorial : MonoBehaviour
 
         RectTransform button = _upgradeButton.transform as RectTransform;
         _clickHand.PlayClick(button, _canvasRect);
-        Debug.Log(button.anchoredPosition);
         _upgradeButton.HighliterUI.Show(3);
         _upgradeButton.Clicked += ClickFire;
     }
@@ -117,7 +116,7 @@ public class BallTreeTutorial : MonoBehaviour
         nodeUI.HighliterUI.Hide();
 
         _addedGold = nodeUI.BallModel.BallConfig.UnlockPrice;
-        _globalWallet.AddCoins(_addedGold);
+        _globalWallet.AddCoins((int)_addedGold);
 
         _clickHand.PlayClick(_upgradeButton.transform as RectTransform, _canvasRect);
         _upgradeButton.HighliterUI.Show();

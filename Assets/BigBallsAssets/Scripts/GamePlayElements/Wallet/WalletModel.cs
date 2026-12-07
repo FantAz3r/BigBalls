@@ -43,6 +43,6 @@ public class WalletModel : IWalletModel
 
     public void PutAccumulatedCoins ()
     {
-        _globalWallet.AddCoins(CurrentValue);
+        _globalWallet.AddCoins((int)CurrentValue);
     }
 }

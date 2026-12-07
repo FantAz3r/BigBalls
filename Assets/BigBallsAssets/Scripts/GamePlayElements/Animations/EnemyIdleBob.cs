@@ -24,20 +24,15 @@ public class EnemyIdleBob : MonoBehaviour
         }
     }
 
-    private void Awake()
-    {
-        _initialScale = transform.localScale;
-    }
-
     private void OnEnable()
     {
+        _initialScale = transform.localScale;
         Play();
     }
 
     private void OnDisable()
     {
         Stop();
-        transform.localScale = _initialScale;
     }
 
     public void Stop()
@@ -45,7 +40,7 @@ public class EnemyIdleBob : MonoBehaviour
         _tween?.Kill();
     }
 
-    public void SetSpeed (float speedPercent)
+    public void SetSpeed(float speedPercent)
     {
         _speedPercent = Mathf.Max(0.0001f, speedPercent);
         ApplySpeed();
@@ -73,12 +68,14 @@ public class EnemyIdleBob : MonoBehaviour
         }
 
         _tween?.SetEase(_ease)
+               .SetLink(gameObject, LinkBehaviour.KillOnDisable)
                .SetLoops(-1, LoopType.Yoyo)
                .SetUpdate(true)
+               .OnKill(() => transform.localScale = _initialScale)
                .Play();
     }
 
-    private void ApplySpeed ()
+    private void ApplySpeed()
     {
         if (_tween != null && _tween.IsActive())
         {

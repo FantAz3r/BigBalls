@@ -30,6 +30,7 @@ public class EnemySpawnAnimation : MonoBehaviour, ISpawnAnimation
 
         Sequence seq = DOTween.Sequence();
         seq.SetUpdate(true);
+        seq.SetLink(gameObject, LinkBehaviour.KillOnDisable);
         seq.Join(transform.DOMove(_targetPosition, _fallDuration).SetEase(_fallEase));
 
         if (_landingBounce > 0f)
@@ -49,6 +50,8 @@ public class EnemySpawnAnimation : MonoBehaviour, ISpawnAnimation
             OnFallComplete?.Invoke();
         });
 
+        seq.OnKill(() => transform.position = _targetPosition);
+
         _fallTween = seq;
         seq.Play();
     }
@@ -57,10 +60,5 @@ public class EnemySpawnAnimation : MonoBehaviour, ISpawnAnimation
     {
         _fallTween?.Kill();
         transform.position = _targetPosition;
-    }
-
-    private void OnDisable ()
-    {
-        _fallTween?.Kill();
     }
 }

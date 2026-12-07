@@ -1,6 +1,7 @@
+using BigBalls.Services;
 using System;
 using System.Collections.Generic;
-using BigBalls.Services;
+using System.Linq;
 using UnityEngine;
 
 public class ShopService : IShopService
@@ -58,7 +59,7 @@ public class ShopService : IShopService
         }
     }
 
-    public void RefreshDaily (bool force = false)
+    public void RefreshDaily(bool force = false)
     {
         var now = DateTime.UtcNow;
 
@@ -70,38 +71,63 @@ public class ShopService : IShopService
         Shop.NextRefreshUtcTicks = now.Date.AddDays(1).ToUniversalTime().Ticks;
 
         var allCards = new List<ICardModel>();
+        var seenIds = new HashSet<int>();
 
-        allCards.AddRange(_weapons.AllModels.Values);
-        var baseWeapon = _weapons.AllModels[ItemType.Base];
-        allCards.Remove(baseWeapon);
-
-        allCards.AddRange(_armors.AllModels.Values);
-        allCards.AddRange(_helmets.AllModels.Values);
-
-        for (int i = 0; i < _config.DailyOfferPrices.Length; i++)
+        void TryAdd(ICardModel card)
         {
-            if (allCards.Count == 0)
-                break;
+            if (card == null)
+                return;
 
+            allCards.Add(card);
+        }
+
+        foreach (var pair in _weapons.AllModels)
+        {
+            if (pair.Key == ItemType.Base)
+                continue;
+
+            TryAdd(pair.Value);
+        }
+
+        foreach (var pair in _armors.AllModels)
+            TryAdd(pair.Value);
+
+        foreach (var pair in _helmets.AllModels)
+            TryAdd(pair.Value);
+
+        int requiredCount = _config.DailyOfferPrices.Length;
+        int slotIndex = 0;
+
+        while (slotIndex < requiredCount && allCards.Count > 0)
+        {
             int randomIndex = UnityEngine.Random.Range(0, allCards.Count);
             var randomCard = allCards[randomIndex];
 
             allCards.RemoveAt(randomIndex);
 
-            int price = _config.DailyOfferPrices[i];
+            int price = _config.DailyOfferPrices[slotIndex];
             int basePrice = _config.CostPerRarity[randomCard.Config.Rarity];
             int amount = Mathf.Max(1, price / basePrice);
 
             Shop.DailyEquipmentOffers.Add(new ShopOffer
             {
                 Card = randomCard,
-                SlotIndex = i,
+                SlotIndex = slotIndex,
                 Price = price,
                 CardId = randomCard.ID,
                 Rarity = randomCard.Config.Rarity,
                 Amount = amount,
                 XpReward = amount
             });
+
+            slotIndex++;
+        }
+
+        // 3. Предупреждение, если уникальных карт не хватило
+        if (slotIndex < requiredCount)
+        {
+            Debug.LogWarning($"[ShopService] Удалось набрать только {slotIndex} из {requiredCount} карт. " +
+                             $"Проверьте, что в репозиториях достаточно уникальных предметов (без базовой пушки).");
         }
 
         _save.Save();

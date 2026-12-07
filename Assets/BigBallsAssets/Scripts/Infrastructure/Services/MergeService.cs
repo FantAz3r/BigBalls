@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using BigBalls.Factories;
 using BigBalls.StaticData;
-using UnityEngine;
 
 public class MergeService : IMergeService
 {
@@ -12,7 +11,6 @@ public class MergeService : IMergeService
 
     private PlayerCardHolder _cardHolder;
 
-    public event Action<BallModel> MergeAvailable;
     public event Action<BallModel> Merged;
 
     public MergeService (

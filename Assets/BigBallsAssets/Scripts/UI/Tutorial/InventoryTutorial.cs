@@ -23,30 +23,32 @@ public class InventoryTutorial : MonoBehaviour
     private ISaveService _saveService;
 
     [Inject]
-    public void Construct (ISaveService saveService)
+    public void Construct(ISaveService saveService)
     {
         _saveService = saveService;
     }
 
-    private void OnEnable ()
+    private void OnEnable()
     {
-        if (_saveService == null) return;
+        if (_saveService == null)
+            return;
         _inventory.Inited += WriteStartText;
     }
 
-    private void OnDisable ()
+    private void OnDisable()
     {
         _inventory.Inited -= WriteStartText;
         _tutorialPanel.Clicked -= ClickCardPanel;
     }
 
-    public void WriteStartText ()
+    public void WriteStartText()
     {
         _inventory.Inited -= WriteStartText;
 
         if (_saveService.GameProgress.InventoryTutotialComplite)
         {
             CloseTutorial();
+            _clickHand.Disable();
             return;
         }
 
@@ -54,21 +56,21 @@ public class InventoryTutorial : MonoBehaviour
         _textViewer.WriteNext();
     }
 
-    public void ClickCardPanel ()
+    public void ClickCardPanel()
     {
         _tutorialPanel.Clicked -= ClickCardPanel;
         _textViewer.WriteNext();
 
         if (_inventory.Slots.Count > 0)
         {
-            var firstSlot = (RectTransform) _inventory.Slots[1].transform;
+            var firstSlot = (RectTransform)_inventory.Slots[1].transform;
             _clickHand.PlayClick(firstSlot, _canvasRect);
         }
 
         if (_inventory.Slots.Count > 1)
         {
             _highlitedSlot = _inventory.Slots[1];
-            _highlitedSlot.HighliterUI.Show(3);
+            _highlitedSlot.HighliterUI.Show();
             _highlitedSlot.CurrentItem?.HighliterUI.Show(4);
         }
 
@@ -79,7 +81,7 @@ public class InventoryTutorial : MonoBehaviour
         }
     }
 
-    public void ShowDrag (UIItem iItem)
+    public void ShowDrag(UIItem iItem)
     {
         _textViewer.WriteNext();
 
@@ -89,17 +91,19 @@ public class InventoryTutorial : MonoBehaviour
                 slot.CurrentItem.Clicked -= ShowDrag;
         }
 
-        _weaponSlot.HighliterUI.Show(3);
+        _weaponSlot.HighliterUI.Show();
+        _weaponSlot.CurrentItem?.HighliterUI.Show(4);
+
+
         _weaponSlot.Droped += ClickUpgrade;
 
-        Debug.Log(iItem.Model.Name);
         _clickHand.PlayDragItem(
             iItem,
-            (RectTransform) iItem.SourceSlot.transform,
+            (RectTransform)iItem.SourceSlot.transform,
             _weaponSlot);
     }
 
-    public void ClickUpgrade ()
+    public void ClickUpgrade()
     {
         _textViewer.WriteNext();
 
@@ -110,9 +114,9 @@ public class InventoryTutorial : MonoBehaviour
         _weaponSlot.CurrentItem?.HighliterUI.Hide();
 
         _weaponSlot.Droped -= ClickUpgrade;
-        _ugradebutton.Show(3);
+        _ugradebutton.Show();
 
-        _clickHand.PlayClick((RectTransform) _ugradebutton.transform, _canvasRect);
+        _clickHand.PlayClick((RectTransform)_ugradebutton.transform, _canvasRect);
 
         _weaponSlot.CurrentItem.Model.AddItemEXP(50);
         _weaponSlot.CurrentItem.Render(_weaponSlot.CurrentItem.Model);
@@ -121,7 +125,7 @@ public class InventoryTutorial : MonoBehaviour
         upgradeButton.Clicked += Exit;
     }
 
-    public void Exit ()
+    public void Exit()
     {
         _textViewer.WriteNext();
 
@@ -131,13 +135,13 @@ public class InventoryTutorial : MonoBehaviour
 
         _exitButton.Show(2);
 
-        _clickHand.PlayClick((RectTransform) _exitButton.transform, _canvasRect);
+        _clickHand.PlayClick((RectTransform)_exitButton.transform, _canvasRect);
 
         _saveService.GameProgress.InventoryTutotialComplite = true;
         _saveService.Save();
     }
 
-    public void CloseTutorial ()
+    public void CloseTutorial()
     {
         foreach (var item in _highliterUIs)
         {

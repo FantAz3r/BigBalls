@@ -8,7 +8,7 @@ public class WaveFlag : MonoBehaviour
     [SerializeField] private float _pulseDuration = 0.6f;
     [SerializeField] private Color _activeColor = Color.yellow;
     [SerializeField] private Color _inactiveColor = Color.white;
-    [SerializeField] private Vector2 _shakeStrength = new Vector2(10f, 0f); 
+    [SerializeField] private Vector2 _shakeStrength = new Vector2(10f, 0f);
     [SerializeField] private int _shakeVibrato = 10;
     [SerializeField] private float _shakeElasticity = 0.5f;
 

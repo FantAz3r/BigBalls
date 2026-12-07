@@ -1,13 +1,11 @@
 using BigBalls.Configs;
 using BigBalls.GameplayObjects;
 using BigBalls.Services;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class DropService : IDropService
 {
     private readonly LootSpawner _lootSpawner;
-    private readonly IResourceLoader _resourceLoader;
     private readonly LootData _lootData;
 
     public DropService(LootSpawner lootSpawner, IResourceLoader resourceLoader)
@@ -32,9 +30,5 @@ public class DropService : IDropService
                 _lootSpawner.SpawnLootItem(enemy.transform.position, loot.Prefab);
             }
         }
-    }
-
-    public void SetCurrentLevelConfig(List<EnemyConfig> currentEnemyConfigs)
-    {
     }
 }

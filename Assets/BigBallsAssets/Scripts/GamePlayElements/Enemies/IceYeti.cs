@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using BigBalls.Factories;
 using BigBalls.GameplayObjects;
 using BigBalls.Services;
 using UnityEngine;
@@ -18,9 +17,6 @@ public class IceYeti : Enemy
     [Header("Wall attack")]
     [SerializeField] private float _minAttackDelay = 5f;
     [SerializeField] private float _maxAttackDelay = 7f;
-    [SerializeField] private float _wallStopDistance = 1.5f;
-    [SerializeField] private float _destroyDelay = 0.5f;
-    [SerializeField] private float _returnStopDistance = 0.1f;
 
     private List<IceWall> _iceWalls = new List<IceWall>();
     private IPoolService _poolService;
@@ -108,7 +104,7 @@ public class IceYeti : Enemy
         EnemyAnimator.Shoot(SpawnWalls);
         _canAttack = true;
 
-        while (isActiveAndEnabled)
+        while (_canAttack)
         {
             Rotator.SetDirection(Vector2.down);
             float delay = Random.Range(_minAttackDelay, _maxAttackDelay);

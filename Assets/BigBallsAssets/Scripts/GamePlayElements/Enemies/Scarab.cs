@@ -15,21 +15,18 @@ public class Scarabey : Enemy
     [SerializeField] private Ball _ball;
     [SerializeField] private float _rollSpeed;
     [SerializeField] private List<float> _healthThresholds;
-    [SerializeField] private float _rotationAngle = 360f;
-    [SerializeField] private float _rotationDuration = 0.3f;
     [SerializeField] private Collider _collider;
     [SerializeField] private Collider _ballCollider;
     [SerializeField] private Transform _sphereModel;
     [SerializeField] private Transform _defaultModel;
 
     private int _currentHitCount;
+    private Tween _rotationTween;
     private Stat _health;
     private int _tresholdIndex = 0;
     private IPlayerProvider _playerProvider;
     private IIdentifierService _identifierService;
-    private IEffectFactory _effectFactory;
     private IEntityRepository _entityRepository;
-    private Tween _rotationTween;
     private IObjectResolver _objectResolver;
     private Vector2 _enemyDirection;
     private Quaternion _initialRotation;
@@ -42,17 +39,14 @@ public class Scarabey : Enemy
 
     [Inject]
     public void Construct (
-        IDamageService damageService,
         IPlayerProvider playerProvider,
         IIdentifierService identifierService,
         IUpdateService updateService,
-        IEffectFactory effectFactory,
         IEntityRepository entityRepository,
         IObjectResolverProvider objectResolverProvider)
     {
         _identifierService = identifierService;
         _playerProvider = playerProvider;
-        _effectFactory = effectFactory;
         _entityRepository = entityRepository;
         _objectResolver = objectResolverProvider.CurrentResolver;
     }
@@ -122,7 +116,7 @@ public class Scarabey : Enemy
         _currentHitCount = 0;
         _ball.EventHandler.Reflected += OnBallReflected;
         _ball.enabled = true;
-        _defaultModel.gameObject.SetActive(false);
+        _defaultModel.Disable();
         OnBallReflected(this);
     }
 
@@ -135,7 +129,7 @@ public class Scarabey : Enemy
 
 
         _ball.Mover.SetDirection(Vector2.zero);
-        _defaultModel.gameObject.SetActive(true);
+        _defaultModel.Enable();
         _ballCollider.enabled = false;
         _collider.enabled = true;
         _health.SetImmune(false);
@@ -175,7 +169,5 @@ public class Scarabey : Enemy
                     .SetEase(Ease.Linear)
                     .SetLoops(-1, LoopType.Incremental);
             });
-
-        Debug.DrawRay(transform.position, directionToPlayer * 2f, Color.red);
     }
 }

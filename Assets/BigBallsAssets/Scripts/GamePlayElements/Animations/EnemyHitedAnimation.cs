@@ -10,17 +10,12 @@ public class EnemyHitedAnimation : MonoBehaviour
     [SerializeField] private float _elasticity = 0.5f;
 
     private Tween _activeTween;
-    private Vector3 _position;
-
-    private void Awake ()
-    {
-        _position = transform.localPosition;
-    }
 
     public void OnHit (Ball ball)
     {
         _activeTween?.Kill();
 
+        Vector3 startLocalPos = transform.localPosition;
         Vector3 direction = (transform.position - ball.transform.position);
         direction.y = 0;
 
@@ -36,12 +31,12 @@ public class EnemyHitedAnimation : MonoBehaviour
         _activeTween = transform.DOPunchPosition(direction * _punchStrength, _punchDuration, _vibrations, _elasticity)
             .OnComplete(() =>
             {
-                transform.localPosition = _position;
+                transform.localPosition = startLocalPos;
                 _activeTween = null;
             })
             .OnKill(() =>
             {
-                transform.localPosition = _position;
+                transform.localPosition = startLocalPos;
                 _activeTween = null;
             });
     }

@@ -13,7 +13,6 @@ public class BallUnlockService : IBallUnlockService
     }
 
     public event Action<BallType> OnBallUnlocked;
-    public event Action<BallType> OnBallUpgraded;
 
     public bool TryUnlockBall (BallModel ballModel)
     {

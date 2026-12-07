@@ -266,7 +266,6 @@ public class LevelTimeline : IWinReason
         if (count <= 0)
             return;
 
-        Debug.Log("reinforce");
         _enemySpawner.SpawnReinforcement(_currentWave.Enemies, count);
         _lastReinforcementTime = Time.time;
     }

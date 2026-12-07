@@ -35,6 +35,9 @@ public class ParticleFactory : IParticleFactory
 
     private void SetupParticle(ParticleObject particle, float duration = 0)
     {
+        if (particle == null)
+            return;
+
         particle.Returned -= OnReturn;
         particle.Returned += OnReturn;
         particle.Play(duration);

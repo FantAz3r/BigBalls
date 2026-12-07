@@ -7,9 +7,11 @@ using VContainer;
 [RequireComponent(typeof(AudioSource))]
 public class SoundObject : MonoBehaviour
 {
+    private const float MinDeviation = 0.9f;
+    private const float MaxDeviation = 1.1f;
+
     private AudioClip _audioClip;
     private Coroutine _coroutine;
-    private float _currentPlayTime;
     private ISoundService _soundService;
     private ICoroutineRunner _coroutineRunner;
 
@@ -28,10 +30,10 @@ public class SoundObject : MonoBehaviour
     {
         _audioClip = clip;
         AudioSource.clip = _audioClip;
-        _currentPlayTime = 0;
         AudioSource.Play();
         AudioSource.volume = volume;
-        AudioSource.pitch = isNeedRandomPitch ? UnityEngine.Random.Range(pitch * 0.9f, pitch * 1.1f) : pitch;
+        float randomPitch = UnityEngine.Random.Range(pitch * MinDeviation, pitch * MaxDeviation);
+        AudioSource.pitch = isNeedRandomPitch ? randomPitch : pitch;
         _coroutine = _coroutineRunner.StartCoroutine(DisableOnEnd());
     }
 
