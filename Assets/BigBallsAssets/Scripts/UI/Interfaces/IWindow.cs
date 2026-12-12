@@ -1,8 +1,8 @@
 namespace BigBalls.UI
 {
-    public interface IWindow 
+    public interface IWindow
     {
-        void Open();
-        void Close();
+        void Open ();
+        void Close (bool foreClose = false);
     }
 }

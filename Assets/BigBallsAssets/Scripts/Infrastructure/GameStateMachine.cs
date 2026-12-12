@@ -13,10 +13,10 @@ namespace BigBalls.Infrastructure
             _objectResolverProvider = objectResolverProvider;
         }
 
-        public void EnterIn<TState, TPayload>(TPayload levelID) where TState : class, IPayloadedState<TPayload>
+        public void EnterIn<TState, TPayload>(TPayload levelID, bool autostart = false) where TState : class, IPayloadedState<TPayload>
         {
             TState state = ChangeState<TState>();
-            state.Enter(levelID);
+            state.Enter(levelID, autostart);
         }
 
         public void EnterIn<TState>() where TState : class, IState

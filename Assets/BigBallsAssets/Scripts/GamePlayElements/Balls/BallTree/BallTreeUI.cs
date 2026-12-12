@@ -105,7 +105,7 @@ public class BallTreeUI : PopupWindow, IResetble
             uiElement.OnClick += OnNodeClicked;
 
             _nodeUIs[type] = uiElement;
-            uiElement.gameObject.SetActive(true);
+            uiElement.Enable();
             uiElement.RectTransform.anchoredPosition = node.BallConfig.Position;
         }
 

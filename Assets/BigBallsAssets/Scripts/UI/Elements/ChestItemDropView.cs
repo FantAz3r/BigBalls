@@ -58,7 +58,7 @@ public class ChestItemDropView : WindowBase
     {
         base.Open();
         _timeService.StopGame();
-        _levelButton?.gameObject.SetActive(true);
+        _levelButton?.Enable();
     }
 
     [Inject]
@@ -75,22 +75,18 @@ public class ChestItemDropView : WindowBase
         _levelButton = levelButton;
         _closeChestImage.sprite = _chestModel.Config.CloseIcon;
         _openChestImage.sprite = _chestModel.Config.OpenIcon;
-        _openChestImage.gameObject.SetActive(false);
-        _exitButton.gameObject.SetActive(false);
+        _openChestImage.Disable();
+        _exitButton.Disable();
         ResetChest();
 
-        if (_openButton != null)
-        {
+        if (_openButton)
             _openButton.onClick.AddListener(OnOpenChestClicked);
-        }
     }
 
     public void ForceComplete ()
     {
         if (_currentAnimation != null)
-        {
             _currentAnimation.Complete(true);
-        }
     }
 
     private void ResetChest ()
@@ -100,9 +96,7 @@ public class ChestItemDropView : WindowBase
         _openButton.interactable = true;
 
         foreach (var card in _activeCards)
-        {
             _poolService.Release(card);
-        }
 
         _activeCards.Clear();
     }
@@ -126,6 +120,8 @@ public class ChestItemDropView : WindowBase
 
     private void OnOpenChestClicked ()
     {
+        ResetChest();
+
         _openButton.interactable = false;
         AnimateChestOpening();
     }
@@ -153,8 +149,8 @@ public class ChestItemDropView : WindowBase
 
         _currentAnimation.AppendCallback(() =>
         {
-            _openChestImage.gameObject.SetActive(true);
-            _closeChestImage.gameObject.SetActive(false);
+            _openChestImage.Enable();
+            _closeChestImage.Disable();
         });
 
         _currentAnimation.AppendInterval(0.5f);
@@ -175,13 +171,9 @@ public class ChestItemDropView : WindowBase
         foreach (var card in cards)
         {
             if (cardDrop.ContainsKey(card))
-            {
                 cardDrop[card]++;
-            }
             else
-            {
                 cardDrop.Add(card, 1);
-            }
         }
 
         int goldAmount = result.GoldAmount;
@@ -208,9 +200,7 @@ public class ChestItemDropView : WindowBase
         }
 
         if (goldAmount > 0)
-        {
             ShowGoldAnimation(goldAmount, cardDrop.Count);
-        }
     }
 
     private void ShowGoldAnimation (int amount, int cardCount)
@@ -221,10 +211,8 @@ public class ChestItemDropView : WindowBase
         goldCard.RenderGold(_chestModel.Config.GoldSprite, amount);
         goldCard.CreateAppearAnimation(delay);
 
-        if (_audioSource != null && _goldSound != null)
-        {
+        if (_audioSource && _goldSound)
             DOVirtual.DelayedCall(delay, () => _audioSource.PlayOneShot(_goldSound));
-        }
     }
 
     private void CollectAllCards ()
@@ -245,13 +233,9 @@ public class ChestItemDropView : WindowBase
         _currentAnimation.Play();
     }
 
-   
-
     private void KillCurrentAnimation ()
     {
         if (_currentAnimation != null && _currentAnimation.IsActive())
-        {
             _currentAnimation.Kill();
-        }
     }
 }

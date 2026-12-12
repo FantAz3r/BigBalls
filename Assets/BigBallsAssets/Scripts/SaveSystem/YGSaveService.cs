@@ -1,11 +1,20 @@
 using System.Collections.Generic;
+using BigBalls.Infrastructure;
 using BigBalls.Saves;
+using BigBalls.Services;
 using YG;
 
 public class YGSaveService : ISaveService
 {
     private readonly HashSet<IResetble> _resetbles = new();
+    private readonly ILevelLoadingService _sceneLoader;
+
     public GameProgress GameProgress { get; private set; } = new();
+
+    public YGSaveService(ILevelLoadingService sceneLoader)
+    {
+        _sceneLoader = sceneLoader;
+    }
 
     public void RegisterResetable (IResetble resetble)
     {
@@ -33,5 +42,7 @@ public class YGSaveService : ISaveService
         {
             resetble.Reset();
         }
+
+        _sceneLoader.Load(LevelID.Level0);
     }
 }

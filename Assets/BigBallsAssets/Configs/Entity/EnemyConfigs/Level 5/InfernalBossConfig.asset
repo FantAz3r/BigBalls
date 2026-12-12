@@ -1,0 +1,84 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 295275158128cc74198a84ba68ae049b, type: 3}
+  m_Name: InfernalBossConfig
+  m_EditorClassIdentifier: 
+  <Prefab>k__BackingField: {fileID: 0}
+  <Type>k__BackingField: 0
+  <CanSuiside>k__BackingField: 0
+  <HasRangeAttack>k__BackingField: 0
+  <HasMeeleAttack>k__BackingField: 0
+  <DieSound>k__BackingField:
+    Clip: {fileID: 0}
+    Volume: 0
+    Pitch: 0
+    NeedRandomPitch: 0
+  <AttackSound>k__BackingField:
+    Clip: {fileID: 0}
+    Volume: 0
+    Pitch: 0
+    NeedRandomPitch: 0
+  <RangeAttackSound>k__BackingField:
+    Clip: {fileID: 0}
+    Volume: 0
+    Pitch: 0
+    NeedRandomPitch: 0
+  <BlocksPositions>k__BackingField: []
+  <Stats>k__BackingField: []
+  <ObstacleLayers>k__BackingField:
+    serializedVersion: 2
+    m_Bits: 0
+  <BallConfig>k__BackingField: {fileID: 0}
+  <ShootSound>k__BackingField: {fileID: 0}
+  <DebuffResists>k__BackingField: 
+  PossibleLoot: []
+  IdleMinDuration: 1
+  IdleMaxDuration: 1.8
+  ColumnsCastDuration: 3
+  ColumnsCount: 5
+  ColumnsRadius: 6
+  ColumnsStartHeight: 20
+  ColumnsTelegraphTime: 0.6
+  ColumnsFallTime: 0.5
+  ColumnsFallDamage: 25
+  ColumnsFallRadius: 1.5
+  ColumnsFallDamageMask:
+    serializedVersion: 2
+    m_Bits: 0
+  ColumnHealth: 120
+  ColumnHealPerSec: 4
+  ColumnLifetime: 15
+  FloorCastDuration: 2.5
+  FloorTilesCount: 10
+  FloorShakeTime: 0.6
+  FloorFallTime: 0.35
+  FloorFallDepth: 8
+  FloorKillRadius: 0.45
+  FloorPlayerMask:
+    serializedVersion: 2
+    m_Bits: 0
+  SpiritCastDuration: 1.2
+  SpiritPrefab: {fileID: 0}
+  MaxSpirits: 20
+  SpiritBaseHealth: 50
+  SpiritRunDuration: 6
+  SpiritSpeed: 4
+  SpiritAttackRange: 1.2
+  SpiritDamage: 6
+  SpiritAttackCooldown: 1
+  SpiritGatherDuration: 2.5
+  SpiritPhaseMaxUses: 2
+  SpiritPhaseHpThreshold1: 0.66
+  SpiritPhaseHpThreshold2: 0.33
+  SpiritSpawnRadius: 4
+  FireballDuration: 1.5
+  FireballType: 2

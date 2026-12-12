@@ -41,7 +41,6 @@ public class ParticleObject : MonoBehaviour
         if (ParticleSystem == null)
             return;
 
-
         if (_watcherCoroutine != null && _coroutineRunner != null)
         {
             _coroutineRunner.StopCoroutine(_watcherCoroutine);

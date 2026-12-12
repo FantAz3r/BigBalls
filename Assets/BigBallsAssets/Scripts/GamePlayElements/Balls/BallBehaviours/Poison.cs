@@ -5,22 +5,29 @@ using VContainer;
 
 public class Poison : EffectBehaviour
 {
-    private readonly FireConfig _config;
+    private readonly PoisonConfig _config;
     private DebuffService _debuffService;
 
-    public Poison (FireConfig config, int level) : base(config, level) => _config = config;
+    public Poison (PoisonConfig config, int level) : base(config, level) => _config = config;
 
     [Inject]
     public void Construct (DebuffService debuffService) => _debuffService = debuffService;
 
     private void OnHit (IEntity entity)
     {
+        if (Host is not Ball ball)
+            return;
+
         _debuffService.ApplyDamageOverTime(
             EffectType.Poison,
             entity,
-            _config.GetBurnDPS(Level),
-            _config.BurnDuration,
-            _config.Color);
+            _config.GetPoisonDPS(Level),
+            _config.PoisonDuration,
+            _config.Color,
+            result =>
+            {
+                Ball.CalculateDamage(result.Damage);
+            });
     }
 
     protected override IDisposable SubscribeInternal (IEntity host)

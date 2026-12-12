@@ -1,3 +1,4 @@
+using System;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
@@ -17,12 +18,13 @@ public class ComboViewer : MonoBehaviour
     [SerializeField] private float _popDuration = 0.15f;
 
     [Header("Visibility")]
-    [Tooltip("Скрывать текст, когда комбо = 0")]
     [SerializeField] private bool _hideWhenZero = true;
 
     private ScoreCounter _scoreCounter;
     private Vector3 _baseScale;
     private Tween _popTween;
+
+    public event Action PopUp;
 
     [Inject]
     public void Construct (ScoreCounter scoreCounter)
@@ -61,7 +63,7 @@ public class ComboViewer : MonoBehaviour
             return;
 
         if (_hideWhenZero)
-            _panel.SetActive(combo > 0);
+            _panel.SetActive(combo > 1);
 
         if (combo <= 0)
         {
@@ -71,6 +73,9 @@ public class ComboViewer : MonoBehaviour
 
         _comboText.text = $"x{combo}";
         _comboText.color = EvaluateColor(combo);
+
+        if (combo > 1)
+            PopUp?.Invoke();
 
         PlayPop();
     }

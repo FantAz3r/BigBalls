@@ -6,6 +6,6 @@ namespace BigBalls.Services
     {
         LevelID CurrentLevel { get; }
 
-        void Load(LevelID level);
+        void Load(LevelID level, bool autostart = false);
     }
 }

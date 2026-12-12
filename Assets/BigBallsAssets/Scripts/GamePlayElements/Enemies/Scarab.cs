@@ -87,7 +87,7 @@ public class Scarabey : Enemy
         foreach (ICollisionStrategy strategy in collisions)
             _objectResolver.Inject(strategy);
 
-        ball.Init(_identifierService.ID, ballModel, mover, collisions, ballDeathHandler);
+        ball.Init(ballModel.ID, ballModel, mover, collisions, ballDeathHandler);
         _entityRepository.Add(ball, statHolder, null);
         return ball;
     }

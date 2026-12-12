@@ -1,26 +1,24 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using BigBalls.StaticData;
+using UnityEngine;
 
 public class ChestCalculator
 {
-    private readonly System.Random _random;
+    private const int MinCardSameRarity = 1;
+    private const int MaxCardSameRarity = 2;
+
     private readonly ArmorRepository _armorRepository;
     private readonly WeaponRepository _weaponRepository;
     private readonly HelmetRepository _helmetRepository;
     private readonly List<ICardModel> _cards = new();
-
     public ChestModel ChestModel { get; private set; }
-    private const int BaseGold = 100;
-    private const int TotalCardsCost = 10;
 
     public ChestCalculator (ArmorRepository armorRepository, WeaponRepository weaponRepository, HelmetRepository helmetRepository)
     {
         _armorRepository = armorRepository;
         _weaponRepository = weaponRepository;
         _helmetRepository = helmetRepository;
-        _random = new System.Random();
 
         _cards.AddRange(_weaponRepository.AllModels.Values);
         _cards.AddRange(_armorRepository.AllModels.Values);
@@ -31,90 +29,157 @@ public class ChestCalculator
     {
         ChestModel = model;
         var result = new ChestOpenResult();
-        var totalCards = model.GetCardCount();
+        int totalCards = model.GetCardCount();
+        var availableCards = _cards;
+        result.GoldAmount += model.Config.GetGold();
 
-        var allAvailableCards = _cards
-            .Where(card => card.Config.IsOpen || card.IsOpen)
-            .ToList();
-
-        if (allAvailableCards.Count == 0)
+        if (availableCards.Count == 0)
         {
-            result.GoldAmount = CalculateGoldCompensation(totalCards);
+            result.GoldAmount += CalculateGoldCompensation(totalCards);
             return result;
         }
 
-        var notMaxedCards = allAvailableCards
-            .Where(card => card.Level < card.MaxLevel)
-            .ToList();
+        var cardsByRarity = GroupCardsByRarity(availableCards);
+        var generatedRarities = GenerateCardRarities(model, totalCards);
+        var groupedRarities = generatedRarities
+            .GroupBy(r => r)
+            .ToDictionary(g => g.Key, g => g.Count());
 
-        var rarityDistribution = GetRarityDistribution(totalCards);
-        var modelsByRarity = allAvailableCards
-            .GroupBy(model => model.Config.Rarity)
-            .ToDictionary(g => g.Key, g => g.ToList());
-
-        foreach (var kvp in rarityDistribution)
+        foreach (var kvp in groupedRarities)
         {
-            var rarity = kvp.Key;
-            int count = kvp.Value;
+            ProcessRarityGroup(result, model, kvp.Key, kvp.Value, cardsByRarity);
+        }
 
-            if (modelsByRarity.TryGetValue(rarity, out var candidates) == false || candidates.Count == 0)
+        result.Cards = result.Cards
+           .GroupBy(card => card)
+           .OrderBy(group => group.Key.Config.Rarity)
+           .ThenByDescending(group => group.Count())
+           .SelectMany(group => group)
+           .ToList();
+
+        return result;
+    }
+
+    private List<Rarity> GenerateCardRarities (ChestModel model, int totalCards)
+    {
+        var result = new List<Rarity>(totalCards);
+
+        var chances = new Dictionary<Rarity, float>();
+        float totalChance = 0f;
+
+        foreach (Rarity rarity in model.Config.RarityChance.Keys)
+        {
+            float chance = model.GetRarityChance(rarity);
+
+            if (chance > 0f)
             {
-                result.GoldAmount += CalculateRarityGoldCompensation(rarity, count);
-                continue;
-            }
-
-            var notMaxedCandidates = candidates
-                .Where(card => card.Level < card.MaxLevel)
-                .ToList();
-
-            if (notMaxedCandidates.Count == 0)
-            {
-                result.GoldAmount += CalculateRarityGoldCompensation(rarity, count);
-                continue;
-            }
-
-            for (int i = 0; i < count; i++)
-            {
-                if (notMaxedCandidates.Count == 0)
-                {
-                    result.GoldAmount += CalculateSingleCardGoldCompensation(rarity);
-                    continue;
-                }
-
-                int idx = _random.Next(notMaxedCandidates.Count);
-                var chosenModel = notMaxedCandidates[idx] as ItemModel;
-
-                if (chosenModel != null)
-                {
-                    if (chosenModel.IsOpen == false)
-                    {
-                        chosenModel.OpenItem();
-                    }
-
-                    result.Cards.Add(chosenModel);
-
-                    if (chosenModel.Level >= chosenModel.MaxLevel)
-                    {
-                        notMaxedCandidates.RemoveAt(idx);
-                    }
-                }
+                chances[rarity] = chance;
+                totalChance += chance;
             }
         }
 
-        if (result.Cards.Count == 0 && totalCards > 0)
+        if (totalChance <= 0f) return result;
+
+
+        for (int i = 0; i < totalCards; i++)
         {
-            result.GoldAmount += CalculateGoldCompensation(totalCards);
+            float roll = Random.Range(0f, totalChance);
+            float cumulative = 0f;
+
+            foreach (var kvp in chances)
+            {
+                cumulative += kvp.Value;
+
+                if (roll <= cumulative)
+                {
+                    result.Add(kvp.Key);
+                    break;
+                }
+            }
         }
 
         return result;
     }
 
-    public int CalculateSingleCardGoldCompensation (Rarity rarity)
+    private void ProcessRarityGroup (ChestOpenResult result, ChestModel model, Rarity rarity, int copiesToGive, Dictionary<Rarity, List<ICardModel>> cardsByRarity)
     {
-        return BaseGold + TotalCardsCost * 50;
+        if (!cardsByRarity.TryGetValue(rarity, out var candidates) || candidates.Count == 0)
+        {
+            result.GoldAmount += CalculateRarityGoldCompensation(rarity, copiesToGive);
+            return;
+        }
+
+        var notMaxed = candidates
+            .Where(c => c.Level < c.MaxLevel)
+            .ToList();
+
+        if (notMaxed.Count == 0)
+        {
+            result.GoldAmount += CalculateRarityGoldCompensation(rarity, copiesToGive);
+            return;
+        }
+
+        int maxTypes = GetMaxTypesForRarity(rarity, model.Config.Rarity);
+        int typesToUse = Mathf.Min(maxTypes, notMaxed.Count);
+        var chosenTypes = PickRandomTypes(notMaxed, typesToUse);
+        DistributeCopiesToTypes(result, rarity, copiesToGive, chosenTypes);
     }
 
-    public int CalculateRarityGoldCompensation (Rarity rarity, int count)
+    private void DistributeCopiesToTypes (ChestOpenResult result, Rarity rarity, int totalCopies, List<ItemModel> types)
+    {
+        if (types.Count == 0)
+            return;
+
+        int baseCopies = totalCopies / types.Count;
+        int remainder = totalCopies % types.Count;
+
+        for (int i = 0; i < types.Count; i++)
+        {
+            int copiesForThisType = baseCopies + (i < remainder ? 1 : 0);
+            int actuallyGiven = GiveCopiesToType(result, types[i], copiesForThisType);
+
+            if (actuallyGiven < copiesForThisType)
+            {
+                result.GoldAmount += CalculateRarityGoldCompensation(rarity, copiesForThisType - actuallyGiven);
+            }
+        }
+    }
+
+    private Dictionary<Rarity, List<ICardModel>> GroupCardsByRarity (List<ICardModel> cards)
+    {
+        return cards.GroupBy(card => card.Config.Rarity).ToDictionary(g => g.Key, g => g.ToList());
+    }
+
+    private int GetMaxTypesForRarity (Rarity rarity, Rarity chestRarity)
+    {
+        return rarity <= chestRarity ? Random.Range(MinCardSameRarity, MaxCardSameRarity + 1) : 1;
+    }
+
+    private List<ItemModel> PickRandomTypes (List<ICardModel> source, int count)
+    {
+        return source
+            .OrderBy(_ => Random.value)
+            .Take(count)
+            .OfType<ItemModel>()
+            .ToList();
+    }
+
+    private int GiveCopiesToType (ChestOpenResult result, ItemModel card, int copies)
+    {
+        int given = 0;
+
+        for (int c = 0; c < copies; c++)
+        {
+            if (card.Level >= card.MaxLevel) break;
+            if (!card.IsOpen) card.OpenItem();
+
+            result.Cards.Add(card);
+            given++;
+        }
+        return given;
+    }
+
+    private int CalculateRarityGoldCompensation (Rarity rarity, int count)
     {
         int goldPerCard = rarity switch
         {
@@ -128,71 +193,5 @@ public class ChestCalculator
         return goldPerCard * count;
     }
 
-    private int CalculateGoldCompensation (int totalCards)
-    {
-        return totalCards * 10;
-    }
-
-    private Dictionary<Rarity, int> GetRarityDistribution (int totalCards)
-    {
-        var raritiesWithChance = Enum.GetValues(typeof(Rarity))
-            .Cast<Rarity>()
-            .Select(rarity => new
-            {
-                Rarity = rarity,
-                Chance = GetChanceForRarity(rarity)
-
-            })
-            .Where(x => x.Chance > 0f)
-            .ToList();
-
-        if (raritiesWithChance.Count == 0)
-            return new Dictionary<Rarity, int>();
-
-        float totalChance = raritiesWithChance.Sum(x => x.Chance);
-
-        var expectedCounts = raritiesWithChance
-            .Select(x => new
-            {
-                x.Rarity,
-                CountFloat = (x.Chance / totalChance) * totalCards
-            })
-            .ToList();
-
-        var result = new Dictionary<Rarity, int>();
-        int cardsAssigned = 0;
-
-        var fractions = new List<(Rarity rarity, float fraction)>();
-
-        foreach (var ec in expectedCounts)
-        {
-            int floorCount = (int) Math.Floor(ec.CountFloat);
-
-            result[ec.Rarity] = floorCount;
-            cardsAssigned += floorCount;
-
-            fractions.Add((ec.Rarity, ec.CountFloat - floorCount));
-        }
-
-        int remaining = totalCards - cardsAssigned;
-        var sortedByFraction = fractions.OrderByDescending(x => x.fraction).ToList();
-
-        for (int i = 0; i < remaining && i < sortedByFraction.Count; i++)
-        {
-            result[sortedByFraction[i].rarity]++;
-        }
-
-        return result;
-    }
-    private float GetChanceForRarity (Rarity rarity)
-    {
-        return rarity switch
-        {
-            Rarity.Common => 0.5f,
-            Rarity.Rare => 0.3f,
-            Rarity.Epic => 0.15f,
-            Rarity.Legendary => 0.05f,
-            _ => 0f
-        };
-    }
+    private int CalculateGoldCompensation (int totalCards) => totalCards * 10;
 }

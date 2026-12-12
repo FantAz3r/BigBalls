@@ -30,7 +30,8 @@ namespace BigBalls.Saves
 
         public bool InventoryTutotialComplite;
         public bool BallTreeTutotialComplite;
-        public void ClearProgress()
+
+        public void ClearProgress ()
         {
             Coins = 0;
             Score = 0;
@@ -39,11 +40,13 @@ namespace BigBalls.Saves
             Helmets.Clear();
             Balls.Clear();
             Artefacts.Clear();
-            Sounds.Clear();
             Levels.Clear();
+            Shop = new();
+            X2Unlocked = false;
+            X3Unlocked = false;
         }
 
-        public void ResetSettings()
+        public void ResetSettings ()
         {
             Language = "auto";
             ShowDamageNumbers = true;

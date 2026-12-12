@@ -17,14 +17,10 @@ namespace BigBalls.UI
         public virtual void Open()
         {
             gameObject.SetActive(true);
-            //_inputService.DisablePlayer();
-            //_inputService.DisableUI();
         }
 
-        public virtual void Close()
+        public virtual void Close(bool foreClose = false)
         {
-            //_inputService.EnablePlayer();
-            //_inputService.EnableUI();
             gameObject.SetActive(false);
         }
     }

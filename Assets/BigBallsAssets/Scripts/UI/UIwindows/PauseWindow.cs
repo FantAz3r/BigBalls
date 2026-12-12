@@ -19,10 +19,10 @@ namespace BigBalls.UI
             _timeService.StopGame();
         }
 
-        public override void Close()
+        public override void Close(bool foreClose = false)
         {
             _timeService.ResumeGame();
-            base.Close();
+            base.Close(foreClose);
         }
     }
 }

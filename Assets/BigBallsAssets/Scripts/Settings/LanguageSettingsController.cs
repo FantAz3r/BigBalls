@@ -26,7 +26,8 @@ public sealed class LanguageSettingsController
     public void EnsureDefault ()
     {
         var saved = _saveService.GameProgress?.Language;
-        if (!string.IsNullOrEmpty(saved)) return;
+        if (string.IsNullOrEmpty(saved) == false)
+            return;
 
         _saveService.GameProgress.Language = AutoLang;
         _saveService.Save();

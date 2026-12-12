@@ -99,10 +99,11 @@ namespace BigBalls.Factories
             _louseService.SetLouseReason(deathHandler);
             _player.Construct(playerID, deathHandler, statHolder);
 
-            _uIFactory.Get<HUD>(WindowType.HUD).PlayerHealthViewer.Init(statHolder[StatType.Health]);
-            _uIFactory.Get<HUD>(WindowType.HUD).PlayerExperienceViewer.Init(_playerExperience);
+            HUD hUD = _uIFactory.Get<HUD>(WindowType.HUD);
+            hUD.PlayerHealthViewer.Init(statHolder[StatType.Health]);
+            hUD.PlayerExperienceViewer.Init(_playerExperience);
             _uIFactory.Get<CardSelectionMenu>(WindowType.CardMenu).Init(_cardHolder);
-            _uIFactory.Get<HUD>(WindowType.HUD).PlayerSlots.Init(_cardHolder);
+            hUD.PlayerSlots.Init(_cardHolder);
 
             foreach (var component in components)
             {
@@ -153,6 +154,8 @@ namespace BigBalls.Factories
 
             PlayerBallContainer playerBallContainer = new PlayerBallContainer(statHolder[StatType.BallBag]);
             _objectResolver.CurrentResolver.Inject(playerBallContainer);
+            _uIFactory.Get<HUD>(WindowType.HUD).BulletViever.Init(playerBallContainer, statHolder[StatType.BallBag]);
+            _uIFactory.UIRoot.BulletViever.Init(playerBallContainer, statHolder[StatType.BallBag]);
 
             ArtefactContainer artefactContainer = new ArtefactContainer(_effectFactory, _enemySpawner, playerBallContainer, statHolder, _artefactsRepository);
 
@@ -169,6 +172,7 @@ namespace BigBalls.Factories
             splitingPanel.SplitingWindow.Init(_cardHolder);
 
             _shooter = new Shooter(
+                statHolder[StatType.BallBag],
                 statHolder[StatType.AttackSpeed],
                 statHolder[StatType.Accuracy],
                 player.WeaponViewer.CurrentCannon,

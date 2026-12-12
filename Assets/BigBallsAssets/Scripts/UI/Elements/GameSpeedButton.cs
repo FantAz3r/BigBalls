@@ -1,5 +1,4 @@
 ﻿using System;
-using BigBalls.Services;
 using BigBalls.UI;
 using TMPro;
 using UnityEngine;
@@ -20,6 +19,7 @@ public class GameSpeedButton : ButtonClickHandler
     {
         _boosterService = boosterService;
         _gameSpeedService = gameSpeedService;
+
         _boosterService.BoosterActivated += OnBoosterChanged;
         _boosterService.BoosterExpired += OnBoosterChanged;
     }
@@ -52,9 +52,10 @@ public class GameSpeedButton : ButtonClickHandler
         }
     }
 
-    private void OnBoosterChanged (int m)
+    private void OnBoosterChanged (int multiplier)
     {
-        if (m == _multiplier) RefreshVisual();
+        if (multiplier == _multiplier)
+            RefreshVisual();
     }
 
     private void RefreshVisual ()
@@ -79,6 +80,6 @@ public class GameSpeedButton : ButtonClickHandler
 
     protected override void OnClick ()
     {
-        _gameSpeedService.TryActivateSpeed(_multiplier);
+        _gameSpeedService.RequestSpeedChange(_multiplier);
     }
 }

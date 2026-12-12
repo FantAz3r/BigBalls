@@ -15,23 +15,35 @@ public class HighliterUI : MonoBehaviour
         _selfRectTransform = GetComponent<RectTransform>();
         _highlightCanvas = GetComponent<Canvas>();
         _highlightRaycaster = GetComponent<GraphicRaycaster>();
-        Hide();
+        //Hide();
     }
 
     public void Show (int sortingIndex = 3)
     {
+        if (_selfRectTransform == null)
+            _selfRectTransform = GetComponent<RectTransform>();
+
+        if (_highlightCanvas == null)
+            _highlightCanvas = GetComponent<Canvas>();
+
+        if (_highlightRaycaster == null)
+            _highlightRaycaster = GetComponent<GraphicRaycaster>();
+
+        _highlightCanvas.enabled = true;
         _highlightCanvas.overrideSorting = true;
         _highlightCanvas.sortingOrder = sortingIndex;
         _highlightCanvas.vertexColorAlwaysGammaSpace = true;
-
         _highlightRaycaster.enabled = true;
         RebuildTexts();
     }
 
     public void Hide ()
     {
-        _highlightRaycaster.enabled = false;
-        _highlightCanvas.overrideSorting = false;
+        if (_highlightRaycaster)
+            _highlightRaycaster.enabled = false;
+
+        if (_highlightCanvas)
+            _highlightCanvas.overrideSorting = false;
     }
 
     public void Destroy ()
@@ -51,7 +63,9 @@ public class HighliterUI : MonoBehaviour
         RebuildTexts();
     }
 
-    private void RebuildTexts()
+    public void EnableRaycast () => _highlightRaycaster.enabled = true;
+
+    private void RebuildTexts ()
     {
         TMP_Text[] texts = _selfRectTransform.GetComponentsInChildren<TMP_Text>(true);
 

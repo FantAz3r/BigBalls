@@ -5,4 +5,12 @@
     Fire,
     Ice,
     Ground,
+    Ghost,
+    Steel,
+    Thunder,
+    Poison,
+    Bomb,
+    Lazer,
+    Split,
+    Phantom,
 }

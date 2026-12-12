@@ -17,7 +17,6 @@ public class LanguageSettingView : MonoBehaviour
 
     private void OnEnable ()
     {
-        _controller.ApplySavedLanguage();
         SyncFromModel();
 
         foreach (var data in _languageToggles)

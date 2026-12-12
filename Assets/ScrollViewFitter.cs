@@ -4,7 +4,6 @@ using VContainer;
 
 public class ScrollViewFitter : MonoBehaviour
 {
-    [SerializeField] private BallTreeNodeUI _nodeUI;
     [SerializeField] private ScrollRect _scrollRect;
 
     private float _minX = float.NegativeInfinity;
@@ -21,20 +20,17 @@ public class ScrollViewFitter : MonoBehaviour
         _ballRepository = ballRepository;
     }
 
-    private void Awake ()
-    {
-        _rectTransform = gameObject.GetComponent<RectTransform>();
-    }
-
     private void Start ()
     {
+        _rectTransform = gameObject.GetComponent<RectTransform>();
         _rectTransform.sizeDelta = new Vector2(4000, 4000);
         ClampScroll();
     }
 
     private void OnEnable ()
     {
-        ClampScroll();
+        if(_ballRepository!= null)
+            ClampScroll();
     }
 
     private void Update ()

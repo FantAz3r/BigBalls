@@ -309,7 +309,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _sphereCollider: {fileID: 5632005687947621720}
-  _playerDetectionDelay: 2
 --- !u!1001 &789437296674946390
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -915,18 +914,21 @@ MonoBehaviour:
   <RotationPart>k__BackingField: {fileID: 1330383078351880354}
   <DieAnimation>k__BackingField: {fileID: 7063479120981126092}
   <ShieldView>k__BackingField: {fileID: 0}
+  <FirePoint>k__BackingField: {fileID: 0}
   _launcherPivot: {fileID: 9199065090512700072}
   _leverTransform: {fileID: 1330528705080270632}
   _projectilePrefab: {fileID: 2610376027974497957, guid: c12ce9efe196d7248b7fb309679a7fd8,
     type: 3}
+  _attackMarkPrefab: {fileID: 3487031550929901431, guid: 863a79ea98dc92f42ad8b22c3cee9853,
+    type: 3}
   _damageRange: 2
-  _launchForce: 15
-  _minLaunchAngle: 45
   _leverStartAngle: 110
   _leverEndAngle: 0
   _shotTime: 0.2
   _arcHeight: 5
   _projectileSpeed: 5
+  _appearDuration: 0.5
+  _appearStartScale: 0.3
 --- !u!114 &7573890013035790224
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -13,7 +13,6 @@ public class WeaponViewer : MonoBehaviour
 
     private Shooter _shooter;
     private IItemConainerProvider _itemConainerProvider;
-    //private IBallContainer _ballContainer;
     private PlayerCardHolder _playerCardHolder;
 
     public Cannon CurrentCannon { get; private set; }
@@ -29,13 +28,18 @@ public class WeaponViewer : MonoBehaviour
     {
         _playerCardHolder = playerCardHolder;
         _shooter = shooter;
+        ViewCannon(_itemConainerProvider.Gun);
+
     }
 
-    private void Start ()
+    private void OnEnable ()
     {
-        _itemConainerProvider.WeaponSeted += ViewCannon;
-        _itemConainerProvider.WeaponRemoved += ViewBaseCannon;
-        ViewCannon(_itemConainerProvider.Gun);
+        if (_itemConainerProvider != null)
+        {
+            _itemConainerProvider.WeaponSeted += ViewCannon;
+            _itemConainerProvider.WeaponRemoved += ViewBaseCannon;
+
+        }
     }
 
     private void OnDisable ()
@@ -68,7 +72,7 @@ public class WeaponViewer : MonoBehaviour
             return;
         }
 
-        if(CurrentCannon != null)
+        if (CurrentCannon != null)
             CurrentCannon.gameObject.SetActive(false);
 
         foreach (var cannon in _cannons)

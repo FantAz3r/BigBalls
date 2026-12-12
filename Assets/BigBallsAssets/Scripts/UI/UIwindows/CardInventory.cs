@@ -10,11 +10,18 @@ using VContainer.Unity;
 
 public class CardInventory : PopupWindow
 {
+    public enum SortMode
+    {
+        ByRarity = 0,
+        ByLevel = 1,
+    }
+
     [SerializeField] private Slot _slotPrefab;
     [SerializeField] private UIItem _itemPrefab;
     [SerializeField] private GridLayoutGroup _parent;
     [SerializeField] private TMP_Text _tipText;
     [SerializeField] private InventoryTutorial _inventoryTutorial;
+    [field: SerializeField] public InventoryStatsView StatsView { get; private set; }
 
     private Canvas _canvas;
     private List<Slot> _slots = new();
@@ -24,16 +31,11 @@ public class CardInventory : PopupWindow
     private List<ICardModel> _models = new();
     private IObjectResolverProvider _objectResolverProvider;
 
-    [field: SerializeField] public InventoryStatsView StatsView { get; private set; }
+    private Func<ICardModel, bool> _currentFilter = _ => true;
+    private SortMode _currentSort = SortMode.ByRarity;
 
     public IReadOnlyList<Slot> Slots => _slots;
     public event Action Inited;
-    public override void Open ()
-    {
-        base.Open();
-        OnFilterChanged(0);
-        Inited?.Invoke();
-    }
 
     [Inject]
     public void Construct (
@@ -48,7 +50,6 @@ public class CardInventory : PopupWindow
         _objectResolverProvider = objectResolverProvider;
 
         _canvas = GetComponent<Canvas>();
-
         _models.Clear();
 
         List<WeaponModel> weapons = _weaponRepository.AllModels.Values.ToList();
@@ -60,57 +61,105 @@ public class CardInventory : PopupWindow
         _models.AddRange(_helmetRepository.AllModels.Values);
     }
 
-    public void OnFilterChanged (int filterType)
+    public override void Open ()
     {
-        switch (filterType)
-        {
-            case 0:
-                ViewAll();
-                break;
-            case 1:
-                ViewWeapons();
-                break;
-            case 2:
-                ViewHelmets();
-                break;
-            case 3:
-                ViewArmors();
-                break;
-        }
+        base.Open();
+        OnFilterChanged(0);
+        Inited?.Invoke();
     }
 
-    public void ViewAll () => ViewSlots(card => card is WeaponModel || card is ArmorModel || card is HelmetModel);
-    public void ViewWeapons () => ViewSlots(card => card is WeaponModel);
-    public void ViewHelmets () => ViewSlots(card => card is HelmetModel);
-    public void ViewArmors () => ViewSlots(card => card is ArmorModel);
+    public void OnFilterChanged (int filterType)
+    {
+        _currentFilter = filterType switch
+        {
+            1 => card => card is WeaponModel,
+            2 => card => card is HelmetModel,
+            3 => card => card is ArmorModel,
+            _ => card => card is WeaponModel || card is ArmorModel || card is HelmetModel,
+        };
 
-    private void ViewSlots (Func<ICardModel, bool> filter)
+        ViewSlots();
+    }
+
+    public void OnFilterChanged (int filterType, int sortMode)
+    {
+        _currentSort = sortMode == (int) SortMode.ByLevel
+            ? SortMode.ByLevel
+            : SortMode.ByRarity;
+
+        OnFilterChanged(filterType);
+    }
+
+
+    public void SetSortByRarity ()
+    {
+        _currentSort = SortMode.ByRarity;
+        ViewSlots();
+    }
+
+    public void SetSortByLevel ()
+    {
+        _currentSort = SortMode.ByLevel;
+        ViewSlots();
+    }
+
+    public void ViewAll () => ViewSlots();
+    public void ViewWeapons () { _currentFilter = card => card is WeaponModel; ViewSlots(); }
+    public void ViewHelmets () { _currentFilter = card => card is HelmetModel; ViewSlots(); }
+    public void ViewArmors () { _currentFilter = card => card is ArmorModel; ViewSlots(); }
+
+    private void ViewSlots ()
     {
         RemoveAllSlots();
 
-        foreach (var card in _models)
-        {
+        var ordered = GetOrderedModels();
 
+        foreach (var card in ordered)
+        {
             Slot slot = Instantiate(_slotPrefab, _parent.transform);
             _slots.Add(slot);
             slot.Init(CardType.Any, false);
+            slot.HighliterUI.EnableRaycast();
 
-            if (filter(card) == false) continue;
-            //if (card.IsOpen == false) continue;
-            if (card.HasPlayer) continue;
+            if (_currentFilter(card) == false)
+                continue;
 
+            if (card.IsOpen == false && card.Config.IsOpen == false)
+                continue;
+
+            if (card.HasPlayer)
+                continue;
 
             UIItem item = _objectResolverProvider.CurrentResolver.Instantiate(_itemPrefab, slot.transform);
             item.Init(transform, _canvas);
             item.StatsButton.Init(StatsView);
             item.Render(card);
+            item.HighliterUI.EnableRaycast();
             slot.PlaceItem(item);
             item.SetSourceSlot(slot);
-
             slot.transform.SetAsFirstSibling();
         }
 
-        _tipText?.gameObject.SetActive(_slots.Count == 0);
+        _tipText?.SetActive(_slots.Count == 0);
+    }
+
+    private List<ICardModel> GetOrderedModels ()
+    {
+        switch (_currentSort)
+        {
+            case SortMode.ByLevel:
+                return _models
+                    .OrderByDescending(card => card.Level)
+                    .ThenByDescending(card => card.Config.Rarity)
+                    .ToList();
+
+            case SortMode.ByRarity:
+            default:
+                return _models
+                    .OrderByDescending(card => card.Config.Rarity)
+                    .ThenByDescending(card => card.Level)
+                    .ToList();
+        }
     }
 
     private void RemoveAllSlots ()

@@ -13,6 +13,7 @@ namespace BigBalls.UI
         private ILevelLoadingService _loadingService;
         private IWindowService _windowService;
         private CreateLevelState _createLevelState;
+        private bool _autostart;
 
         [Inject]
         public void Construct (ILevelLoadingService levelLoadingService, IWindowService windowService, CreateLevelState createLevelState)
@@ -22,20 +23,23 @@ namespace BigBalls.UI
             _createLevelState = createLevelState;
         }
 
-        public void Set (LevelID level) => LevelID = level;
+        public void Set (LevelID level, bool autostart = false)
+        {
+            LevelID = level;
+            _autostart = autostart;
+        }
 
         protected override void OnClick ()
         {
             if (LevelID == LevelID.None)
             {
-                _loadingService.Load(_loadingService.CurrentLevel);
+                _loadingService.Load(_loadingService.CurrentLevel, _autostart);
             }
             else if (_createLevelState.CurrentLevel == LevelID)
             {
-
                 if (_createLevelState.IsGameStarted)
                 {
-                    _loadingService.Load(LevelID);
+                    _loadingService.Load(LevelID, _autostart);
                 }
                 else
                 {
@@ -45,7 +49,7 @@ namespace BigBalls.UI
             }
             else
             {
-                _loadingService.Load(LevelID);
+                _loadingService.Load(LevelID, _autostart);
             }
         }
     }

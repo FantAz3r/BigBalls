@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-using BigBalls.Configs;
+﻿using BigBalls.Configs;
 using BigBalls.Factories;
 using BigBalls.GameplayObjects;
 using BigBalls.Infrastructure.DI;
@@ -45,6 +44,7 @@ namespace BigBalls.Infrastructure
         private readonly LevelTimeCounter _levelTimeCounter;
         private readonly ScoreCounter _scoreCounter;
         private readonly GlobalWallet _globalWallet;
+        private readonly LanguageSettingsController _languageSettings;
 
         public CreateLevelState (
             IObjectResolverProvider objectResolverProvider,
@@ -78,7 +78,8 @@ namespace BigBalls.Infrastructure
             IDeviceService deviceService,
             LevelTimeCounter levelTimeCounter,
             ScoreCounter scoreCounter,
-            GlobalWallet globalWallet)
+            GlobalWallet globalWallet,
+            LanguageSettingsController languageSettings)
         {
             _objectResolverProvider = objectResolverProvider;
             _playerFactory = playerFactory;
@@ -111,21 +112,26 @@ namespace BigBalls.Infrastructure
             _levelTimeCounter = levelTimeCounter;
             _scoreCounter = scoreCounter;
             _globalWallet = globalWallet;
+            _languageSettings = languageSettings;
         }
 
         public LevelConfig LevelConfig { get; private set; }
         public bool IsGameStarted { get; private set; }
         public LevelID CurrentLevel { get; private set; }
 
-        public void Enter (LevelID level)
+        public void Enter (LevelID level, bool autostart = false)
         {
             _soundSettingsController.ApplyAll();
             CurrentLevel = level;
             _saveService.GameProgress.Level = (int) level;
             _windowService.CreateUIRoot();
-            _windowService.Open<MainMenu>();
 
-            _uIFactory.UIRoot.GlobalWalletView.Enable();
+            if (autostart == false)
+            {
+                _windowService.Open<MainMenu>();
+                _uIFactory.UIRoot.GlobalWalletView.Enable();
+            }
+
 
             LevelConfig = _resourceLoader.Load<LevelData>().Get(level);
             _tileGenerator.StartSpawn(LevelConfig);
@@ -145,6 +151,12 @@ namespace BigBalls.Infrastructure
             _inputService.EnableCamera();
             _soundSpawner.Enable();
             _globalWallet.LoadMoney();
+            _languageSettings.ApplySavedLanguage();
+
+            if (autostart)
+            {
+                StartLevel();
+            }
         }
 
         public void StartLevel ()

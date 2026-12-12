@@ -31,6 +31,15 @@ namespace BigBalls.GameplayObjects
             BallCount = ballCount;
         }
 
+        public event Action OnStateChanged;
+
+        public IEnumerable<BallModel> ActiveBalls => _activeBalls.Keys;
+        public int ActiveBallsCount => _activeBalls.Count;
+        public IEnumerable<BallModel> Balls => _balls;
+
+        public Stat BallCount { get; private set; }
+
+
         [Inject]
         public void Construct (
             IResourceLoader resourceLoader,
@@ -46,10 +55,6 @@ namespace BigBalls.GameplayObjects
             _baseBallConfig = _cardsData.Balls[BallType.Base];
             _soundSpawner = soundSpawner;
         }
-
-        public IEnumerable<BallModel> Balls => _balls;
-
-        public Stat BallCount { get; private set; }
 
         public void Subscribe () => _ballFactory.BallReturned += OnReturnBullet;
 
@@ -72,6 +77,7 @@ namespace BigBalls.GameplayObjects
                 model = new BallModel(_identifierService.ID, _baseBallConfig);
                 ball = CreateNewBall(model);
                 _createdBallsCount++;
+                OnStateChanged?.Invoke();
                 return true;
             }
 
@@ -82,6 +88,8 @@ namespace BigBalls.GameplayObjects
                 _balls.RemoveAt(last);
                 _currentBallCount--;
                 ball = CreateNewBall(model);
+                OnStateChanged?.Invoke();
+
                 return true;
             }
 
@@ -95,6 +103,8 @@ namespace BigBalls.GameplayObjects
 
             _balls.Add(uniqueBall);
             _currentBallCount++;
+            OnStateChanged?.Invoke();
+
             return true;
         }
 
@@ -106,12 +116,16 @@ namespace BigBalls.GameplayObjects
             if (_balls.Remove(ball))
             {
                 _currentBallCount = Mathf.Max(0, _currentBallCount - 1);
+                OnStateChanged?.Invoke();
+
                 return true;
             }
 
             if (_activeBalls.Remove(ball))
             {
                 _pendingRemoval.Add(ball);
+                OnStateChanged?.Invoke();
+
                 return true;
             }
 
@@ -129,6 +143,7 @@ namespace BigBalls.GameplayObjects
             _activeBalls.Remove(ballModel);
             _balls.Add(ballModel);
             _currentBallCount++;
+            OnStateChanged?.Invoke();
         }
 
         private Ball CreateNewBall (BallModel ballModel)

@@ -111,7 +111,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _sphereCollider: {fileID: 1431740206795596539}
-  _playerDetectionDelay: 2
 --- !u!135 &1431740206795596539
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -730,6 +729,7 @@ MonoBehaviour:
   _scaleMultiplier: 1.1
   _duration: 0.4
   _ease: 4
+  _speedPercent: 1
 --- !u!114 &5893726784111170367
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2087,6 +2087,7 @@ MonoBehaviour:
   <RotationPart>k__BackingField: {fileID: 1898455400488276650}
   <DieAnimation>k__BackingField: {fileID: 0}
   <ShieldView>k__BackingField: {fileID: 0}
+  <FirePoint>k__BackingField: {fileID: 0}
   _foodPrefabs:
   - {fileID: 2927212777969628546, guid: 3c0170bb0285b8f4d8e6758c2c592077, type: 3}
   - {fileID: 3123882524069439427, guid: 9e20fe91de87d5648a61bd03821c925f, type: 3}

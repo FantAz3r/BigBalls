@@ -30,5 +30,6 @@
         LeadBoots,
         Metronome,
         GreedyChest,
+        Poison,
     }
 }

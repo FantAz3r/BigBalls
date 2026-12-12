@@ -7,34 +7,30 @@ public class PlayerLevelViewer : MonoBehaviour
     [SerializeField] private TMP_Text _valueText;
 
     private IPlayerExperience _experience;
-    private int _currentValue = 0;
+    private int _currentValue = 1;
 
     [Inject]
-    public void Initialize(IPlayerExperience experience)
+    public void Condtruct (IPlayerExperience experience)
     {
         _experience = experience;
-        _experience.LevelUpped += CreateNewLevelView;
+        _valueText.text = _currentValue.ToString();
     }
 
-    private void Awake()
+    private void OnEnable ()
     {
-        ShowValue();
+        if (_experience != null)
+            _experience.LevelUpped += ShowValue;
     }
 
-    private void OnDisable()
+    private void OnDisable ()
     {
-        if(_experience != null)
-            _experience.LevelUpped -= CreateNewLevelView;
+        if (_experience != null)
+            _experience.LevelUpped -= ShowValue;
     }
 
-    private void CreateNewLevelView()
+    private void ShowValue ()
     {
         _currentValue++;
-        ShowValue();
-    }
-
-    private void ShowValue()
-    {
         _valueText.text = _currentValue.ToString();
     }
 }

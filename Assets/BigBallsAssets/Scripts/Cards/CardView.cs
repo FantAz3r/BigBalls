@@ -48,6 +48,7 @@ public class CardView : ButtonClickHandler, IPointerEnterHandler, IPointerExitHa
     private SoundSpawner _soundSpawner;
 
     private bool _isAnimating;
+    private bool _isSelected;
     private bool HasCanvasGroup => _canvasGroup != null;
 
     public event Action<CardView> Selected;
@@ -55,7 +56,7 @@ public class CardView : ButtonClickHandler, IPointerEnterHandler, IPointerExitHa
     public ICardModel Model { get; private set; }
     public AddButton AdvButton => _advButton;
 
-    private void OnEnable()
+    private void OnEnable ()
     {
         transform.localScale = Vector3.one;
 
@@ -66,7 +67,7 @@ public class CardView : ButtonClickHandler, IPointerEnterHandler, IPointerExitHa
     }
 
     [Inject]
-    public void Construct(IResourceLoader resourceLoader, IPoolService poolService, SoundSpawner soundSpawner, IADVServise advServise)
+    public void Construct (IResourceLoader resourceLoader, IPoolService poolService, SoundSpawner soundSpawner, IADVServise advServise)
     {
         _poolService = poolService;
         _soundSpawner = soundSpawner;
@@ -74,19 +75,24 @@ public class CardView : ButtonClickHandler, IPointerEnterHandler, IPointerExitHa
         _statTextHolder = resourceLoader.Load<StatTextHolder>();
     }
 
-    public void Init(PlayerCardHolder playerCardHolder)
+    public void Init (PlayerCardHolder playerCardHolder)
     {
         _playerCardHolder = playerCardHolder;
     }
 
-    public void OnPointerClick(PointerEventData eventData)
+    public void OnPointerClick (PointerEventData eventData)
     {
-        PlayClickPop();
-        SelectCard();
-        Selected?.Invoke(this);
+        if (_isSelected == false)
+        {
+            PlayClickPop();
+            SelectCard();
+            Selected?.Invoke(this);
+        }
     }
 
-    public void Render(ICardModel card)
+    public void LockCard() => _isSelected = true;
+
+    public void Render (ICardModel card)
     {
         ClearStats();
         Model = card;
@@ -96,6 +102,7 @@ public class CardView : ButtonClickHandler, IPointerEnterHandler, IPointerExitHa
         _level.text = card.HasPlayer ? (card.Level + 1).ToString() : TextLocalizator.New;
         _toggle.isOn = card.HasPlayer == false;
         _descrioptionPanel.SetActive(card.HasPlayer == false);
+        _isSelected = false;
 
         _advButton.SetActive(_advServise.CanShowRewardADV(CardReward));
         _advButton.SetRewardAction(SelectCard, CardReward);
@@ -104,7 +111,7 @@ public class CardView : ButtonClickHandler, IPointerEnterHandler, IPointerExitHa
         RenderStats(card);
     }
 
-    public void SelectCard()
+    public void SelectCard ()
     {
         if (Model.HasPlayer == false)
         {
@@ -120,7 +127,7 @@ public class CardView : ButtonClickHandler, IPointerEnterHandler, IPointerExitHa
         transform.Disable();
     }
 
-    public void PlayAppear(float delay = 0f)
+    public void PlayAppear (float delay = 0f)
     {
         KillTweens();
         _isAnimating = true;
@@ -142,7 +149,7 @@ public class CardView : ButtonClickHandler, IPointerEnterHandler, IPointerExitHa
         seq.OnComplete(() => _isAnimating = false);
     }
 
-    public void PlayDisappear(Action onComplete = null)
+    public void PlayDisappear (Action onComplete = null)
     {
         KillTweens();
         _isAnimating = true;
@@ -161,7 +168,7 @@ public class CardView : ButtonClickHandler, IPointerEnterHandler, IPointerExitHa
         });
     }
 
-    public void OnPointerEnter(PointerEventData eventData)
+    public void OnPointerEnter (PointerEventData eventData)
     {
         if (_isAnimating)
             return;
@@ -169,7 +176,7 @@ public class CardView : ButtonClickHandler, IPointerEnterHandler, IPointerExitHa
         PlayHoverEnter();
     }
 
-    public void OnPointerExit(PointerEventData eventData)
+    public void OnPointerExit (PointerEventData eventData)
     {
         if (_isAnimating)
             return;
@@ -177,17 +184,17 @@ public class CardView : ButtonClickHandler, IPointerEnterHandler, IPointerExitHa
         PlayHoverExit();
     }
 
-    private void PlayHoverEnter()
+    private void PlayHoverEnter ()
     {
-        PlayScaleTween(Vector3.one *_hoverScale, Vector3.one, _hoverDuration, Ease.OutQuad);
+        PlayScaleTween(Vector3.one * _hoverScale, Vector3.one, _hoverDuration, Ease.OutQuad);
     }
 
-    private void PlayHoverExit()
+    private void PlayHoverExit ()
     {
         PlayScaleTween(Vector3.one, Vector3.one * _hoverScale, _hoverDuration, Ease.OutQuad);
     }
 
-    private void PlayClickPop()
+    private void PlayClickPop ()
     {
         transform.DOKill();
         transform.localScale = Vector3.one;
@@ -201,7 +208,7 @@ public class CardView : ButtonClickHandler, IPointerEnterHandler, IPointerExitHa
                     .SetUpdate(true));
     }
 
-    private void PlayScaleTween(Vector3 targetScale, Vector3 startScale, float duration, Ease ease)
+    private void PlayScaleTween (Vector3 targetScale, Vector3 startScale, float duration, Ease ease)
     {
         transform.DOKill();
         transform.localScale = startScale;
@@ -211,7 +218,7 @@ public class CardView : ButtonClickHandler, IPointerEnterHandler, IPointerExitHa
             .SetUpdate(true);
     }
 
-    private void KillTweens()
+    private void KillTweens ()
     {
         transform.DOKill();
 
@@ -219,7 +226,7 @@ public class CardView : ButtonClickHandler, IPointerEnterHandler, IPointerExitHa
             _canvasGroup.DOKill();
     }
 
-    private void RenderStats(ICardModel card)
+    private void RenderStats (ICardModel card)
     {
         foreach (var item in card.GetStatsText(card.HasPlayer))
         {
@@ -229,7 +236,7 @@ public class CardView : ButtonClickHandler, IPointerEnterHandler, IPointerExitHa
         }
     }
 
-    private void ClearStats()
+    private void ClearStats ()
     {
         foreach (var item in _statTextHolders)
         {

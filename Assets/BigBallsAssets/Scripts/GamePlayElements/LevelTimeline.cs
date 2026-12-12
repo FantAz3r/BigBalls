@@ -5,6 +5,7 @@ using BigBalls.Factories;
 using BigBalls.GameplayObjects;
 using BigBalls.Saves;
 using BigBalls.Services;
+using BigBalls.UI;
 using UnityEngine;
 
 public class LevelTimeline : IWinReason
@@ -21,7 +22,7 @@ public class LevelTimeline : IWinReason
     private readonly ScoreCounter _scoreCounter;
     private readonly ILiderboardService _liderboardService;
     private readonly IWinService _winService;
-
+    private readonly IUIFactory _uIFactory;
     private GameConfig _gameConfig;
     private WaitForSeconds _updateInterval = new WaitForSeconds(UpdateIntervalSeconds);
     private WaitForSeconds _lineSpawnDelay;
@@ -48,7 +49,8 @@ public class LevelTimeline : IWinReason
         ScoreCounter scoreCounter,
         ILiderboardService liderboardService,
         IResourceLoader resourceLoader,
-        IWinService winService)
+        IWinService winService,
+        IUIFactory uIFactory)
     {
         _coroutineRunner = coroutineRunner;
         _enemySpawner = enemySpawner;
@@ -59,12 +61,14 @@ public class LevelTimeline : IWinReason
         _scoreCounter = scoreCounter;
         _liderboardService = liderboardService;
         _winService = winService;
+        _uIFactory = uIFactory;
         _gameConfig = resourceLoader.Load<GameConfig>();
     }
 
     public event Action<int> NewWaveStarted;
     public event Action<float> TimeElapsed;
     public event Action Won;
+    public event Action LevelStarted;
 
     public int CompliteWaves { get; private set; }
     public int Kills { get; private set; }
@@ -175,6 +179,7 @@ public class LevelTimeline : IWinReason
             _enemySpawner.SetEnemies(wave.Enemies);
 
             yield return new WaitForSeconds(wave.WaveCooldown);
+            LevelStarted?.Invoke();
             NewWaveStarted?.Invoke(i);
 
             if (wave.BossConfig != null)
@@ -203,7 +208,11 @@ public class LevelTimeline : IWinReason
         yield return new WaitForSeconds(_levelConfig.BossTimeDelay);
 
         if (_hasLevelBoss)
-            _enemySpawner.SpawnLevelBoss(_levelConfig.LevelBoss);
+        {
+            LevelBoss levelBoss = _enemySpawner.SpawnLevelBoss(_levelConfig.LevelBoss);
+            levelBoss.StatHolder.TryGetStat(out Stat health, StatType.Health);
+            _uIFactory.Get<HUD>(WindowType.HUD).WaveViewer.SetBossHealth(health);
+        }
 
         _mainCoroutine = null;
     }

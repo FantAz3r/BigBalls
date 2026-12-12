@@ -652,9 +652,16 @@ namespace BigBalls.Localization
 
         private static readonly Dictionary<string, string> BurnDPSDict = new Dictionary<string, string>
         {
-            { Russian, "Урон От Горения" },
+            { Russian, "Урон От Горения в секунду" },
             { English, "Burn Damage Per Second" },
             { Turkish, "Yanma Hasarı Saniye Başına" },
+        };
+
+        private static readonly Dictionary<string, string> PoisonDPSDict = new Dictionary<string, string>
+        {
+            { Russian, "Урон От Яда в секунду" },
+            { English, "Poison Damage Per Second" },
+            { Turkish, "Saniyede Zehir Hasarı" },
         };
 
         private static readonly Dictionary<string, string> BurnDurationDict = new Dictionary<string, string>
@@ -662,6 +669,12 @@ namespace BigBalls.Localization
             { Russian, "Время Горения" },
             { English, "Burn Duration" },
             { Turkish, "Yanma Süresi" },
+        };
+        private static readonly Dictionary<string, string> PoisonDurationDict = new Dictionary<string, string>
+        {
+            { Russian, "Время отравления" },
+            { English, "Poison Duration" },
+            { Turkish, "Zehir Süresi" },
         };
 
         private static readonly Dictionary<string, string> FreezeDurationDict = new Dictionary<string, string>
@@ -813,6 +826,7 @@ namespace BigBalls.Localization
 
         public static string ExplosionDamage => GetText(ExplosionDamageDict);
         public static string Buy => GetText(BuyDict);
+        public static string PoisonDPS => GetText(PoisonDPSDict);
         public static string ArtefactSlots => GetText(ArtefactSlotsDict);
         public static string BallSlots => GetText(BallSlotsDict);
         public static string Purchased => GetText(PurchasedDict);
@@ -856,6 +870,7 @@ namespace BigBalls.Localization
         public static string Duration => GetText(DurationDict);
         public static string FreezeDuration => GetText(FreezeDurationDict);
         public static string BurnDPS => GetText(BurnDPSDict);
+        public static string PoisonDuration => GetText(PoisonDurationDict);
         public static string SlowPercent => GetText(SlowPercentDict);
         public static string EXP => GetText(EXPDict);
         public static string NoBestScore => GetText(NoBestScoreDict);

@@ -43,6 +43,7 @@ namespace BigBalls.GameplayObjects
                 [BehaviourType.LeadBoots] = CreateLeadBoots,
                 [BehaviourType.Metronome] = CreateMetronome,
                 [BehaviourType.GreedyChest] = CreateGreedyChest,
+                [BehaviourType.Poison] = CreatePoison,
             };
         }
 
@@ -82,6 +83,7 @@ namespace BigBalls.GameplayObjects
         private EffectBehaviour CreateSplite (EffectConfig config, int level) => new Split(config as SplitConfig, level);
         private EffectBehaviour CreateGolden (EffectConfig config, int level) => new Golden(config as GoldenConfig, level);
         private EffectBehaviour CreatePhantom (EffectConfig config, int level) => new Phantom(config as PhantomConfig, level);
+        private EffectBehaviour CreatePoison (EffectConfig config, int level) => new Poison(config as PoisonConfig, level);
 
         private EffectBehaviour CreateSnow (EffectConfig config, int level) => new Snow(config as SnowConfig, level);
 

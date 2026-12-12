@@ -69,7 +69,7 @@ namespace BigBalls.Infrastructure.DI
 
         private void BindProviders (IContainerBuilder builder)
         {
-            builder.Register<IItemConainerProvider, ItemConainerProvider>(Lifetime.Singleton);
+            builder.Register<IItemConainerProvider, ItemConatinerProvider>(Lifetime.Singleton);
         }
 
         private void BindRepositories (IContainerBuilder builder)

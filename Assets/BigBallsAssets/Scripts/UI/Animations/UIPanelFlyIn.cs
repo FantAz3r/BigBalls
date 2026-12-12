@@ -37,7 +37,8 @@ public class UIPanelFlyIn : MonoBehaviour
         transform.DOKill();
         _rectTransform.anchoredPosition = _startPosition;
         _rectTransform.DOAnchorPos(_targetPosition, _duration)
-            .SetEase(_easeType);
+            .SetEase(_easeType)
+            .SetUpdate(true);
     }
 }
 

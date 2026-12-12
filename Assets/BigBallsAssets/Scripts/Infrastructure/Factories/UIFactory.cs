@@ -32,7 +32,7 @@ namespace BigBalls.Factories
             if (_windowCache.ContainsKey(type) == false)
             {
                 WindowBase window = GetOrCreateWindow(type);
-                window.Close();
+                window.Close(true);
                 return (T) window;
             }
 
@@ -91,13 +91,11 @@ namespace BigBalls.Factories
         {
             if (_windowCache.TryGetValue(windowType, out var cachedWindow))
             {
-                //cachedWindow.Open();
                 return cachedWindow;
             }
 
             var newWindow = CreateWindow(windowType, parent);
             _windowCache.Add(windowType, newWindow);
-            //newWindow.Open();
             return newWindow;
         }
 
@@ -114,7 +112,5 @@ namespace BigBalls.Factories
             _resolverProvider.CurrentResolver.Inject(window);
             return window;
         }
-
-       
     }
 }

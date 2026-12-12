@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -11,14 +12,11 @@ public class PlayerSlots : MonoBehaviour
     [SerializeField] private RectTransform _ballPanel;
     [SerializeField] private RectTransform _artefactPanel;
 
+    public Action OnBallsWindowRequested;
+    public Action OnArtefactsWindowRequested;
+
     private PlayerCardHolder _cardHolder;
     private ISlotService _slotService;
-
-    [Inject]
-    public void Construct (ISlotService slotService)
-    {
-        _slotService = slotService;
-    }
 
     private void OnDestroy ()
     {
@@ -31,6 +29,12 @@ public class PlayerSlots : MonoBehaviour
 
         if (_slotService != null)
             _slotService.SlotUnlocked -= OnSlotUnlocked;
+    }
+
+    [Inject]
+    public void Construct (ISlotService slotService)
+    {
+        _slotService = slotService;
     }
 
     public void Init (PlayerCardHolder holder)
@@ -62,25 +66,34 @@ public class PlayerSlots : MonoBehaviour
         if (_cardHolder == null)
             return;
 
-        RefreshSlots(_ballSlots, _ballPanel, _cardHolder.Balls, SlotCategory.Ball);
-        RefreshSlots(_artefactSlots, _artefactPanel, _cardHolder.Artefacts, SlotCategory.Artefact);
+        RefreshSlots(_ballSlots, _ballPanel, _cardHolder.Balls, SlotCategory.Ball, OnBallsWindowRequested);
+        RefreshSlots(_artefactSlots, _artefactPanel, _cardHolder.Artefacts, SlotCategory.Artefact, OnArtefactsWindowRequested);
     }
 
     private void RefreshSlots<T> (
         List<Slot> slots,
         RectTransform panel,
         IEnumerable<T> items,
-        SlotCategory category) where T : ICardModel
+        SlotCategory category,
+        Action onWindowRequested) where T : ICardModel
     {
         var list = items.ToList();
         int max = _slotService.GetUnlockedCount(category);
 
         if (panel != null)
-            panel.gameObject.SetActive(max > 0);
+            panel.SetActive(list.Count > 0);
+
+        if (list.Count > 0)
+        {
+            onWindowRequested?.Invoke();
+        }
 
         for (int i = 0; i < slots.Count; i++)
         {
             bool active = i < max;
+
+            if (slots[i] == null)
+                continue;
 
             slots[i].SetActive(active);
 

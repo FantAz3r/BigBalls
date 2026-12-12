@@ -1,60 +1,54 @@
+using System;
 using System.Collections.Generic;
 using BigBalls.Infrastructure;
 using BigBalls.Services;
+using BigBalls.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using VContainer;
 
-public class GameTutorial : PopupWindow, IPointerClickHandler
+public class GameTutorial : PauseWindow, IPointerClickHandler
 {
-    [SerializeField] private List<RectTransform> _panels = new();
+    [SerializeField] private RectTransform _panel;
+    [SerializeField] private RectTransform _mainPanel;
 
-    private ITimeService _timeService;
     private CreateLevelState _createLevelState;
-    private int _panelID;
+    private ITimeService _timeService;
+    private bool _isTutorialShowed;
+
+    public event Action Clicked;
 
     [Inject]
-    public void Construct (ITimeService timeService, CreateLevelState createLevelState)
+    public void Construct (CreateLevelState createLevelState, ITimeService timeService)
     {
-        _timeService = timeService;
         _createLevelState = createLevelState;
+        _timeService = timeService;
     }
 
     public override void Open ()
     {
-        if (_timeService == null)
-            return;
-
         if (_createLevelState.LevelConfig.Level != LevelID.Level0)
             return;
 
+        _timeService.SmoothEditTimescale(0, 0.1f);
         base.Open();
-        _timeService.StopGame();
+        _mainPanel.Disable();
 
-        foreach (var panel in _panels)
-            panel.Disable();
-
-        SwapPanel();
+        if (_isTutorialShowed == false)
+        {
+            _mainPanel.Enable();
+            _panel.Enable();
+        }
     }
 
     public void OnPointerClick (PointerEventData eventData)
     {
-        SwapPanel();
-    }
-
-    private void SwapPanel ()
-    {
-        if (_panelID > 0)
-            _panels[_panelID - 1].Disable();
-
-        if (_panelID == _panels.Count)
+        if (_isTutorialShowed == false)
         {
+            _isTutorialShowed = true;
             Close();
-            _timeService.ResumeGame();
-            return;
         }
-
-        _panels[_panelID].Enable();
-        _panelID++;
+        else
+            Clicked?.Invoke();
     }
 }

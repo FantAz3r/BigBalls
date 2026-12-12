@@ -53,5 +53,5 @@ public sealed class DotTicker
     }
 
     private static bool IsEntityAlive (IEntity entity)
-        => entity != null && entity.Transform != null && entity.Transform.gameObject.activeSelf;
+        => entity != null && entity.Transform && entity.Transform.gameObject.activeSelf;
 }

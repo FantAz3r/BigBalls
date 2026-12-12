@@ -20,7 +20,7 @@ public class WeaponModel : ItemModel
     }
 
     public WeaponConfig WeaponConfig { get; private set; }
-    public List<BallConfig> UniqueBallConfigs => WeaponConfig.UniqueBallConfigs;
+    public List<BallConfig> UniqueBallConfigs => WeaponConfig.GetBalls(Level);
 
     public override CardSaveData CreateSaveData ()
     {
@@ -31,10 +31,10 @@ public class WeaponModel : ItemModel
     {
         List<BallModel> balls = new List<BallModel>();
 
-        if (WeaponConfig.UniqueBallConfigs.Count == 0)
+        if (WeaponConfig.GetBalls(Level).Count == 0)
             return balls;
 
-        foreach (var config in WeaponConfig.UniqueBallConfigs)
+        foreach (var config in WeaponConfig.GetBalls(Level))
         {
             BallModel ballModel = _ballRepository.AllModels[config.BallType];
             balls.Add(ballModel);
@@ -45,7 +45,7 @@ public class WeaponModel : ItemModel
 
     public void AddEquipmentLevel()
     {
-        foreach (var config in WeaponConfig.UniqueBallConfigs)
+        foreach (var config in WeaponConfig.GetBalls(Level))
         {
             BallModel ballModel = _ballRepository.AllModels[config.BallType];
             ballModel.SetEquipmentLevel(Level);
@@ -54,7 +54,7 @@ public class WeaponModel : ItemModel
 
     public void RemoveEquipmentLevel ()
     {
-        foreach (var config in WeaponConfig.UniqueBallConfigs)
+        foreach (var config in WeaponConfig.GetBalls(Level))
         {
             BallModel ballModel = _ballRepository.AllModels[config.BallType];
             ballModel.SetEquipmentLevel(0);

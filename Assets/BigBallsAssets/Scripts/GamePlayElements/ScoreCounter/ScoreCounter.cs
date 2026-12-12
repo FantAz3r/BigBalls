@@ -26,6 +26,7 @@ public class ScoreCounter : IUpdateble
     public event Action<int> ComboChanged;
     public event Action ComboReseted;
     public event Action<float> ScoreChanged;
+    public event Action ScoreAdded;
 
     public int Combo { get; private set; }
     public float CurrentScore => _currentScore;
@@ -95,6 +96,7 @@ public class ScoreCounter : IUpdateble
 
         _currentScore += score;
         ScoreChanged?.Invoke(_currentScore);
+        ScoreAdded?.Invoke();
     }
 
     private void Reduce (float score)

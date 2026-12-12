@@ -41,7 +41,9 @@ public class UIItem : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDragHa
 
     public void Init (Transform inventory, Canvas mainCanvas)
     {
-        HighliterUI = GetComponent<HighliterUI>();
+        TryGetComponent(out HighliterUI highliter);
+
+        HighliterUI = highliter;
         _inventory = inventory;
         _mainCanvas = mainCanvas;
     }

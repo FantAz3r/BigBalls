@@ -148,13 +148,13 @@ public class InventoryTutorial : MonoBehaviour
             item.Show(1);
 
             if (item.gameObject.TryGetComponent(out Slot slot))
-                slot.CurrentItem?.HighliterUI.Show(2);
+                slot.CurrentItem?.HighliterUI.EnableRaycast();
         }
 
         foreach (var item in _inventory.Slots)
         {
             item.HighliterUI.Show(1);
-            item.CurrentItem?.HighliterUI.Show(2);
+            item.CurrentItem?.HighliterUI.EnableRaycast();
         }
 
         _tutorialPanel.Disable();

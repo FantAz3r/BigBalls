@@ -4,7 +4,6 @@ using BigBalls.Infrastructure.DI;
 using BigBalls.Localization;
 using BigBalls.Services;
 using BigBalls.UI;
-using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using VContainer;
@@ -43,7 +42,9 @@ public class CardSelectionMenu : PauseWindow
 
         foreach (var button in _cardsButtons)
         {
-            if (button == null) continue;
+            if (button == null)
+                continue;
+
             button.Selected -= CloseMenu;
         }
 
@@ -87,9 +88,7 @@ public class CardSelectionMenu : PauseWindow
         _levelText.text = $"{TextLocalizator.LevelUP} {_playerExperience.Level + 1}";
 
         if (_currentCards == null)
-        {
             _currentCards = _selector.GetCardsForSelection().ToList();
-        }
 
         if (_currentCards.Count == 0)
             return;
@@ -100,6 +99,14 @@ public class CardSelectionMenu : PauseWindow
 
     public void CloseMenu (CardView useles)
     {
+        foreach (var button in _cardsButtons)
+        {
+            if (button == null)
+                continue;
+
+            button.LockCard();
+        }
+
         _selector.SaveCurrentCards(null);
         DestroyCards();
         CloseCardMenu();
@@ -240,8 +247,6 @@ public class CardSelectionMenu : PauseWindow
     private void CloseCardMenu ()
     {
         Close();
-        _timeService.SmoothEditTimescale(0, 0);
         _uIFactory.Get<HUD>(WindowType.HUD).Open();
-        _timeService.SmoothRecoverTimescale(1);
     }
 }

@@ -11,27 +11,18 @@ namespace BigBalls.Factories
     public class BallFactory : IBallFactory
     {
         private readonly IObjectResolver _objectResolver;
-        private readonly IEffectFactory _effectFactory;
         private readonly IEntityRepository _entityRepository;
-        private readonly IIdentifierService _identifierService;
-        private readonly IPlayerProvider _playerProvider;
         private readonly IPoolService _poolService;
         private readonly BallRepository _ballRepository;
 
         public BallFactory (
             IObjectResolverProvider objectResolverProvider,
-            IEffectFactory ballBehaivorFactory,
             IEntityRepository entityRepository,
-            IIdentifierService identifierService,
-            IPlayerProvider playerProvider,
             IPoolService poolService,
             BallRepository ballRepository)
         {
             _objectResolver = objectResolverProvider.CurrentResolver;
-            _effectFactory = ballBehaivorFactory;
             _entityRepository = entityRepository;
-            _identifierService = identifierService;
-            _playerProvider = playerProvider;
             _poolService = poolService;
             _ballRepository = ballRepository;
         }
@@ -75,7 +66,7 @@ namespace BigBalls.Factories
                 ball.EventHandler.Returned += OnReturn;
             }
 
-            ball.Init(_identifierService.ID, ballModel, mover, collisions, ballDeathHandler);
+            ball.Init(ballModel.ID, ballModel, mover, collisions, ballDeathHandler);
             _entityRepository.Add(ball, statHolder, null);
             return ball;
         }
@@ -89,7 +80,7 @@ namespace BigBalls.Factories
 
             ball.EventHandler.Died -= OnReturnToPlayer;
             ball.EventHandler.Returned -= OnReturnToPlayer;
-            BallModel model = _ballRepository.AllModels[ball.Config.BallType];
+            BallModel model = ball.Model;
             model.AddItemEXP(ball.AppliedDamage);
             BallReturned?.Invoke(model);
         }

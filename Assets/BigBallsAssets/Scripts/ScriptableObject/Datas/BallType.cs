@@ -23,5 +23,6 @@
         Gold,
         Phantom,
         Snow,
+        Poison,
     }
 }

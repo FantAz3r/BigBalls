@@ -4,6 +4,7 @@ using System.Linq;
 using BigBalls.GameplayObjects;
 using DG.Tweening;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 public class Tile : MonoBehaviour
 {
@@ -34,6 +35,24 @@ public class Tile : MonoBehaviour
         _tileLines = GetComponentsInChildren<TileLine>(true).ToList();
     }
 
+    private void OnTriggerEnter (Collider other)
+    {
+        if (other.TryGetComponent<Player>(out _) && !_isActionComplete)
+        {
+            _isActionComplete = true;
+            Finished?.Invoke();
+        }
+    }
+
+    private void OnDisable ()
+    {
+        if (_scaleTweener != null && _scaleTweener.IsActive())
+            _scaleTweener.Kill();
+        _scaleTweener = null;
+        _isScaling = false;
+        _isActionComplete = false;
+    }
+
     public void Init (int width)
     {
         _currentWidth = width + AdditionalLines;
@@ -55,6 +74,28 @@ public class Tile : MonoBehaviour
 
         ActivateLines(_halfWidth);
         AnimateWallsTo(_halfWidth);
+    }
+
+    public void SetLines (List<TileLine> tileLines) => _tileLines = tileLines;
+
+    public List<GameObject> GetRandomBoxes (int count)
+    {
+        var all = new List<GameObject>();
+        foreach (var line in _tileLines)
+        {
+            if (!line.gameObject.activeInHierarchy) continue;
+            all.AddRange(line.Boxes);
+        }
+
+        // перемешать (Fisher-Yates)
+        for (int i = all.Count - 1; i > 0; i--)
+        {
+            int j = Random.Range(0, i + 1);
+            (all[i], all[j]) = (all[j], all[i]);
+        }
+
+        int take = Mathf.Min(count, all.Count);
+        return all.GetRange(0, take);
     }
 
     private void ActivateLines (int halfWidth)
@@ -108,24 +149,4 @@ public class Tile : MonoBehaviour
             _scaleTweener = null;
         });
     }
-
-    private void OnTriggerEnter (Collider other)
-    {
-        if (other.TryGetComponent<Player>(out _) && !_isActionComplete)
-        {
-            _isActionComplete = true;
-            Finished?.Invoke();
-        }
-    }
-
-    private void OnDisable ()
-    {
-        if (_scaleTweener != null && _scaleTweener.IsActive())
-            _scaleTweener.Kill();
-        _scaleTweener = null;
-        _isScaling = false;
-        _isActionComplete = false;
-    }
-
-    public void SetLines (List<TileLine> tileLines) => _tileLines = tileLines;
 }

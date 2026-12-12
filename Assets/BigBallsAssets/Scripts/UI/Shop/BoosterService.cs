@@ -28,13 +28,20 @@ public class BoosterService : IBoosterService
 
     public bool TryBuyPermanent (int multiplier, int cost)
     {
-        if (IsPermanentUnlocked(multiplier)) return false;
-        if (!_wallet.TrySpendCoins(cost)) return false;
+        if (IsPermanentUnlocked(multiplier))
+            return false;
+
+        if (_wallet.TrySpendCoins(cost) == false)
+            return false;
 
         switch (multiplier)
         {
-            case 2: _save.GameProgress.X2Unlocked = true; break;
-            case 3: _save.GameProgress.X3Unlocked = true; break;
+            case 2:
+                _save.GameProgress.X2Unlocked = true;
+                break;
+            case 3:
+                _save.GameProgress.X3Unlocked = true;
+                break;
             default: return false;
         }
 
@@ -57,12 +64,16 @@ public class BoosterService : IBoosterService
         if (multipliers.All(IsPermanentUnlocked))
             return false;
 
-        if (HasConflictingActiveBooster(multipliers, nowTicks)) return false;
+        if (HasConflictingActiveBooster(multipliers, nowTicks))
+            return false;
 
         long addTicks = TimeSpan.FromSeconds(durationSeconds).Ticks;
+
         foreach (var m in multipliers)
         {
-            if (IsPermanentUnlocked(m)) continue;
+            if (IsPermanentUnlocked(m))
+                continue;
+
             ExtendOrAdd(m, nowTicks, addTicks);
             BoosterActivated?.Invoke(m);
         }
@@ -76,7 +87,8 @@ public class BoosterService : IBoosterService
 
     public float RemainingSeconds (int multiplier)
     {
-        if (IsPermanentUnlocked(multiplier)) return float.PositiveInfinity;
+        if (IsPermanentUnlocked(multiplier))
+            return float.PositiveInfinity;
 
         CleanupExpired();
         return GetTempRemaining(multiplier);
@@ -134,6 +146,7 @@ public class BoosterService : IBoosterService
             Shop.ActiveBoosters.Remove(e);
             BoosterExpired?.Invoke(e.Multiplier);
         }
+
         _save.Save();
     }
 }

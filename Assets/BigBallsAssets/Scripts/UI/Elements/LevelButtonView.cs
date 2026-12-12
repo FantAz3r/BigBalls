@@ -23,18 +23,18 @@ public class LevelButtonView : MonoBehaviour
         _saveService = saveService;
 
         var levels = _saveService.GameProgress.Levels;
-        int myId = (int) _levelButton.LevelID;
+        LevelID myId = _levelButton.LevelID;
 
-        LevelSaveData currentLevel = levels.Find(l => l.LevelID == myId);
+        LevelSaveData currentLevel = levels.Find(l => l.LevelID == (int) myId);
 
-        if (myId == (int) LevelID.Level1)
+        if (myId == LevelID.Level1 || myId == LevelID.Level0)
         {
             SetUnlocked(true);
             RenderStars(currentLevel?.Stars ?? 0);
             return;
         }
 
-        LevelSaveData previousLevel = levels.Find(l => l.LevelID == myId - 1);
+        LevelSaveData previousLevel = levels.Find(l => l.LevelID == (int) myId - 1);
         bool unlocked = previousLevel != null && previousLevel.IsComplite;
         SetUnlocked(unlocked);
 

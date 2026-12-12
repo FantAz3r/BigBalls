@@ -22,58 +22,39 @@ public class ClickHand : MonoBehaviour
     [SerializeField] private float _moveLoopDelay = 0.3f;
 
     [Header("Anchor Settings")]
-    [Tooltip("Смещение указателя относительно центра цели (в локальных координатах цели).")]
     [SerializeField] private Vector2 _handOffset = Vector2.zero;
 
     private Sequence _currentSequence;
     private RectTransform _self;
-    private RectTransform _defaultParent;
-    private Vector2 _defaultAnchoredPos;
 
     private void Awake()
     {
         _self = (RectTransform)transform;
-        _defaultParent = _self.parent as RectTransform;
-        _defaultAnchoredPos = _self.anchoredPosition;
-
         _hand.transform.rotation = Quaternion.Euler(0, 0, _rotateAmount);
         _self.localScale = Vector3.one;
     }
 
-    // ---------------------------------------------------------------
-    // CLICK
-    // ---------------------------------------------------------------
+    private void OnDisable () => KillAndReset();
 
-    /// <summary>
-    /// Перелёт к цели. После завершения указатель дочерний к target
-    /// и стоит в его центре (+_handOffset). parent игнорируется — оставлен
-    /// для обратной совместимости с существующими вызовами.
-    /// </summary>
     public void PlayClick(RectTransform target, Transform parent = null)
     {
-        if (target == null) return;
+        if (target == null)
+            return;
 
+        _particle.Stop();
         KillAndReset();
         _hand.transform.rotation = Quaternion.Euler(0, 0, _rotateAmount);
 
-        // 1. Сохраняем текущую МИРОВУЮ позицию — чтобы после SetParent не было скачка
         Vector3 worldBefore = _self.position;
 
-        // 2. Переприкрепляем к цели
         _self.SetParent(target, worldPositionStays: false);
-
-        // 3. Выставляем якоря/pivot в центр
         _self.anchorMin = new Vector2(0.5f, 0.5f);
         _self.anchorMax = new Vector2(0.5f, 0.5f);
         _self.pivot = new Vector2(0.5f, 0.5f);
 
-        // 4. Пересчитываем сохранённую мировую позицию в локаль target
         Vector2 startLocal = WorldToLocal(target, worldBefore);
-
-        // 5. Ставим указатель в startLocal, чтобы визуально не дёрнулся
         _self.anchoredPosition = startLocal;
 
-        // 6. Анимируем переезд к _handOffset
         _currentSequence = DOTween.Sequence();
         _currentSequence.Append(_self.DOAnchorPos(_handOffset, _moveDuration).SetEase(Ease.InOutSine));
         _currentSequence.AppendInterval(_moveLoopDelay);
@@ -93,32 +74,24 @@ public class ClickHand : MonoBehaviour
 
     public void PlayDragItem (UIItem iItem, RectTransform point, Slot target)
     {
-        if (iItem == null || point == null || target == null) return;
+        if (iItem == null || point == null || target == null)
+            return;
 
+        _particle.Stop();
         KillAndReset();
 
-        // Запоминаем исходное состояние указателя (куда вернёмся, если цикл остановят)
         RectTransform originParent = _self.parent as RectTransform;
         Vector3 originWorld = _self.position;
 
         UIItem clone = null;
-
         Sequence rootSeq = DOTween.Sequence();
-
-        // --- 1. Поворот (нажатие) ---
-        AppendForward(rootSeq);
-
-        // --- 2. Приезжаем к предмету (один раз) ---
-        AppendMoveToTarget(rootSeq, point, onAttach: null);
-
-        // --- 3. Бесконечный цикл: клон → слот → возврат к предмету ---
-        // Для этого создаём отдельную Sequence и зацикливаем её
         Sequence loopSeq = DOTween.Sequence();
 
-        // 3.1 Создаём клон внутри руки
+        AppendForward(rootSeq);
+        AppendMoveToTarget(rootSeq, point, onAttach: null);
+
         loopSeq.AppendCallback(() =>
         {
-            // Уничтожаем предыдущий клон, если ещё жив
             if (clone != null)
             {
                 Destroy(clone.gameObject);
@@ -141,10 +114,8 @@ public class ClickHand : MonoBehaviour
             clone.HighliterUI.Hide();
         });
 
-        // 3.2 Летим к слоту
         AppendMoveToTarget(loopSeq, (RectTransform) target.transform, onAttach: null);
 
-        // 3.3 «Отпускаем» клон в слот (визуально оставляем копию)
         loopSeq.AppendCallback(() =>
         {
             if (clone != null)
@@ -158,20 +129,13 @@ public class ClickHand : MonoBehaviour
             }
         });
 
-        // 3.4 Возвращаемся к предмету (в point)
         AppendMoveToTarget(loopSeq, point, onAttach: null);
 
-        // Зацикливаем весь блок 3.1–3.4
         loopSeq.SetLoops(-1, LoopType.Restart);
-
-        // Вставляем loopSeq в rootSeq
         rootSeq.Append(loopSeq);
-
-        // --- 4. Запуск ---
         rootSeq.Play();
         _currentSequence = rootSeq;
 
-        // --- 5. Очистка при прерывании ---
         rootSeq.OnKill(() =>
         {
             if (clone != null)
@@ -180,7 +144,6 @@ public class ClickHand : MonoBehaviour
                 clone = null;
             }
 
-            // Возвращаем палец на исходную позицию и поворот
             if (originParent != null)
             {
                 Vector3 worldBefore = _self.position;
@@ -195,28 +158,16 @@ public class ClickHand : MonoBehaviour
         });
     }
 
-    // ---------------------------------------------------------------
-    // HELPERS
-    // ---------------------------------------------------------------
-
-    /// <summary>
-    /// Перелёт к target: сначала SetParent, потом анимация anchoredPosition
-    /// от текущей локальной позиции внутри target к _handOffset.
-    /// </summary>
     private Sequence AppendMoveToTarget(Sequence seq, RectTransform target, Action onAttach)
     {
         seq.AppendCallback(() =>
         {
-            // Сохраняем мировую позицию до переприкрепления
             Vector3 worldBefore = _self.position;
 
-            // Переприкрепляемся
             _self.SetParent(target, worldPositionStays: false);
             _self.anchorMin = new Vector2(0.5f, 0.5f);
             _self.anchorMax = new Vector2(0.5f, 0.5f);
             _self.pivot = new Vector2(0.5f, 0.5f);
-
-            // Ставим в сохранённую мировую позицию, чтобы не дёрнулся
             _self.anchoredPosition = WorldToLocal(target, worldBefore);
 
             onAttach?.Invoke();
@@ -227,36 +178,6 @@ public class ClickHand : MonoBehaviour
         return seq;
     }
 
-    /// <summary>
-    /// Возврат к исходному родителю и исходной мировой позиции.
-    /// </summary>
-    private Sequence AppendReturnToOrigin(Sequence seq, RectTransform originParent, Vector3 originWorld)
-    {
-        seq.AppendCallback(() =>
-        {
-            if (originParent == null) return;
-
-            // Сохраняем мировую позицию до переприкрепления (текущую)
-            Vector3 worldBefore = _self.position;
-
-            _self.SetParent(originParent, worldPositionStays: false);
-            _self.anchorMin = new Vector2(0.5f, 0.5f);
-            _self.anchorMax = new Vector2(0.5f, 0.5f);
-            _self.pivot = new Vector2(0.5f, 0.5f);
-
-            _self.anchoredPosition = WorldToLocal(originParent, worldBefore);
-        });
-
-        // Анимируем к исходной позиции
-        seq.Append(_self.DOAnchorPos(_defaultAnchoredPos, _moveDuration).SetEase(Ease.InOutSine));
-
-        return seq;
-    }
-
-    /// <summary>
-    /// Мировая позиция → локальная anchoredPosition в parentRect
-    /// с якорями/pivot (0.5, 0.5).
-    /// </summary>
     private static Vector2 WorldToLocal(RectTransform parentRect, Vector3 worldPos)
     {
         Canvas canvas = parentRect.GetComponentInParent<Canvas>();
@@ -270,26 +191,6 @@ public class ClickHand : MonoBehaviour
             parentRect, screenPoint, cam, out Vector2 localPoint);
 
         return localPoint;
-    }
-
-    // ---------------------------------------------------------------
-    // EXISTING API (не трогаем — используется в туториалах)
-    // ---------------------------------------------------------------
-
-    private void OnDisable() => KillAndReset();
-
-    public Sequence CreateChain(bool autoPlay = true)
-    {
-        _currentSequence = DOTween.Sequence();
-        if (autoPlay) _currentSequence.Play();
-        return _currentSequence;
-    }
-
-    public void PlayChain(Sequence sequence)
-    {
-        KillAndReset();
-        _currentSequence = sequence;
-        _currentSequence.Play();
     }
 
     public Sequence AppendBackward(Sequence seq)
@@ -309,38 +210,9 @@ public class ClickHand : MonoBehaviour
         return seq;
     }
 
-    public Sequence AppendMoveTo(Sequence seq, Vector3 targetPosition, bool isLocal = true)
-    {
-        seq.Append(isLocal
-            ? _self.DOLocalMove(targetPosition, _moveDuration).SetEase(Ease.InOutSine)
-            : _self.DOMove(targetPosition, _moveDuration).SetEase(Ease.InOutSine));
-        return seq;
-    }
-
-    public Sequence AppendMoveTo(Sequence seq, RectTransform target, bool isLocal = true)
-    {
-        seq.AppendCallback(() =>
-        {
-            Vector3 worldBefore = _self.position;
-            _self.SetParent(target, false);
-            _self.anchorMin = new Vector2(0.5f, 0.5f);
-            _self.anchorMax = new Vector2(0.5f, 0.5f);
-            _self.pivot = new Vector2(0.5f, 0.5f);
-            _self.anchoredPosition = WorldToLocal(target, worldBefore);
-        });
-        seq.Append(_self.DOAnchorPos(_handOffset, _moveDuration).SetEase(Ease.InOutSine));
-        return seq;
-    }
-
     public Sequence AppendDelay(Sequence seq, float seconds)
     {
         seq.AppendInterval(seconds);
-        return seq;
-    }
-
-    public Sequence AppendAction(Sequence seq, Action action)
-    {
-        seq.AppendCallback(() => action());
         return seq;
     }
 
@@ -355,9 +227,10 @@ public class ClickHand : MonoBehaviour
         _particle.Stop();
         _currentSequence?.Kill();
         _currentSequence = DOTween.Sequence();
-        if (autoPlay) _currentSequence.Play();
+
+        if (autoPlay)
+            _currentSequence.Play();
+
         return _currentSequence;
     }
-
-    public void StopAllAnimations() => KillAndReset();
 }

@@ -1,6 +1,6 @@
 using System.Collections;
-using UnityEngine;
 using BigBalls.Services;
+using UnityEngine;
 using VContainer;
 
 public class CameraOrbit : MonoBehaviour
@@ -8,16 +8,16 @@ public class CameraOrbit : MonoBehaviour
     [Header("Target Settings")]
     [SerializeField] private Transform _target;
     [SerializeField] private float _offsetY = 1f;
-    
+
     [Header("Orbit Settings")]
     [SerializeField] private float _distance = 5.0f;
     [SerializeField] private float _rotationSpeed = 50.0f;
     [SerializeField] private float _verticalAngle = 20.0f;
 
     [Header("Manual Control Settings")]
-    [SerializeField] private float _manualRotationSensitivity = 0.5f; 
-    [SerializeField] private float _minSpeedForAutoRotate = 0.5f; 
-    [SerializeField] private float _zoomSensitivity = 0.5f; 
+    [SerializeField] private float _manualRotationSensitivity = 0.5f;
+    [SerializeField] private float _minSpeedForAutoRotate = 0.5f;
+    [SerializeField] private float _zoomSensitivity = 0.5f;
     [SerializeField] private float _minZoom = 2f;
     [SerializeField] private float _maxZoom = 10f;
     [SerializeField] private float _inertiaDamping = 2f;
@@ -29,7 +29,7 @@ public class CameraOrbit : MonoBehaviour
     private float _currentHorizontalAngle = 0f;
     private float _targetZoom;
 
-    private int _rotateDirection =1 ;
+    private int _rotateDirection = 1;
     private Vector2 _lastInputDelta;
     private bool _isDragging;
 
@@ -119,22 +119,22 @@ public class CameraOrbit : MonoBehaviour
                 if (Mathf.Abs(_lastInputDelta.x) > _minSpeedForAutoRotate)
                 {
                     _currentHorizontalAngle += _lastInputDelta.x * _manualRotationSensitivity;
-                    _lastInputDelta.x = Mathf.Lerp(_lastInputDelta.x, 0, Time.deltaTime * _inertiaDamping);
+                    _lastInputDelta.x = Mathf.Lerp(_lastInputDelta.x, 0, Time.unscaledDeltaTime * _inertiaDamping);
 
                     _rotateDirection = _lastInputDelta.x > 0 ? 1 : -1;
                 }
                 else
                 {
-                    _currentHorizontalAngle += _rotateDirection *_rotationSpeed * Time.deltaTime;
+                    _currentHorizontalAngle += _rotateDirection * _rotationSpeed * Time.unscaledDeltaTime;
                 }
             }
 
             if (_currentHorizontalAngle >= 360f)
                 _currentHorizontalAngle -= 360f;
-            else if (_currentHorizontalAngle <= -360f) 
+            else if (_currentHorizontalAngle <= -360f)
                 _currentHorizontalAngle += 360f;
 
-            _distance = Mathf.Lerp(_distance, _targetZoom, Time.deltaTime * 10f);
+            _distance = Mathf.Lerp(_distance, _targetZoom, Time.unscaledDeltaTime * 10f);
             float verticalRad = _verticalAngle * Mathf.Deg2Rad;
             float horizontalRad = _currentHorizontalAngle * Mathf.Deg2Rad;
 

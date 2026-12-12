@@ -4,6 +4,6 @@ namespace BigBalls.Configs
 {
     public interface IWeapon : IItemConfig
     {
-        List<BallConfig> UniqueBallConfigs { get; }
+        List<BallConfig> GetBalls (int level);
     }
 }

@@ -158,13 +158,10 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         _isInitialized = true;
     }
 
-    //private void Update ()
-    //{
-    //    if (!_isInitialized)
-    //        return;
-    //
-    //    CheckAndUpdateAnimations();
-    //}
+    private void OnEnable ()
+    {
+        TrySetState(ButtonState.Normal, instant: true);
+    }
 
     private void OnDisable ()
     {
@@ -177,14 +174,6 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         _highlightedTween?.Kill();
         _pressedTween?.Kill();
     }
-
-   // private void OnValidate ()
-   // {
-   //     if (Application.isPlaying && _isInitialized)
-   //     {
-   //         CheckAndUpdateAnimations();
-   //     }
-   // }
 
     public void OnPointerEnter (PointerEventData eventData)
     {

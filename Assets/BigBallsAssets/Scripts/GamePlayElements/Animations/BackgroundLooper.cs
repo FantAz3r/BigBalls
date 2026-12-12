@@ -35,26 +35,26 @@ public class BackgroundLooper : MonoBehaviour
     {
         if (_useCurrentPosition)
         {
-            _startPosition = transform.position;
+            _startPosition = transform.localPosition;
         }
         else
         {
-            _startPosition = new Vector3(transform.position.x, transform.position.y, _startZ);
+            _startPosition = new Vector3(transform.localPosition.x, transform.localPosition.y, _startZ);
         }
 
-        if (!_useCurrentPosition)
+        if (_useCurrentPosition == false)
         {
-            transform.position = _startPosition;
+            transform.localPosition = _startPosition;
         }
 
-        _currentTween = transform.DOMoveZ(_endZ, _duration)
+        _currentTween = transform.DOLocalMoveZ(_endZ, _duration)
             .SetEase(_ease)
             .SetLoops(_loopCount, _loopType)
             .OnComplete(() =>
             {
                 if (_loopCount != -1)
                 {
-                    transform.position = _startPosition;
+                    transform.localPosition = _startPosition;
                 }
             });
     }

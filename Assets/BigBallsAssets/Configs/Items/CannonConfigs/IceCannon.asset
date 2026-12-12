@@ -19,15 +19,25 @@ MonoBehaviour:
   <DescriptionRU>k__BackingField: a
   <DescriptionTR>k__BackingField: a
   <Type>k__BackingField: 3
-  <Rarity>k__BackingField: 1
+  <Rarity>k__BackingField: 2
   <Icon>k__BackingField: {fileID: 21300000, guid: ebeb0aa2166a2e346a9a115cf280eedf,
     type: 3}
+  <UnlockPrice>k__BackingField: 0
   <BaseEXPForUpgrade>k__BackingField: 50
   <LevelEXPMultipy>k__BackingField: 1.5
   <IsOpen>k__BackingField: 1
-  _uniqueBalls:
-  - {fileID: 11400000, guid: 877adf4a5fe0c8d4f80d21a12cff8164, type: 2}
-  - {fileID: 11400000, guid: ae977be324ba4454cb0d145271e4c065, type: 2}
+  _ballsByLevel:
+    _serializedList:
+    - Key: 1
+      Value:
+      - {fileID: 11400000, guid: 877adf4a5fe0c8d4f80d21a12cff8164, type: 2}
+    - Key: 3
+      Value:
+      - {fileID: 11400000, guid: 877adf4a5fe0c8d4f80d21a12cff8164, type: 2}
+      - {fileID: 11400000, guid: ae977be324ba4454cb0d145271e4c065, type: 2}
+    - Key: 5
+      Value:
+      - {fileID: 11400000, guid: e288339fe830e3a42afcd8e5111e832a, type: 2}
   <Cannon>k__BackingField: {fileID: 7713745680181674186, guid: fee28a00f3fa2ba40ab76a3b526d5d35,
     type: 3}
   <ItemType>k__BackingField: 3

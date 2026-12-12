@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using BigBalls.Services;
 using UnityEngine;
 using VContainer;
@@ -25,7 +26,8 @@ public class ArtefactShopPanel : MonoBehaviour
             _poolService.Release(card);
         _views.Clear();
 
-        foreach (var card in _shop.ArtefactOffers)
+
+        foreach (var card in GetSortedOffers())
         {
             var cardView = _poolService.Get(_prefab, _content);
             cardView.Render(card, (card, cardView) => OnBuy(card, cardView));
@@ -41,5 +43,13 @@ public class ArtefactShopPanel : MonoBehaviour
             if (success)
                 cardView.OnPurchaseComplete(card);
         }
+    }
+
+    private IEnumerable<ICardModel> GetSortedOffers ()
+    {
+        return _shop.ArtefactOffers
+            .OrderBy(card => card.NoneGameLevel == card.MaxNoneGameLevel ? 1 : 0)
+            .ThenBy(card => card.Config.Rarity)
+            .ToList();
     }
 }

@@ -14,10 +14,10 @@ namespace BigBalls.Services
         }
         public LevelID CurrentLevel { get; private set; } = LevelID.Level1;
 
-        public void Load(LevelID level)
+        public void Load(LevelID level, bool autostart = false)
         {
             CurrentLevel = level;
-            _stateMachine.EnterIn<LoadingLevelState, LevelID>(level);
+            _stateMachine.EnterIn<LoadingLevelState, LevelID>(level, autostart);
         }
     }
 }

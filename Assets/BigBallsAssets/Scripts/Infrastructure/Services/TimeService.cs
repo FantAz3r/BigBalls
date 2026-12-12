@@ -8,6 +8,7 @@ namespace BigBalls.Services
     {
         private readonly ICoroutineRunner _coroutineRunner;
         private Coroutine _slowMotionCoroutine;
+        private Coroutine _delayedCoroutine;
         private float _currentTimescale = 1;
 
         public event Action<bool> IsPausedChanged;
@@ -60,6 +61,25 @@ namespace BigBalls.Services
             _slowMotionCoroutine = _coroutineRunner.StartCoroutine(EditRoutine(targetTimescale, duration));
         }
 
+        public void DelayedEditTime(float targetTimescale, float delay)
+        {
+            if (_delayedCoroutine != null)
+                _coroutineRunner.StopCoroutine(_delayedCoroutine);
+
+            _delayedCoroutine = _coroutineRunner.StartCoroutine(DelayedEditRoutine(targetTimescale, delay));
+        }
+
+        private IEnumerator DelayedEditRoutine (float targetTimescale, float delay)
+        {
+            yield return new WaitForSecondsRealtime(delay);
+
+            _currentTimescale = Mathf.Max(targetTimescale, 0.1f);
+            Time.timeScale = _currentTimescale;
+            IsPaused = false;
+            IsPausedChanged?.Invoke(IsPaused);
+
+            _delayedCoroutine = null;
+        }
 
         private IEnumerator EditRoutine (float targetTimeScale, float duration)
         {
@@ -85,5 +105,3 @@ namespace BigBalls.Services
         }
     }
 }
-
-

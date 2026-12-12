@@ -1,7 +1,7 @@
+using System;
 using BigBalls.Factories;
 using BigBalls.GameplayObjects;
 using DG.Tweening;
-using System;
 using UnityEngine;
 using VContainer;
 
@@ -12,6 +12,7 @@ public class DieAnimation : MonoBehaviour
     private float _jumpForce = 1.75f;
     private float _rotationAngle = 60f;
     private float _animationDuration = 0.45f;
+    private float _startLocalY;
 
     private SoundSpawner _soundSpawner;
     private IParticleFactory _particleFactory;
@@ -21,19 +22,29 @@ public class DieAnimation : MonoBehaviour
     private Vector3 _startLocalScale;
 
     [Inject]
-    public void Construct(IParticleFactory particleFactory, SoundSpawner soundSpawner)
+    public void Construct (IParticleFactory particleFactory, SoundSpawner soundSpawner)
     {
         _particleFactory = particleFactory;
         _soundSpawner = soundSpawner;
     }
 
-    private void OnDisable()
+    private void Awake ()
+    {
+        _startLocalY = transform.localPosition.y;
+    }
+
+    private void OnEnable ()
+    {
+        transform.localPosition = new Vector3(transform.localPosition.x, _startLocalY, transform.localPosition.z);
+    }
+
+    private void OnDisable ()
     {
         _deathSequence?.Kill();
         _deathSequence = null;
     }
 
-    public void Play(Enemy enemy, Action<Enemy> callback)
+    public void Play (Enemy enemy, Action<Enemy> callback)
     {
         _startLocalRotation = transform.localRotation;
         _startLocalScale = transform.localScale;
@@ -44,14 +55,14 @@ public class DieAnimation : MonoBehaviour
         _deathSequence = DOTween.Sequence();
         _deathSequence.SetLink(gameObject, LinkBehaviour.KillOnDisable);
 
-        float startLocalY = transform.localPosition.y;
-        _deathSequence.Append(transform.DOLocalMoveY(startLocalY + _jumpForce, _animationDuration / 2)
+        _startLocalY = transform.localPosition.y;
+        _deathSequence.Append(transform.DOLocalMoveY(_startLocalY + _jumpForce, _animationDuration / 2)
             .SetEase(Ease.OutQuad));
 
         _deathSequence.Join(transform.DOLocalRotate(new Vector3(0, 0, targetZRotation), _animationDuration / 2)
             .SetEase(Ease.OutQuad));
 
-        _deathSequence.Append(transform.DOLocalMoveY(startLocalY, _animationDuration / 2)
+        _deathSequence.Append(transform.DOLocalMoveY(_startLocalY, _animationDuration / 2)
             .SetEase(Ease.InQuad));
 
         _deathSequence.Join(transform.DOScale(Vector3.zero, _animationDuration / 2)
@@ -81,7 +92,7 @@ public class DieAnimation : MonoBehaviour
         _deathSequence.Play();
     }
 
-    private void RestoreVisuals()
+    private void RestoreVisuals ()
     {
         transform.localRotation = _startLocalRotation;
         transform.localScale = _startLocalScale;

@@ -74,9 +74,11 @@ namespace BigBalls.GameplayObjects
             return SpawnEnemyAt(enemyConfig, spawnPosition) as Boss;
         }
 
-        public void SpawnLevelBoss(EnemyConfig enemyConfig)
+        public LevelBoss SpawnLevelBoss(EnemyConfig enemyConfig)
         {
-            _winService.SetWinReason(SpawnBoss(enemyConfig) as LevelBoss);
+            LevelBoss levelBoss = SpawnBoss(enemyConfig) as LevelBoss;
+            _winService.SetWinReason(levelBoss);
+            return levelBoss;
         }
 
         public void SpawnLine()
