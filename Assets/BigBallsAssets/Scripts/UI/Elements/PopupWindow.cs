@@ -1,6 +1,7 @@
 ﻿using BigBalls.Services;
 using BigBalls.UI;
 using DG.Tweening;
+using System;
 using UnityEngine;
 using VContainer;
 
@@ -35,20 +36,22 @@ public class PopupWindow : WindowBase
     private Vector2 _initialAnchoredPosition;
     private bool _initialCaptured;
 
+    public event Action Closed;
+
 
     [Inject]
-    public void Construct (SoundSpawner soundSpawner, InputServiceAdapter inputService)
+    public void Construct(SoundSpawner soundSpawner, InputServiceAdapter inputService)
     {
         _inputService = inputService.Get();
         _soundSpawner = soundSpawner;
     }
 
-    private void Awake () => CaptureInitialState();
+    private void Awake() => CaptureInitialState();
 
-    private void OnDestroy () => KillTweens();
+    private void OnDestroy() => KillTweens();
 
 
-    public override void Open ()
+    public override void Open()
     {
         CaptureInitialState();
         KillTweens();
@@ -61,7 +64,7 @@ public class PopupWindow : WindowBase
         PlayOpenAnimation();
     }
 
-    public override void Close (bool foreClose = false)
+    public override void Close(bool foreClose = false)
     {
         _inputService.EnableCamera();
 
@@ -79,7 +82,7 @@ public class PopupWindow : WindowBase
     }
 
 
-    private void PlayOpenAnimation ()
+    private void PlayOpenAnimation()
     {
         switch (_animationMode)
         {
@@ -98,7 +101,7 @@ public class PopupWindow : WindowBase
         }
     }
 
-    private void OpenScale ()
+    private void OpenScale()
     {
         transform.localScale = Vector3.zero;
         _scaleTween = transform
@@ -107,7 +110,7 @@ public class PopupWindow : WindowBase
             .SetUpdate(_useUnscaledTime);
     }
 
-    private void OpenFade ()
+    private void OpenFade()
     {
         if (_canvasGroup == null)
             return;
@@ -119,7 +122,7 @@ public class PopupWindow : WindowBase
             .SetUpdate(_useUnscaledTime);
     }
 
-    private void OpenRise ()
+    private void OpenRise()
     {
         SetAlpha(0f);
         SetOffsetPosition(-_riseOffset);
@@ -127,7 +130,7 @@ public class PopupWindow : WindowBase
         PlayFadeTween(1f, Ease.OutQuad, ViewDuration);
     }
 
-    private void OpenScaleFade ()
+    private void OpenScaleFade()
     {
         transform.localScale = Vector3.zero;
         SetAlpha(0f);
@@ -140,7 +143,7 @@ public class PopupWindow : WindowBase
         PlayFadeTween(1f, Ease.OutQuad, ViewDuration);
     }
 
-    private void PlayCloseAnimation (System.Action onFinished)
+    private void PlayCloseAnimation(System.Action onFinished)
     {
         switch (_animationMode)
         {
@@ -159,7 +162,7 @@ public class PopupWindow : WindowBase
         }
     }
 
-    private void CloseScale (System.Action onFinished)
+    private void CloseScale(System.Action onFinished)
     {
         _scaleTween = transform
             .DOScale(Vector3.zero, CloseDuration)
@@ -169,7 +172,7 @@ public class PopupWindow : WindowBase
             .OnKill(() => onFinished());
     }
 
-    private void CloseFade (System.Action onFinished)
+    private void CloseFade(System.Action onFinished)
     {
         if (_canvasGroup == null)
         {
@@ -185,7 +188,7 @@ public class PopupWindow : WindowBase
             .OnKill(() => onFinished());
     }
 
-    private void CloseRise (System.Action onFinished)
+    private void CloseRise(System.Action onFinished)
     {
         if (_canvasGroup != null)
         {
@@ -213,7 +216,7 @@ public class PopupWindow : WindowBase
             PlayMoveTween(_initialAnchoredPosition + new Vector2(0f, -_riseOffset), Ease.InBack, CloseDuration);
     }
 
-    private void CloseScaleFade (System.Action onFinished)
+    private void CloseScaleFade(System.Action onFinished)
     {
         _scaleTween = transform
             .DOScale(Vector3.zero, CloseDuration)
@@ -226,20 +229,23 @@ public class PopupWindow : WindowBase
             PlayFadeTween(0f, Ease.InQuad, CloseDuration);
     }
 
-    private System.Action BuildCloseCallback ()
+    private System.Action BuildCloseCallback()
     {
         bool closed = false;
         return () =>
         {
-            if (closed) return;
+            if (closed)
+                return;
+
             closed = true;
             base.Close();
+            Closed?.Invoke();
         };
     }
 
-    private void PlayMoveTween (Vector2 target, Ease ease, float duration, System.Action onFinished = null)
+    private void PlayMoveTween(Vector2 target, Ease ease, float duration, System.Action onFinished = null)
     {
-        if (!(transform is RectTransform rt))
+        if ((transform is RectTransform rt) == false)
             return;
 
         _moveTween = rt
@@ -254,7 +260,7 @@ public class PopupWindow : WindowBase
         }
     }
 
-    private void PlayFadeTween (float target, Ease ease, float duration)
+    private void PlayFadeTween(float target, Ease ease, float duration)
     {
         if (_canvasGroup == null)
             return;
@@ -265,19 +271,19 @@ public class PopupWindow : WindowBase
             .SetUpdate(_useUnscaledTime);
     }
 
-    private void SetAlpha (float value)
+    private void SetAlpha(float value)
     {
         if (_canvasGroup != null)
             _canvasGroup.alpha = value;
     }
 
-    private void SetOffsetPosition (float yOffset)
+    private void SetOffsetPosition(float yOffset)
     {
         if (transform is RectTransform rt)
             rt.anchoredPosition = _initialAnchoredPosition + new Vector2(0f, yOffset);
     }
 
-    private void ResetToTargetState ()
+    private void ResetToTargetState()
     {
         transform.localScale = Vector3.one * TargetScale;
         SetAlpha(1f);
@@ -285,14 +291,14 @@ public class PopupWindow : WindowBase
             rt.anchoredPosition = _initialAnchoredPosition;
     }
 
-    private void CaptureInitialState ()
+    private void CaptureInitialState()
     {
         if (_initialCaptured) return;
         _initialAnchoredPosition = (transform as RectTransform)?.anchoredPosition ?? Vector2.zero;
         _initialCaptured = true;
     }
 
-    private void KillTweens ()
+    private void KillTweens()
     {
         _scaleTween?.Kill();
         _fadeTween?.Kill();

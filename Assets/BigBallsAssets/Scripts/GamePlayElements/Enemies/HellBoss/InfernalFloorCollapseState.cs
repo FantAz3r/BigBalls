@@ -11,7 +11,6 @@ public class InfernalFloorCollapseState : BossStateBase
     private InputServiceAdapter _inputService;
     private TileFactory _tileFactory;
 
-    private readonly List<GameObject> _holes = new();
     private readonly List<Transform> _collapsingTiles = new();
 
     public InfernalFloorCollapseState(InfernalBoss boss, EnemyStateMachine sm, float duration)
@@ -70,8 +69,8 @@ public class InfernalFloorCollapseState : BossStateBase
 
         var trigger = hole.AddComponent<FloorHoleTrigger>();
         trigger.Init(_damageService, cfg.FloorPlayerMask, _boss, _inputService);
-        _holes.Add(hole);
 
+        tile.RegisterHole(trigger);
         floorBox.Fall(cfg.FloorFallDepth, cfg.FloorFallTime);
     }
 
@@ -84,9 +83,5 @@ public class InfernalFloorCollapseState : BossStateBase
 
     protected override void OnExit()
     {
-        // Коллайдеры-дыры оставляем до конца боя (или чистим здесь — по вкусу)
-        // Здесь просто отвязываем ссылки, чтобы не утекло
-        //_holes.Clear();
-        //_collapsingTiles.Clear();
     }
 }

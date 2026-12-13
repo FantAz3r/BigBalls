@@ -7,10 +7,12 @@ public class InfernalColumn : MonoBehaviour, IEntity
 {
     [SerializeField] private Transform _visual;
     [SerializeField] private Collider _damageCollider;
+    [SerializeField] private AttackMark _attackMark;
 
     private InfernalBoss _boss;
     private IDamageService _damageService;
     private ICoroutineRunner _coroutineRunner;
+    private IPoolService _poolService;
     private LayerMask _damageMask;
     private float _fallDamage;
     private float _fallRadius;
@@ -35,16 +37,19 @@ public class InfernalColumn : MonoBehaviour, IEntity
         }
 
         _landed = false;
+        _attackMark?.Hide();
+
 
         if (EventHandler != null)
             EventHandler.Died -= OnDiedInternal;
     }
 
     [Inject]
-    public void Construct (IDamageService damageService, ICoroutineRunner coroutineRunner)
+    public void Construct (IDamageService damageService, ICoroutineRunner coroutineRunner, IPoolService poolService)
     {
         _damageService = damageService;
         _coroutineRunner = coroutineRunner;
+        _poolService = poolService;
     }
 
     public void Init (int id, InfernalBoss boss, StatHolder statHolder,
@@ -71,17 +76,17 @@ public class InfernalColumn : MonoBehaviour, IEntity
         if (_damageCollider != null)
             _damageCollider.enabled = false;
 
+        ShowLandingMark(landPoint);
         _coroutineRunner.StartCoroutine(FallRoutine(landPoint, telegraphTime, fallTime));
     }
 
     private System.Collections.IEnumerator FallRoutine (Vector3 landPoint, float telegraphTime, float fallTime)
     {
-        // тр€ска-телеграф в точке приземлени€ Ч визуально можно добавить отдельный маркер,
-        // здесь просто ждЄм
         yield return new WaitForSeconds(telegraphTime);
 
         Vector3 start = transform.position;
         float t = 0f;
+
         while (t < fallTime)
         {
             t += Time.deltaTime;
@@ -115,6 +120,7 @@ public class InfernalColumn : MonoBehaviour, IEntity
     private System.Collections.IEnumerator LifetimeRoutine ()
     {
         float t = 0f;
+        _attackMark?.Hide();
 
         while (t < _lifetime && _landed)
         {
@@ -128,9 +134,19 @@ public class InfernalColumn : MonoBehaviour, IEntity
             Kill();
     }
 
+    private void ShowLandingMark(Vector3 landPoint)
+    {
+        if (_attackMark == null)
+            return;
+
+        float diameter = _fallRadius * 2f;
+        _attackMark.transform.localScale = Vector3.one * diameter;
+        _attackMark.Show(landPoint + Vector3.up * 0.01f);
+    }
+
     private void Kill ()
     {
-        EventHandler.Die(this);
+        HealthHandler.Kill();
     }
 
     private void OnDiedInternal (IEntity entity)

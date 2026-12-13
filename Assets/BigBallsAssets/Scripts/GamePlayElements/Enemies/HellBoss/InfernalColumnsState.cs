@@ -12,6 +12,7 @@ public class InfernalColumnsState : BossStateBase
     private IObjectResolverProvider _resolverProvider;
     private IPoolService _poolService;
     private IDamageService _damageService;
+    private IEntityRepository _entityRepository;
     private IIdentifierService _identifierService;
 
     public InfernalColumnsState (InfernalBoss boss, EnemyStateMachine sm, float duration)
@@ -64,15 +65,21 @@ public class InfernalColumnsState : BossStateBase
 
             StatHolder statHolder = new StatHolder(column, EntityType.Enemy, cfg);
             statHolder.InitStats();
-            // ASSUMPTION: у колонны HP = ColumnHealth, задаЄм через стат напр€мую
+            _entityRepository.Add(column, statHolder, new ComponentContainer());
+
             if (statHolder.TryGetStat(out Stat hp, StatType.Health))
-                hp.AddCurrentValue(cfg.ColumnHealth); // если стат инициализирован из конфига Ч см. ниже
+            {
+                hp.SelfReduceCurrentValue(hp.MaxValue);
+                hp.AddCurrentValue(cfg.ColumnHealth);
+                Debug.Log(hp.CurrentValue);
+            }
+
 
             HealthHandler<InfernalColumn> handler = new HealthHandler<InfernalColumn>(hp, new List<ISubscribable>(), column);
             handler.Subscribe();
 
             column.Init(_identifierService.ID, _boss, statHolder, landPoint, cfg.ColumnsStartHeight,
-                        cfg.ColumnsTelegraphTime, cfg.ColumnsFallTime,
+                        cfg.ColumnsFallDelay, cfg.ColumnsFallTime,
                         cfg.ColumnsFallDamage, cfg.ColumnsFallRadius, cfg.ColumnsFallDamageMask,
                         cfg.ColumnHealPerSec, cfg.ColumnLifetime, handler);
 

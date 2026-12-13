@@ -79,6 +79,7 @@ namespace BigBalls.UI
         {
             _levelConfig = levelConfig;
             _waves = levelConfig.Waves;
+
             _isBossMode = false;
             _sliderFill.color = _waveColor;
 

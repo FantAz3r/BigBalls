@@ -15,7 +15,7 @@ public class InfernalBossConfig : EnemyConfig
     public int ColumnsCount = 5;
     public float ColumnsRadius = 6f;
     public float ColumnsStartHeight = 20f;
-    public float ColumnsTelegraphTime = 0.6f;
+    public float ColumnsFallDelay = 0.6f;
     public float ColumnsFallTime = 0.5f;
     public float ColumnsFallDamage = 25f;
     public float ColumnsFallRadius = 1.5f;
@@ -24,6 +24,7 @@ public class InfernalBossConfig : EnemyConfig
     public float ColumnHealth = 120f;
     public float ColumnHealPerSec = 4f;      // на колонну
     public float ColumnLifetime = 15f;       // страховка, если игрок не сломал
+    public AttackMark CollumFallMark;
 
     [Header("2. Floor Collapse")]
     public float FloorCastDuration = 2.5f;

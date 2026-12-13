@@ -1,7 +1,5 @@
 using System;
-using System.Collections.Generic;
 using BigBalls.Infrastructure;
-using BigBalls.Services;
 using BigBalls.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -13,16 +11,14 @@ public class GameTutorial : PauseWindow, IPointerClickHandler
     [SerializeField] private RectTransform _mainPanel;
 
     private CreateLevelState _createLevelState;
-    private ITimeService _timeService;
     private bool _isTutorialShowed;
 
     public event Action Clicked;
 
     [Inject]
-    public void Construct (CreateLevelState createLevelState, ITimeService timeService)
+    public void Construct (CreateLevelState createLevelState)
     {
         _createLevelState = createLevelState;
-        _timeService = timeService;
     }
 
     public override void Open ()
@@ -30,7 +26,6 @@ public class GameTutorial : PauseWindow, IPointerClickHandler
         if (_createLevelState.LevelConfig.Level != LevelID.Level0)
             return;
 
-        _timeService.SmoothEditTimescale(0, 0.1f);
         base.Open();
         _mainPanel.Disable();
 
