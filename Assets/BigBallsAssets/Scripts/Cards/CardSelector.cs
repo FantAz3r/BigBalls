@@ -1,52 +1,51 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Assets.BigBallsAssets.Scripts.ScriptableObject.Datas;
+using BigBalls.Services;
 using BigBalls.StaticData;
+using Random = UnityEngine.Random;
 
 public class CardSelector
 {
-    private const int CardsPerSelect = 3;
-
+    private readonly CardSelectorSettings _settings;
     private readonly BallRepository _ballsRepository;
     private readonly ArtefactsRepository _artefactsRepository;
+
     private PlayerCardHolder _playerCardHolder;
+    private List<ICardModel> _currentCards = new();
     private HashSet<ICardModel> _lastShownCards = new();
 
-    private readonly Dictionary<Rarity, float> _rarityChances = new()
-    {
-        { Rarity.Common, 75f },
-        { Rarity.Rare, 17.5f },
-        { Rarity.Epic, 5f },
-        { Rarity.Legendary, 2.5f }
-    };
-
-    private List<ICardModel> _currentCards = new();
-
-    public CardSelector (BallRepository ballsRepository, ArtefactsRepository artefactsRepository)
+    public CardSelector(
+        BallRepository ballsRepository,
+        ArtefactsRepository artefactsRepository,
+        IResourceLoader resourceLoader)
     {
         _ballsRepository = ballsRepository;
         _artefactsRepository = artefactsRepository;
+        _settings = resourceLoader.Load<GameConfig>().CardSelectorSettings;
     }
 
-    public void Init (PlayerCardHolder playerCardHolder)
+    public void Init(PlayerCardHolder playerCardHolder)
     {
         _playerCardHolder = playerCardHolder;
     }
 
-    public IEnumerable<ICardModel> GetCardsForSelection ()
+    public IEnumerable<ICardModel> GetCardsForSelection()
     {
-        if (_currentCards != null && _currentCards.Count > 0)
+        if (_currentCards.Count > 0)
+        {
             return _currentCards;
+        }
 
         List<ICardModel> availableCards = GetAvailableModels();
-
-        var filtered = availableCards
+        List<ICardModel> filtered = availableCards
             .Where(card => !_lastShownCards.Contains(card))
             .ToList();
 
-        if (filtered.Count < CardsPerSelect)
+        if (filtered.Count < _settings.CardsPerSelect)
         {
-            var fallback = availableCards
+            List<ICardModel> fallback = availableCards
                 .Where(card => _lastShownCards.Contains(card))
                 .ToList();
 
@@ -54,10 +53,12 @@ public class CardSelector
         }
 
         if (filtered.Count == 0)
-            throw new ArgumentNullException(nameof(availableCards));
+        {
+            throw new InvalidOperationException();
+        }
 
-        int countToSelect = Math.Min(CardsPerSelect, filtered.Count);
-        var shuffledModels = filtered.OrderBy(x => Guid.NewGuid()).ToList();
+        int countToSelect = Math.Min(_settings.CardsPerSelect, filtered.Count);
+        List<ICardModel> shuffledModels = filtered.OrderBy(x => Guid.NewGuid()).ToList();
 
         _currentCards = SelectCardsByRarityChance(shuffledModels, countToSelect);
         _lastShownCards = new HashSet<ICardModel>(_currentCards);
@@ -65,14 +66,14 @@ public class CardSelector
         return _currentCards;
     }
 
-    public void SaveCurrentCards (List<ICardModel> cardModels)
+    public void SaveCurrentCards(List<ICardModel> cardModels)
     {
         _currentCards = cardModels;
     }
 
-    private List<ICardModel> GetAvailableModels ()
+    private List<ICardModel> GetAvailableModels()
     {
-        var result = new List<ICardModel>();
+        List<ICardModel> result = new();
 
         bool ballsFull = _playerCardHolder.Balls.Count() >= _playerCardHolder.MaxBallCout;
         bool artefactsFull = _playerCardHolder.Artefacts.Count() >= _playerCardHolder.MaxArtefactCout;
@@ -83,16 +84,20 @@ public class CardSelector
         }
         else
         {
-            var ballByType = _ballsRepository.AllModels.Values
+            Dictionary<BallType, BallModel> ballByType = _ballsRepository.AllModels.Values
                 .ToDictionary(b => b.BallConfig.BallType);
 
-            foreach (var ball in ballByType.Values)
+            foreach (BallModel ball in ballByType.Values)
             {
                 if (ball.BallConfig.BallType == BallType.Base || ball.BallConfig.IsPlayerBall == false)
+                {
                     continue;
+                }
 
                 if (IsAvailable(ball, ballByType))
+                {
                     result.Add(ball);
+                }
             }
         }
 
@@ -102,79 +107,97 @@ public class CardSelector
         }
         else
         {
-            foreach (var artefact in _artefactsRepository.AllModels.Values)
+            foreach (ArtefactModel artefact in _artefactsRepository.AllModels.Values)
             {
                 if (artefact.IsOpen && artefact.InGameLevel < artefact.MaxInGameLevel)
+                {
                     result.Add(artefact);
+                }
             }
         }
 
         return result;
     }
 
-    private bool IsAvailable (BallModel ball, Dictionary<BallType, BallModel> ballByType)
+    private bool IsAvailable(BallModel ball, Dictionary<BallType, BallModel> ballByType)
     {
         if (ball.InGameLevel >= ball.MaxInGameLevel)
+        {
             return false;
+        }
 
         if (ball.BallConfig.IsRoot)
-            return true;
-
-        foreach (var parentType in ball.BallConfig.ParentTypes)
         {
-            if (ballByType.TryGetValue(parentType, out var parent) == false || parent.IsOpen == false)
+            return true;
+        }
+
+        foreach (BallType parentType in ball.BallConfig.ParentTypes)
+        {
+            if (ballByType.TryGetValue(parentType, out BallModel parent) == false || parent.IsOpen == false)
+            {
                 return false;
+            }
         }
 
         return true;
     }
 
-    public void ClearCurrentSelection ()
+    private List<ICardModel> SelectCardsByRarityChance(List<ICardModel> cards, int count)
     {
-        _currentCards.Clear();
-    }
+        List<ICardModel> selectedCards = new();
+        List<CardWeight> weightedList = new();
 
-    private List<ICardModel> SelectCardsByRarityChance (List<ICardModel> cards, int count)
-    {
-        var selectedCards = new List<ICardModel>();
-        var random = new System.Random();
-        var weightedList = new List<(ICardModel card, float weight)>();
-
-        foreach (var card in cards)
+        foreach (ICardModel card in cards)
         {
-            float rarityChance = _rarityChances.ContainsKey(card.Config.Rarity) ? _rarityChances[card.Config.Rarity] : 0f;
             int sameRarityCount = cards.Count(c => c.Config.Rarity == card.Config.Rarity);
-            float weight = rarityChance / sameRarityCount;
-            weightedList.Add((card, weight));
+            float weight = _settings.RarityChances[card.Config.Rarity] / sameRarityCount;
+
+            weightedList.Add(new(weight, card));
         }
 
         for (int i = 0; i < count && weightedList.Count > 0; i++)
         {
-            float totalWeight = weightedList.Sum(x => x.weight);
-            float roll = (float) (random.NextDouble() * totalWeight);
+            int chosenIndex = -1;
             float cumulative = 0f;
             ICardModel chosen = null;
-            int chosenIndex = -1;
+
+            float totalWeight = weightedList.Sum(x => x.Weight);
+            float roll = Random.Range(0f, totalWeight);
 
             for (int j = 0; j < weightedList.Count; j++)
             {
-                cumulative += weightedList[j].weight;
+                cumulative += weightedList[j].Weight;
 
                 if (roll <= cumulative)
                 {
-                    chosen = weightedList[j].card;
+                    chosen = weightedList[j].Card;
                     chosenIndex = j;
+
                     break;
                 }
             }
 
-            if (chosen != null)
+            if (chosen == null)
             {
-                selectedCards.Add(chosen);
-                weightedList.RemoveAt(chosenIndex);
+                continue;
             }
+
+            selectedCards.Add(chosen);
+            weightedList.RemoveAt(chosenIndex);
         }
 
         return selectedCards;
+    }
+
+    private readonly struct CardWeight
+    {
+        public readonly float Weight;
+        public readonly ICardModel Card;
+
+        public CardWeight(float weight, ICardModel card)
+        {
+            Card = card;
+            Weight = weight;
+        }
     }
 }
