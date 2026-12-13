@@ -37,14 +37,25 @@ MonoBehaviour:
       Value: 250
     - Key: 4
       Value: 500
-  XpPerLevel: 100
+  MaxAdRefreshesPerDay: 3
   BallSlotPrices: f401000088130000
   ArtefactSlotPrices: f401000088130000
-  Boosters:
-  - Multiplier: 2
-    Price: 1000
-    DurationSec: 0
-  - Multiplier: 3
-    Price: 10000
-    DurationSec: 0
+  X2Price: 500
+  X3Price: 10000
+  TemporaryX3DurationSeconds: 1200
   DailyRefreshID: RefreshDaily
+  TemporaryX3AdvId: temp_x3_20min
+  <CardSelectorSettings>k__BackingField:
+    _rarityChances:
+      _serializedList:
+      - Key: 0
+        Value: 0
+      - Key: 1
+        Value: 75
+      - Key: 2
+        Value: 17.5
+      - Key: 3
+        Value: 5
+      - Key: 4
+        Value: 2.5
+    <CardsPerSelect>k__BackingField: 3
