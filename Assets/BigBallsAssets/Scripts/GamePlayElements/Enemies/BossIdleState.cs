@@ -43,6 +43,7 @@ public abstract class BossIdleState<TBoss> : BossStateBase
             _candidates.Add(attacks[0]);
 
         var next = _candidates[_rng.Next(_candidates.Count)];
+        Debug.Log(next);
         SetLastAttack(next);
         return next;
     }

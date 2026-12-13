@@ -8,7 +8,7 @@ using VContainer;
 public class InfernalBoss : LevelBoss
 {
     [field: SerializeField] public InfernalBossConfig BossConfig { get; private set; }
-    [field: SerializeField] public Transform BeamOrigin { get; private set; } // не используется, но для совместимости
+    [field: SerializeField] public SkinnedMeshRenderer Mesh { get; private set; }
 
     private IObjectResolverProvider _resolverProvider;
 
@@ -26,7 +26,7 @@ public class InfernalBoss : LevelBoss
     public int SpiritPhaseUses { get; private set; }
     public bool SpiritPhaseAvailable =>
         SpiritPhaseUses < BossConfig.SpiritPhaseMaxUses &&
-        !SpiritPhaseActive &&
+        SpiritPhaseActive == false &&
         CurrentHpPercent <= GetNextSpiritThreshold();
 
     public bool SpiritPhaseActive { get; private set; }
@@ -75,6 +75,7 @@ public class InfernalBoss : LevelBoss
         StateMachine.Register(fireball);
         AttackStates.Add(fireball);
 
+        Shooter.StopShoot();
         EnemyAnimator.BossEnter(OnSpawnEnded);
     }
 

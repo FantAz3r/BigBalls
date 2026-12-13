@@ -110,6 +110,20 @@ public class EnemyShooter : ISubscribable
         _direction = direction;
     }
 
+    public void StartShoot()
+    {
+        _canShoot = true;
+        _shootRoutine = _coroutineRunner?.StartCoroutine(ShootRoutine());
+    }
+
+    public void StopShoot()
+    {
+        _canShoot = false;
+
+        if(_shootRoutine != null)
+            _coroutineRunner.StopCoroutine(_shootRoutine);
+    }
+
     private void OnStatChanged (IReadonlyStat stat)
     {
         _attackDelay = new WaitForSeconds((1 / stat.CurrentValue) * UnityEngine.Random.Range(0.6f, 1.4f));

@@ -20,37 +20,37 @@ public class EnemyAnimator : MonoBehaviour
     public event Action RightSteped;
     public event Action LeftSteped;
 
-    private void Awake ()
+    private void Awake()
     {
         if (_animator == null)
             _animator = GetComponent<Animator>();
     }
 
-    public void Shoot (Action callback = null) => PlayOnce(ShootTrigger, callback);
-    public void Jump (Action callback = null) => PlayOnce(JumpTrigger, callback);
-    public void Attack (Action callback = null) => PlayOnce(AttackTrigger, callback);
-    public void PlayCast (Action callback = null) => PlayOnce(CastTrigger, callback);
-    public void Spell (Action callback = null) => PlayOnce(SpellTrigger, callback);
+    public void Shoot(Action callback = null) => PlayOnce(ShootTrigger, callback);
+    public void Jump(Action callback = null) => PlayOnce(JumpTrigger, callback);
+    public void Attack(Action callback = null) => PlayOnce(AttackTrigger, callback);
+    public void PlayCast(Action callback = null) => PlayOnce(CastTrigger, callback);
+    public void Spell(Action callback = null) => PlayOnce(SpellTrigger, callback);
 
-    public void BossEnter (Action callback = null) => PlayOnce(SpawnTrigger, callback);
-    public void EnterIdle () => _animator.SetTrigger(IdleTrigger);
-
-
-    public void OnAnimationAction (string actionName) => InvokeCallback(Animator.StringToHash(actionName));
-
-    public void ShootCallback () => InvokeCallback(ShootTrigger);
-    public void AttackCallback () => InvokeCallback(AttackTrigger);
-    public void CastCallback () => InvokeCallback(CastTrigger);
-    public void SpellCallback () => InvokeCallback(SpellTrigger);
-    public void JumpCallback () => InvokeCallback(JumpTrigger);
+    public void BossEnter(Action callback = null) => PlayOnce(SpawnTrigger, callback);
+    public void EnterIdle() => _animator.SetTrigger(IdleTrigger);
 
 
-    public void EnterCallback () => InvokeCallback(SpawnTrigger);
-    public void StepRightCallback () => RightSteped?.Invoke();
-    public void StepLeftCallback () => LeftSteped?.Invoke();
+    public void OnAnimationAction(string actionName) => InvokeCallback(Animator.StringToHash(actionName));
+
+    public void ShootCallback() => InvokeCallback(ShootTrigger);
+    public void AttackCallback() => InvokeCallback(AttackTrigger);
+    public void CastCallback() => InvokeCallback(CastTrigger);
+    public void SpellCallback() => InvokeCallback(SpellTrigger);
+    public void JumpCallback() => InvokeCallback(JumpTrigger);
 
 
-    private void PlayOnce (int triggerHash, Action callback = null)
+    public void EnterCallback() => InvokeCallback(SpawnTrigger);
+    public void StepRightCallback() => RightSteped?.Invoke();
+    public void StepLeftCallback() => LeftSteped?.Invoke();
+
+
+    private void PlayOnce(int triggerHash, Action callback = null)
     {
         if (callback != null)
             _callbacks[triggerHash] = callback;
@@ -58,7 +58,7 @@ public class EnemyAnimator : MonoBehaviour
         _animator?.SetTrigger(triggerHash);
     }
 
-    private void InvokeCallback (int key)
+    private void InvokeCallback(int key)
     {
         if (_callbacks.TryGetValue(key, out var callback))
         {

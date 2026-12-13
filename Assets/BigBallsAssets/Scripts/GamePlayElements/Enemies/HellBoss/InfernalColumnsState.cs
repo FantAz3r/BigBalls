@@ -8,8 +8,6 @@ using VContainer;
 
 public class InfernalColumnsState : BossStateBase
 {
-    private const int StartHeight = 20;
-
     private readonly InfernalBoss _boss;
     private IObjectResolverProvider _resolverProvider;
     private IPoolService _poolService;
@@ -20,8 +18,11 @@ public class InfernalColumnsState : BossStateBase
         : base(sm, boss, duration) { _boss = boss; }
 
     [Inject]
-    public void Construct (IObjectResolverProvider resolverProvider, IPoolService poolService,
-                           IDamageService damageService, IIdentifierService identifierService)
+    public void Construct (
+        IObjectResolverProvider resolverProvider,
+        IPoolService poolService,
+        IDamageService damageService,
+        IIdentifierService identifierService)
     {
         _resolverProvider = resolverProvider;
         _poolService = poolService;
@@ -31,7 +32,6 @@ public class InfernalColumnsState : BossStateBase
 
     protected override void OnEnter ()
     {
-        // Не запускаемся, пока живы колонны
         if (_boss.ColumnsActive)
         {
             StateMachine.ChangeState<InfernalIdleState>();
@@ -58,18 +58,18 @@ public class InfernalColumnsState : BossStateBase
             landPoint.y = 0f;
 
             InfernalColumn column = _poolService.Get(cfg.ColumnPrefab, landPoint + Vector3.up * cfg.ColumnsStartHeight, Quaternion.identity);
-            if (column == null) continue;
 
-            _resolverProvider.CurrentResolver.Inject(column);
+            if (column == null)
+                continue;
 
             StatHolder statHolder = new StatHolder(column, EntityType.Enemy, cfg);
+            statHolder.InitStats();
             // ASSUMPTION: у колонны HP = ColumnHealth, задаём через стат напрямую
             if (statHolder.TryGetStat(out Stat hp, StatType.Health))
                 hp.AddCurrentValue(cfg.ColumnHealth); // если стат инициализирован из конфига — см. ниже
 
             HealthHandler<InfernalColumn> handler = new HealthHandler<InfernalColumn>(hp, new List<ISubscribable>(), column);
             handler.Subscribe();
-            handler.Subscribe(); // ASSUMPTION: Subscribe идемпотентен; иначе убрать дубль
 
             column.Init(_identifierService.ID, _boss, statHolder, landPoint, cfg.ColumnsStartHeight,
                         cfg.ColumnsTelegraphTime, cfg.ColumnsFallTime,

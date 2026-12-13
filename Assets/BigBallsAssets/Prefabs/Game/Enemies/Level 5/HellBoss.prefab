@@ -24482,6 +24482,37 @@ ParticleSystemRenderer:
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
   m_MaskInteraction: 0
+--- !u!1 &3677181793612047173
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1476991660104148805}
+  m_Layer: 0
+  m_Name: FP
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1476991660104148805
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3677181793612047173}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.022, y: 0.209, z: -0.065}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6025675543121160889}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3863216904995808202
 GameObject:
   m_ObjectHideFlags: 0
@@ -63464,7 +63495,7 @@ GameObject:
   - component: {fileID: 2825043382318495916}
   - component: {fileID: 7341894577833459798}
   - component: {fileID: 3538004766161397249}
-  - component: {fileID: 908263439409946364}
+  - component: {fileID: 5891402228362991194}
   m_Layer: 3
   m_Name: HellBoss
   m_TagString: Untagged
@@ -63609,9 +63640,7 @@ MonoBehaviour:
   _totalDuration: 0.2
   <Renderers>k__BackingField:
   - {fileID: 386715076900923937}
-  - {fileID: 0}
-  - {fileID: 0}
---- !u!114 &908263439409946364
+--- !u!114 &5891402228362991194
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -63620,10 +63649,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 8422132015787469916}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9f1bf75b99d4b9642b329f527c37a284, type: 3}
+  m_Script: {fileID: 11500000, guid: 27f6d58ba94d15a4bb3c4aabb7e5cc90, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  <EntityTrigger>k__BackingField: {fileID: 7322304913442368579}
+  <EntityTrigger>k__BackingField: {fileID: 0}
   <EntityCollision>k__BackingField: {fileID: 5698327517781034813}
   <ColorChanger>k__BackingField: {fileID: 3538004766161397249}
   <EnemySpawnAnimation>k__BackingField:
@@ -63631,21 +63660,13 @@ MonoBehaviour:
   <EnemyHitedAnimation>k__BackingField: {fileID: 6729571065257823249}
   <EffectViewer>k__BackingField: {fileID: 2825043382318495916}
   <EnemyIdleBob>k__BackingField: {fileID: 0}
-  <EnemyAnimator>k__BackingField: {fileID: 0}
-  <RotationPart>k__BackingField: {fileID: 1520341758382246941}
+  <EnemyAnimator>k__BackingField: {fileID: 8567821466932232324}
+  <RotationPart>k__BackingField: {fileID: 1764755967274006544}
   <DieAnimation>k__BackingField: {fileID: 0}
   <ShieldView>k__BackingField: {fileID: 0}
-  <FirePoint>k__BackingField: {fileID: 0}
-  <BossConfig>k__BackingField: {fileID: 11400000, guid: 1cc02930172c20a428bea6c5bd56db85,
+  <FirePoint>k__BackingField: {fileID: 1476991660104148805}
+  <BossConfig>k__BackingField: {fileID: 11400000, guid: 3ed88f715018dd348a6de2b06247d920,
     type: 2}
-  <RightHandSpawn>k__BackingField: {fileID: 0}
-  <LeftHandSpawn>k__BackingField: {fileID: 0}
-  <AxeFanSpawnPoint>k__BackingField: {fileID: 0}
-  <BlockShield>k__BackingField: {fileID: 0}
-  <BoomerangAxeLeft>k__BackingField: {fileID: 0}
-  <BoomerangAxeRight>k__BackingField: {fileID: 0}
-  <AxeProjectilePrefab>k__BackingField: {fileID: 6269641192788377060, guid: a1ecd38de694fc7428eac4dc92751536,
-    type: 3}
 --- !u!1 &8808443462456556800
 GameObject:
   m_ObjectHideFlags: 0
@@ -73657,7 +73678,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 136941523670118894, guid: fa68cf597d5e65a42a6c335d4f5c4a9c,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1476991660104148805}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 8702610119146353567, guid: fa68cf597d5e65a42a6c335d4f5c4a9c,
         type: 3}
@@ -73696,7 +73721,7 @@ Animator:
   m_GameObject: {fileID: 3079368851471034568}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 322c5ab072d5bcc4a94149236062fd1d, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -73720,6 +73745,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _animator: {fileID: 5463368439336142277}
+--- !u!4 &6025675543121160889 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 136941523670118894, guid: fa68cf597d5e65a42a6c335d4f5c4a9c,
+    type: 3}
+  m_PrefabInstance: {fileID: 5943058725121383255}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &8337505788642939631
 PrefabInstance:
   m_ObjectHideFlags: 0

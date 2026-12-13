@@ -26,9 +26,13 @@ public class InfernalSpiritSplitState : BossStateBase
         : base(sm, boss, duration) { _boss = boss; }
 
     [Inject]
-    public void Construct (IObjectResolverProvider resolverProvider, IPoolService poolService,
-                           IIdentifierService identifierService, IDamageService damageService,
-                           ICoroutineRunner runner)
+    public void Construct (
+        IObjectResolverProvider resolverProvider,
+        IPoolService poolService,
+        IIdentifierService identifierService,
+        IBallFactory ballFactory,
+        IDamageService damageService,
+        ICoroutineRunner runner)
     {
         _resolverProvider = resolverProvider;
         _poolService = poolService;
@@ -46,7 +50,7 @@ public class InfernalSpiritSplitState : BossStateBase
         }
 
         _boss.SetSpiritPhaseActive(true);
-        _boss.EnemyAnimator.Spell(SpawnSpirits);
+        _boss.EnemyAnimator.PlayCast(SpawnSpirits);
     }
 
     private void SpawnSpirits ()
@@ -61,7 +65,7 @@ public class InfernalSpiritSplitState : BossStateBase
         _spawnedCount = spawnCount;
 
         // скрываем босса
-        _boss.gameObject.SetActive(false); // ASSUMPTION: скрывает меш и коллайдер
+        _boss.Mesh.enabled = false; // ASSUMPTION: скрывает меш и коллайдер
 
         for (int i = 0; i < spawnCount; i++)
         {
@@ -72,7 +76,8 @@ public class InfernalSpiritSplitState : BossStateBase
             pos.y = 0f;
 
             Ball spirit = _poolService.Get(cfg.SpiritPrefab, pos, Quaternion.identity);
-            if (spirit == null) continue;
+            if (spirit == null)
+                continue;
 
             _resolverProvider.CurrentResolver.Inject(spirit);
 
@@ -82,11 +87,11 @@ public class InfernalSpiritSplitState : BossStateBase
             HealthHandler<Ball> handler = new HealthHandler<Ball>(shp, new List<ISubscribable>(), spirit);
             handler.Subscribe();
 
-            spirit.Init(_identifierService.ID, _boss, sh, handler,
-                        cfg.SpiritSpeed, cfg.SpiritAttackRange, cfg.SpiritDamage, cfg.SpiritAttackCooldown);
-
-            spirit.SpiritDied += OnSpiritDied;
-            spirit.SpiritGathered += OnSpiritGathered;
+            //spirit.Init(_identifierService.ID, _boss, sh, handler,
+            //            cfg.SpiritSpeed, cfg.SpiritAttackRange, cfg.SpiritDamage, cfg.SpiritAttackCooldown);
+            //
+            //spirit.SpiritDied += OnSpiritDied;
+            //spirit.SpiritGathered += OnSpiritGathered;
             _spirits.Add(spirit);
         }
 
@@ -98,33 +103,38 @@ public class InfernalSpiritSplitState : BossStateBase
     {
         yield return new WaitForSeconds(delay);
         Vector3 target = _boss.transform.position;
-        foreach (var s in _spirits)
-            if (s != null && s.IsAlive) s.BeginGather(target, _boss.BossConfig.SpiritGatherDuration);
+
+        //foreach (var s in _spirits)
+        //    if (s != null && s.IsAlive)
+        //        s.BeginGather(target, _boss.BossConfig.SpiritGatherDuration);
     }
 
-    private void OnSpiritDied (Ball spirit)
+    private void OnSpiritDied (IEntity spirit)
     {
-        spirit.SpiritDied -= OnSpiritDied;
-        spirit.SpiritGathered -= OnSpiritGathered;
-        _spirits.Remove(spirit);
-        _poolService.Release(spirit);
+        if (spirit is not Ball ball)
+            return;
+
+        ball.EventHandler.Died -= OnSpiritDied;
+        //ball.SpiritGathered -= OnSpiritGathered;
+        _spirits.Remove(ball);
     }
 
-    private void OnSpiritGathered (Ball spirit)
+    private void OnSpiritGathered (IEntity spirit)
     {
-        spirit.SpiritDied -= OnSpiritDied;
-        spirit.SpiritGathered -= OnSpiritGathered;
-        _spirits.Remove(spirit);
-        _poolService.Release(spirit);
+        if (spirit is not Ball ball)
+            return;
+
+        ball.EventHandler.Died -= OnSpiritDied;
+        //spirit.SpiritGathered -= OnSpiritGathered;
+        _spirits.Remove(ball);
     }
 
     protected override void OnTick (float dt)
     {
-        throw new System.NotImplementedException();
+       
     }
 
     protected override void OnComplete ()
     {
-        throw new System.NotImplementedException();
     }
 }

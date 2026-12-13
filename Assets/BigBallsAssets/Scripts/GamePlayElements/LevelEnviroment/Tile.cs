@@ -78,12 +78,14 @@ public class Tile : MonoBehaviour
 
     public void SetLines (List<TileLine> tileLines) => _tileLines = tileLines;
 
-    public List<GameObject> GetRandomBoxes (int count)
+    public List<FloorBox> GetRandomBoxes (int count)
     {
-        var all = new List<GameObject>();
+        var all = new List<FloorBox>();
         foreach (var line in _tileLines)
         {
-            if (!line.gameObject.activeInHierarchy) continue;
+            if (!line.gameObject.activeInHierarchy)
+                continue;
+
             all.AddRange(line.Boxes);
         }
 

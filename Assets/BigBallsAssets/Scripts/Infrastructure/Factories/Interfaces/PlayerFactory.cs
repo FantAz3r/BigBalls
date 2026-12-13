@@ -137,7 +137,7 @@ namespace BigBalls.Factories
             if (entity is not Player player)
                 return;
 
-            _cardHolder.Clear();
+            _cardHolder?.Clear();
             _cardHolder = null;
             player.DeathHandler.Unsubscribe();
             player.EventHandler.Died -= OnDied;

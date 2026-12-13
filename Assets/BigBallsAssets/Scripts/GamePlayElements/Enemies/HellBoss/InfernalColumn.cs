@@ -35,7 +35,9 @@ public class InfernalColumn : MonoBehaviour, IEntity
         }
 
         _landed = false;
-        EventHandler?.Died -= OnDiedInternal;
+
+        if (EventHandler != null)
+            EventHandler.Died -= OnDiedInternal;
     }
 
     [Inject]
@@ -64,8 +66,10 @@ public class InfernalColumn : MonoBehaviour, IEntity
         EventHandler.Died += OnDiedInternal;
 
         transform.position = landPoint + Vector3.up * startHeight;
-        if (_visual != null) _visual.gameObject.SetActive(true);
-        if (_damageCollider != null) _damageCollider.enabled = false;
+        if (_visual != null)
+            _visual.gameObject.SetActive(true);
+        if (_damageCollider != null)
+            _damageCollider.enabled = false;
 
         _coroutineRunner.StartCoroutine(FallRoutine(landPoint, telegraphTime, fallTime));
     }
@@ -93,9 +97,12 @@ public class InfernalColumn : MonoBehaviour, IEntity
     private void Land ()
     {
         _landed = true;
-        if (_damageCollider != null) _damageCollider.enabled = true;
+
+        if (_damageCollider != null)
+            _damageCollider.enabled = true;
 
         var hits = Physics.OverlapSphere(transform.position, _fallRadius, _damageMask);
+
         for (int i = 0; i < hits.Length; i++)
         {
             if (hits[i].TryGetComponent(out Player player))
@@ -108,11 +115,12 @@ public class InfernalColumn : MonoBehaviour, IEntity
     private System.Collections.IEnumerator LifetimeRoutine ()
     {
         float t = 0f;
+
         while (t < _lifetime && _landed)
         {
             t += Time.deltaTime;
             if (_boss != null && _healPerSec > 0f)
-                _damageService.ApplyHeal(_boss, _healPerSec * Time.deltaTime);
+                _damageService.ApplyHeal(_boss, _healPerSec * Time.deltaTime, Color.green);
             yield return null;
         }
 
@@ -122,14 +130,16 @@ public class InfernalColumn : MonoBehaviour, IEntity
 
     private void Kill ()
     {
-        if (EventHandler == null) return;
-        EventHandler.Died?.Invoke(this);
+        EventHandler.Die(this);
     }
 
     private void OnDiedInternal (IEntity entity)
     {
         EventHandler.Died -= OnDiedInternal;
-        if (_damageCollider != null) _damageCollider.enabled = false;
+
+        if (_damageCollider != null)
+            _damageCollider.enabled = false;
+
         if (_lifetimeRoutine != null)
         {
             _coroutineRunner.StopCoroutine(_lifetimeRoutine);
@@ -137,6 +147,5 @@ public class InfernalColumn : MonoBehaviour, IEntity
         }
     }
 
-    // вызывается из HealthHandler при смерти
     public void OnHealthDepleted () => Kill();
 }

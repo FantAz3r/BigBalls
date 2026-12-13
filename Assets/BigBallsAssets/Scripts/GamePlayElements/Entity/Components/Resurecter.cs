@@ -13,10 +13,10 @@ public class Resurecter
     private IPlayerProvider _playerProvider;
     private IEntityRepository _entityRepository;
     private IPlayerFactory _playerFactory;
-    private IUIFactory _uIFactory;
     private ILouseService _louseService;
     private ICoroutineRunner _coroutineRunner;
     private ITimeService _timeService;
+    private IInputService _inputService;
     private WaitForSeconds _wait = new WaitForSeconds(ImmuneTime);
 
     public Resurecter (IPlayerProvider playerProvider,
@@ -26,14 +26,15 @@ public class Resurecter
         ILouseService louseService,
         ICoroutineRunner coroutineRunner,
         ITimeService timeService,
-        IWindowService windowService)
+        IWindowService windowService,
+        InputServiceAdapter inputServiceAdapter)
     {
+        _inputService = inputServiceAdapter.Get();
         _playerProvider = playerProvider;
         _entityRepository = entityRepository;
         _playerFactory = playerFactory;
         _louseService = louseService;
         _coroutineRunner = coroutineRunner;
-        _uIFactory = uIFactory;
         _timeService = timeService;
         _windowService = windowService;
     }
@@ -53,7 +54,9 @@ public class Resurecter
 
         Player.DeathHandler.Subscribe();
         Player.gameObject.SetActive(true);
+        Player.transform.position = new Vector3(Player.transform.position.x, 0 , Player.transform.position.z);
         _louseService.SetLouseReason(Player.DeathHandler);
+        _inputService.EnablePlayer();
         _playerFactory.DeathSubscribe();
         _windowService.Open<HUD>();
         _timeService.SmoothEditTimescale(1, 0.2f);
