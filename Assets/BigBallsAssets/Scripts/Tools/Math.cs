@@ -23,30 +23,6 @@ namespace Utils
             return baseValue + increasePerLevel * level;
         }
 
-        public static float Multiplicative(float baseValue, float multiplierPerLevel, int level)
-        {
-            float result = baseValue * Mathf.Pow(multiplierPerLevel, level);
-            return (int)Mathf.Floor(result);
-        }
-
-        public static float PercentAdditive(float basePercent, float increasePercentPerLevel, int level)
-            => basePercent + increasePercentPerLevel * level;
-
-        public static float PercentMultiplicative(float basePercent, float multiplierPerLevel, int level)
-        {
-            float result = basePercent * Mathf.Pow(multiplierPerLevel, level);
-
-            return Mathf.Min(result, 1);
-        }
-
-        public static float PercentDiminishingReturnsLimited(float basePercent, float maxIncrease, float factor, int level)
-        {
-            float increment = maxIncrease * (1 - (1 / (1 + (level / factor))));
-            float result = basePercent + increment;
-
-            return Mathf.Min(result, 1);
-        }
-
         public static Vector3[] CalculateParabolaPath(Vector3 start, Vector3 end, float height)
         {
             Vector3 midPoint = (start + end) / 2f;
