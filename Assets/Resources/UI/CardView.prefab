@@ -324,7 +324,7 @@ GameObject:
   - component: {fileID: 5873342313012738596}
   - component: {fileID: 5784528154951037238}
   m_Layer: 5
-  m_Name: Image
+  m_Name: Icon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -823,7 +823,7 @@ GameObject:
   - component: {fileID: 7437879156179477046}
   - component: {fileID: 4949854772812370705}
   m_Layer: 5
-  m_Name: DescriptionPanel
+  m_Name: Description Panel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -993,17 +993,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d3262953f35bcb4ba54bcef59124220, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _image: {fileID: 5784528154951037238}
+  _icon: {fileID: 5784528154951037238}
   _background: {fileID: 4643856662042521617}
+  _descriptionPanel: {fileID: 4949854772812370705}
   _name: {fileID: 5206319958637764572}
   _level: {fileID: 308922209330218095}
-  _descrioptionText: {fileID: 3922103789111439234}
-  _descrioptionPanel: {fileID: 4949854772812370705}
+  _descriptionText: {fileID: 3922103789111439234}
   _toggle: {fileID: 7459774696471050571}
   _advButton: {fileID: 2728936664509505566}
-  _statsParent: {fileID: 2158344892186408819}
   _canvasGroup: {fileID: 0}
-  _appearSpound:
+  _statsParent: {fileID: 2158344892186408819}
+  _appearSound:
     Clip: {fileID: 8300000, guid: 247d3bcbcb79f284fa81b6db5a7e6875, type: 3}
     Volume: 0
     Pitch: 0
@@ -1023,12 +1023,10 @@ MonoBehaviour:
   _appearDuration: 1
   _disappearDuration: 0.5
   _appearStartScale: 0
-  _appearStartOffsetY: -50
   _clickPopScale: 1.08
   _clickPopDuration: 0.08
   _hoverScale: 1.06
   _hoverDuration: 0.12
-  _hoverOffsetY: 8
 --- !u!222 &4801973414777844089
 CanvasRenderer:
   m_ObjectHideFlags: 0

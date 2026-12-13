@@ -1,3 +1,4 @@
+using Assets.BigBallsAssets.Scripts.Services;
 using BigBalls.Factories;
 using BigBalls.Providers;
 using BigBalls.Services;
@@ -25,6 +26,8 @@ namespace BigBalls.Infrastructure.DI
             BindServices(builder);
             BindProviders(builder);
             BindRepositories(builder);
+
+            builder.Register<CardViewAnimator>(Lifetime.Singleton);
         }
 
         private void BindStates (IContainerBuilder builder)
