@@ -6,14 +6,13 @@ using AYellowpaper.SerializedCollections;
 using BigBalls.GameplayObjects;
 using BigBalls.Localization;
 using BigBalls.Services;
-using BigBalls.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using VContainer;
 
-public class CardView : ButtonClickHandler, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
+public class CardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
     private readonly List<StatTextHolder> _statTextHolders = new();
 
@@ -21,14 +20,13 @@ public class CardView : ButtonClickHandler, IPointerEnterHandler, IPointerExitHa
     [SerializeField] private Image _background;
     [SerializeField] private Image _descriptionPanel;
 
-    [SerializeField] private TMP_Text _name;
-    [SerializeField] private TMP_Text _level;
+    [SerializeField] private TMP_Text _nameText;
+    [SerializeField] private TMP_Text _levelText;
     [SerializeField] private TMP_Text _descriptionText;
 
     [SerializeField] private Toggle _toggle;
     [SerializeField] private AddButton _advButton;
 
-    [SerializeField] private CanvasGroup _canvasGroup;
     [SerializeField] private RectTransform _statsParent;
     [SerializeField] private SoundStruct _appearSound;
     [SerializeField] private SerializedDictionary<Rarity, Color> _colorMap = new();
@@ -42,8 +40,8 @@ public class CardView : ButtonClickHandler, IPointerEnterHandler, IPointerExitHa
 
     private bool _isSelected;
 
-    public event Action<CardView> Selected;
     public event Action Rewarded;
+    public event Action<CardView> Selected;
 
     public AddButton AdvButton => _advButton;
     public ICardModel Model { get; private set; }
@@ -90,6 +88,16 @@ public class CardView : ButtonClickHandler, IPointerEnterHandler, IPointerExitHa
         Selected?.Invoke(this);
     }
 
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        _animator.PlayHoverEnter(transform);
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        _animator.PlayHoverExit(transform);
+    }
+
     public void LockCard()
     {
         _isSelected = true;
@@ -103,8 +111,8 @@ public class CardView : ButtonClickHandler, IPointerEnterHandler, IPointerExitHa
         Model = card;
         _background.color = _colorMap[card.Config.Rarity];
         _icon.sprite = card.Config.Icon;
-        _name.text = card.Name;
-        _level.text = hasPlayer ? (card.Level + 1).ToString() : TextLocalizator.New;
+        _nameText.text = card.Name;
+        _levelText.text = hasPlayer ? (card.Level + 1).ToString() : TextLocalizator.New;
         _toggle.isOn = hasPlayer == false;
         _descriptionPanel.SetActive(hasPlayer == false);
         _isSelected = false;
@@ -154,16 +162,6 @@ public class CardView : ButtonClickHandler, IPointerEnterHandler, IPointerExitHa
         {
             Destroy(gameObject);
         }
-    }
-
-    public void OnPointerEnter(PointerEventData eventData)
-    {
-        _animator.PlayHoverEnter(transform);
-    }
-
-    public void OnPointerExit(PointerEventData eventData)
-    {
-        _animator.PlayHoverExit(transform);
     }
 
     private void RenderStats(ICardModel card)

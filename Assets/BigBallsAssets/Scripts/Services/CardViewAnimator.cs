@@ -4,9 +4,11 @@ using Assets.BigBallsAssets.Scripts.Data.Settings;
 using BigBalls.Services;
 using DG.Tweening;
 using UnityEngine;
+using UnityEngine.Scripting;
 
 namespace Assets.BigBallsAssets.Scripts.Services
 {
+    [Preserve]
     public class CardViewAnimator
     {
         private readonly CardViewAnimatorSettings _settings;

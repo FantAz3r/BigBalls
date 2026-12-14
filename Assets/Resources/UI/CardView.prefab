@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 773156702069572839}
   - component: {fileID: 1224706093597088837}
   m_Layer: 5
-  m_Name: StatsPanel
+  m_Name: Stats Panel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -114,7 +114,7 @@ GameObject:
   - component: {fileID: 6899058324408995846}
   - component: {fileID: 4643856662042521617}
   m_Layer: 5
-  m_Name: BG
+  m_Name: Background
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -160,7 +160,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.48571634, b: 0, a: 1}
+  m_Color: {r: 1, g: 0.48627454, b: 0, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -189,7 +189,7 @@ GameObject:
   - component: {fileID: 6407551572755585439}
   - component: {fileID: 5206319958637764572}
   m_Layer: 5
-  m_Name: Text (TMP)
+  m_Name: Name Text
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -399,7 +399,7 @@ GameObject:
   - component: {fileID: 1674383071715386748}
   - component: {fileID: 3922103789111439234}
   m_Layer: 5
-  m_Name: Text (TMP) (1)
+  m_Name: Description Text
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -613,7 +613,7 @@ GameObject:
   - component: {fileID: 3516542497797844509}
   - component: {fileID: 308922209330218095}
   m_Layer: 5
-  m_Name: LevelText
+  m_Name: Level Text
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -748,7 +748,7 @@ GameObject:
   - component: {fileID: 8446442664308194713}
   - component: {fileID: 7062454245145690061}
   m_Layer: 5
-  m_Name: frame
+  m_Name: Frame
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -900,7 +900,6 @@ GameObject:
   - component: {fileID: 5805891465721115995}
   - component: {fileID: 4801973414777844089}
   - component: {fileID: 4036586950018192844}
-  - component: {fileID: 6792031031250468532}
   - component: {fileID: 7557381131943400620}
   m_Layer: 5
   m_Name: CardView
@@ -922,9 +921,9 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3879384188057714961}
+  - {fileID: 8300575014440154366}
   - {fileID: 6710220319104610009}
   - {fileID: 3378555424809676797}
-  - {fileID: 8300575014440154366}
   - {fileID: 508515153704832868}
   - {fileID: 2158344892186408819}
   - {fileID: 2031220727144176524}
@@ -996,12 +995,11 @@ MonoBehaviour:
   _icon: {fileID: 5784528154951037238}
   _background: {fileID: 4643856662042521617}
   _descriptionPanel: {fileID: 4949854772812370705}
-  _name: {fileID: 5206319958637764572}
-  _level: {fileID: 308922209330218095}
+  _nameText: {fileID: 5206319958637764572}
+  _levelText: {fileID: 308922209330218095}
   _descriptionText: {fileID: 3922103789111439234}
   _toggle: {fileID: 7459774696471050571}
   _advButton: {fileID: 2728936664509505566}
-  _canvasGroup: {fileID: 0}
   _statsParent: {fileID: 2158344892186408819}
   _appearSound:
     Clip: {fileID: 8300000, guid: 247d3bcbcb79f284fa81b6db5a7e6875, type: 3}
@@ -1020,13 +1018,6 @@ MonoBehaviour:
       Value: {r: 0.7678571, g: 0, b: 1, a: 1}
     - Key: 4
       Value: {r: 1, g: 0.46448088, b: 0, a: 1}
-  _appearDuration: 1
-  _disappearDuration: 0.5
-  _appearStartScale: 0
-  _clickPopScale: 1.08
-  _clickPopDuration: 0.08
-  _hoverScale: 1.06
-  _hoverDuration: 0.12
 --- !u!222 &4801973414777844089
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1065,18 +1056,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!225 &6792031031250468532
-CanvasGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7512929765745077197}
-  m_Enabled: 1
-  m_Alpha: 1
-  m_Interactable: 1
-  m_BlocksRaycasts: 1
-  m_IgnoreParentGroups: 0
 --- !u!114 &7557381131943400620
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1207,8 +1186,8 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8833640737493113346}
-  - {fileID: 5698131621437577738}
   - {fileID: 1896091511941583763}
+  - {fileID: 5698131621437577738}
   m_Father: {fileID: 4757363401445383912}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
