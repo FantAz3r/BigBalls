@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Assets.BigBallsAssets.Scripts.Data.Settings;
 using Assets.BigBallsAssets.Scripts.ScriptableObject.Datas;
 using AYellowpaper.SerializedCollections;
 using UnityEngine;
@@ -42,7 +43,11 @@ public class GameConfig : ScriptableObject
     public string DailyRefreshID;
     public string TemporaryX3AdvId = "temp_x3_20min";
 
-    [field: SerializeField] public CardSelectorSettings CardSelectorSettings { get; private set; }
+    [field: SerializeField]
+    public CardSelectorSettings CardSelectorSettings { get; private set; }
+
+    [field: SerializeField]
+    public CardViewAnimatorSettings CardViewAnimatorSettings { get; private set; }
 }
 
 [Serializable]

@@ -1,117 +1,130 @@
 using System;
 using System.Collections.Generic;
+using Assets.BigBallsAssets.Scripts.Data.Constant;
+using Assets.BigBallsAssets.Scripts.Services;
 using AYellowpaper.SerializedCollections;
+using BigBalls.GameplayObjects;
 using BigBalls.Localization;
 using BigBalls.Services;
-using BigBalls.UI;
-using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using VContainer;
 
-public class CardView : ButtonClickHandler, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
+public class CardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
-    private const string CardReward = "CardReward";
+    private readonly List<StatTextHolder> _statTextHolders = new();
 
-    [SerializeField] private Image _image;
+    [SerializeField] private Image _icon;
     [SerializeField] private Image _background;
-    [SerializeField] private TMP_Text _name;
-    [SerializeField] private TMP_Text _level;
-    [SerializeField] private TMP_Text _descrioptionText;
-    [SerializeField] private Image _descrioptionPanel;
+    [SerializeField] private Image _descriptionPanel;
+
+    [SerializeField] private TMP_Text _nameText;
+    [SerializeField] private TMP_Text _levelText;
+    [SerializeField] private TMP_Text _descriptionText;
+
     [SerializeField] private Toggle _toggle;
     [SerializeField] private AddButton _advButton;
 
     [SerializeField] private RectTransform _statsParent;
-    [SerializeField] private CanvasGroup _canvasGroup;
-    [SerializeField] private SoundStruct _appearSpound;
+    [SerializeField] private SoundStruct _appearSound;
     [SerializeField] private SerializedDictionary<Rarity, Color> _colorMap = new();
 
-    [Header("Appear/Disappear Animation")]
-    [SerializeField] private float _appearDuration = 0.3f;
-    [SerializeField] private float _disappearDuration = 0.2f;
-    [SerializeField] private float _appearStartScale = 0.6f;
-    [SerializeField] private float _clickPopScale = 1.08f;
-    [SerializeField] private float _clickPopDuration = 0.08f;
-
-    [Header("Hover Animation")]
-    [SerializeField] private float _hoverScale = 1.06f;
-    [SerializeField] private float _hoverDuration = 0.12f;
-
+    private IADVServise _advService;
     private IPoolService _poolService;
-    private IADVServise _advServise;
-    private PlayerCardHolder _playerCardHolder;
-    private StatTextHolder _statTextHolder;
-    private readonly List<StatTextHolder> _statTextHolders = new();
     private SoundSpawner _soundSpawner;
+    private CardViewAnimator _animator;
+    private StatTextHolder _statTextHolder;
+    private PlayerCardHolder _playerCardHolder;
 
-    private bool _isAnimating;
     private bool _isSelected;
-    private bool HasCanvasGroup => _canvasGroup != null;
 
-    public event Action<CardView> Selected;
     public event Action Rewarded;
-    public ICardModel Model { get; private set; }
-    public AddButton AdvButton => _advButton;
+    public event Action<CardView> Selected;
 
-    private void OnEnable ()
+    public AddButton AdvButton => _advButton;
+    public ICardModel Model { get; private set; }
+
+    private void OnEnable()
     {
         transform.localScale = Vector3.one;
+    }
 
-        if (HasCanvasGroup)
-            _canvasGroup.alpha = 1f;
-
-        _isAnimating = false;
+    private void OnDestroy()
+    {
+        _animator?.Clear(transform);
     }
 
     [Inject]
-    public void Construct (IResourceLoader resourceLoader, IPoolService poolService, SoundSpawner soundSpawner, IADVServise advServise)
+    public void Construct(
+        IADVServise advService,
+        IPoolService poolService,
+        SoundSpawner soundSpawner,
+        CardViewAnimator animator,
+        IResourceLoader resourceLoader)
     {
+        _animator = animator;
+        _advService = advService;
         _poolService = poolService;
         _soundSpawner = soundSpawner;
-        _advServise = advServise;
         _statTextHolder = resourceLoader.Load<StatTextHolder>();
     }
 
-    public void Init (PlayerCardHolder playerCardHolder)
+    public void Init(PlayerCardHolder playerCardHolder)
     {
         _playerCardHolder = playerCardHolder;
     }
 
-    public void OnPointerClick (PointerEventData eventData)
+    public void OnPointerClick(PointerEventData eventData)
     {
-        if (_isSelected == false)
+        if (_isSelected)
         {
-            PlayClickPop();
-            SelectCard();
-            Selected?.Invoke(this);
+            return;
         }
+
+        _animator.PlayClickPop(transform);
+        SelectCard();
+        Selected?.Invoke(this);
     }
 
-    public void LockCard() => _isSelected = true;
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        _animator.PlayHoverEnter(transform);
+    }
 
-    public void Render (ICardModel card)
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        _animator.PlayHoverExit(transform);
+    }
+
+    public void LockCard()
+    {
+        _isSelected = true;
+    }
+
+    public void Render(ICardModel card)
     {
         ClearStats();
+        bool hasPlayer = card.HasPlayer;
+
         Model = card;
         _background.color = _colorMap[card.Config.Rarity];
-        _image.sprite = card.Config.Icon;
-        _name.text = card.Name;
-        _level.text = card.HasPlayer ? (card.Level + 1).ToString() : TextLocalizator.New;
-        _toggle.isOn = card.HasPlayer == false;
-        _descrioptionPanel.SetActive(card.HasPlayer == false);
+        _icon.sprite = card.Config.Icon;
+        _nameText.text = card.Name;
+        _levelText.text = hasPlayer ? (card.Level + 1).ToString() : TextLocalizator.New;
+        _toggle.isOn = hasPlayer == false;
+        _descriptionPanel.SetActive(hasPlayer == false);
         _isSelected = false;
 
-        _advButton.SetActive(_advServise.CanShowRewardADV(CardReward));
-        _advButton.SetRewardAction(SelectCard, CardReward);
+        _advButton.SetActive(_advService.CanShowRewardADV(AdRewardID.CardReward));
+        _advButton.SetRewardAction(SelectCard, AdRewardID.CardReward);
 
-        _descrioptionText.text = card.Description;
+        _descriptionText.text = card.Description;
         RenderStats(card);
     }
 
-    public void SelectCard ()
+    public void SelectCard()
     {
         if (Model.HasPlayer == false)
         {
@@ -127,108 +140,33 @@ public class CardView : ButtonClickHandler, IPointerEnterHandler, IPointerExitHa
         transform.Disable();
     }
 
-    public void PlayAppear (float delay = 0f)
+    public void PlayAppear(float delay = 0f)
     {
-        KillTweens();
-        _isAnimating = true;
-
-        transform.localScale = Vector3.one * _appearStartScale;
-
-        if (HasCanvasGroup)
-            _canvasGroup.alpha = 0f;
-
-        Sequence seq = DOTween.Sequence().SetUpdate(true);
-
-        seq.AppendInterval(delay);
-        seq.AppendCallback(() => _soundSpawner.Spawn(_appearSpound));
-        seq.Append(transform.DOScale(Vector3.one, _appearDuration).SetEase(Ease.OutBack));
-
-        if (HasCanvasGroup)
-            seq.Join(_canvasGroup.DOFade(1f, _appearDuration * 0.6f).SetEase(Ease.OutQuad));
-
-        seq.OnComplete(() => _isAnimating = false);
+        _animator.PlayAppear(transform, delay, () => _soundSpawner.Spawn(_appearSound));
     }
 
-    public void PlayDisappear (Action onComplete = null)
+    public void PlayDisappear(Action onComplete = null)
     {
-        KillTweens();
-        _isAnimating = true;
-
-        Sequence seq = DOTween.Sequence().SetUpdate(true);
-
-        seq.Join(transform.DOScale(Vector3.one * _appearStartScale, _disappearDuration).SetEase(Ease.InBack));
-
-        if (HasCanvasGroup)
-            seq.Join(_canvasGroup.DOFade(0f, _disappearDuration).SetEase(Ease.InQuad));
-
-        seq.OnComplete(() =>
+        if (onComplete == null)
         {
-            onComplete?.Invoke();
+            onComplete = OnComplete;
+        }
+        else
+        {
+            onComplete += OnComplete;
+        }
+
+        _animator.PlayDisappear(transform, onComplete);
+
+        void OnComplete()
+        {
             Destroy(gameObject);
-        });
+        }
     }
 
-    public void OnPointerEnter (PointerEventData eventData)
+    private void RenderStats(ICardModel card)
     {
-        if (_isAnimating)
-            return;
-
-        PlayHoverEnter();
-    }
-
-    public void OnPointerExit (PointerEventData eventData)
-    {
-        if (_isAnimating)
-            return;
-
-        PlayHoverExit();
-    }
-
-    private void PlayHoverEnter ()
-    {
-        PlayScaleTween(Vector3.one * _hoverScale, Vector3.one, _hoverDuration, Ease.OutQuad);
-    }
-
-    private void PlayHoverExit ()
-    {
-        PlayScaleTween(Vector3.one, Vector3.one * _hoverScale, _hoverDuration, Ease.OutQuad);
-    }
-
-    private void PlayClickPop ()
-    {
-        transform.DOKill();
-        transform.localScale = Vector3.one;
-
-        transform.DOScale(Vector3.one * _clickPopScale, _clickPopDuration)
-            .SetEase(Ease.OutQuad)
-            .SetUpdate(true)
-            .OnComplete(() =>
-                transform.DOScale(Vector3.one, _clickPopDuration)
-                    .SetEase(Ease.InQuad)
-                    .SetUpdate(true));
-    }
-
-    private void PlayScaleTween (Vector3 targetScale, Vector3 startScale, float duration, Ease ease)
-    {
-        transform.DOKill();
-        transform.localScale = startScale;
-
-        transform.DOScale(targetScale, duration)
-            .SetEase(ease)
-            .SetUpdate(true);
-    }
-
-    private void KillTweens ()
-    {
-        transform.DOKill();
-
-        if (HasCanvasGroup)
-            _canvasGroup.DOKill();
-    }
-
-    private void RenderStats (ICardModel card)
-    {
-        foreach (var item in card.GetStatsText(card.HasPlayer))
+        foreach (ItemStat item in card.GetStatsText(card.HasPlayer))
         {
             StatTextHolder statTextHolder = _poolService.Get(_statTextHolder, _statsParent);
             statTextHolder.RenderText(item, card.HasPlayer);
@@ -236,12 +174,14 @@ public class CardView : ButtonClickHandler, IPointerEnterHandler, IPointerExitHa
         }
     }
 
-    private void ClearStats ()
+    private void ClearStats()
     {
-        foreach (var item in _statTextHolders)
+        foreach (StatTextHolder item in _statTextHolders)
         {
             if (item != null)
+            {
                 _poolService.Release(item);
+            }
         }
 
         _statTextHolders.Clear();

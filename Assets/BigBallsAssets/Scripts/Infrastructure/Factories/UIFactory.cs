@@ -1,78 +1,57 @@
+using System;
 using System.Collections.Generic;
+using Assets.BigBallsAssets.Scripts.Data.Enums;
 using BigBalls.Configs;
 using BigBalls.Infrastructure.DI;
 using BigBalls.Services;
 using BigBalls.UI;
 using UnityEngine;
+using UnityEngine.Scripting;
 using VContainer.Unity;
 
 namespace BigBalls.Factories
 {
+    [Preserve]
     public class UIFactory : IUIFactory
     {
-        private readonly IObjectResolverProvider _resolverProvider;
+        private readonly WindowData _windowData;
         private readonly IResourceLoader _resourceLoader;
-        private readonly Dictionary<WindowType, WindowBase> _windowCache = new Dictionary<WindowType, WindowBase>();
+        private readonly IObjectResolverProvider _resolverProvider;
+        private readonly Dictionary<Type, WindowBase> _windowCache = new();
 
-        private WindowData _windowData;
-
-        public UIFactory (
-            IObjectResolverProvider resolverProvider,
-            IResourceLoader resourceLoader)
+        public UIFactory(IResourceLoader resourceLoader, IObjectResolverProvider resolverProvider)
         {
-            _resolverProvider = resolverProvider;
             _resourceLoader = resourceLoader;
+            _resolverProvider = resolverProvider;
             _windowData = _resourceLoader.Load<WindowData>();
         }
 
         public UIRoot UIRoot { get; private set; }
 
-        public T Get<T> (WindowType type) where T : WindowBase
+        public T Get<T>()
+            where T : WindowBase
         {
-            if (_windowCache.ContainsKey(type) == false)
+            Type type = typeof(T);
+
+            if (_windowCache.ContainsKey(type))
             {
-                WindowBase window = GetOrCreateWindow(type);
-                window.Close(true);
-                return (T) window;
+                return (T)_windowCache[type];
             }
 
-            return (T) _windowCache[type];
+            T window = CreateWindow<T>();
+            window.Close(true);
+
+            _windowCache.Add(type, window);
+
+            return window;
         }
 
-        public void CreateUIRoot ()
+        public void CreateUIRoot()
         {
             UIRoot = _resolverProvider.CurrentResolver.Instantiate(_resourceLoader.Load<UIRoot>());
         }
 
-        public HUD CreateHUD () => GetOrCreateWindow(WindowType.HUD) as HUD;
-
-        public SettingsView CreateSettings () => GetOrCreateWindow(WindowType.Settings) as SettingsView;
-
-        public MainMenu CreateMainMenu () => GetOrCreateWindow(WindowType.MainMenu) as MainMenu;
-
-        public PauseWindow CreatePauseWindow () => GetOrCreateWindow(WindowType.Pause) as PauseWindow;
-
-        public LouseLevelMenu CreateLouseMenu () => GetOrCreateWindow(WindowType.LouseLevelMenu) as LouseLevelMenu;
-
-        public WinLevelMenu CreateWinMenu () => GetOrCreateWindow(WindowType.WinLevelMenu) as WinLevelMenu;
-
-        public BallTreeUI CreateBallTree () => GetOrCreateWindow(WindowType.BallTree) as BallTreeUI;
-
-        public CardSelectionMenu CreateCardMenu () => GetOrCreateWindow(WindowType.CardMenu) as CardSelectionMenu;
-
-        public CardInventory CreateInventoryMenu () => GetOrCreateWindow(WindowType.Inventory) as CardInventory;
-
-        public SplitingPanel CreateSplitingPanel () => GetOrCreateWindow(WindowType.MergeWindow) as SplitingPanel;
-
-        public Background CreateBackgroung () => GetOrCreateWindow(WindowType.Background, UIRoot.BackgroundUIHolder) as Background;
-
-        public ChestItemDropView CreateChestWindow () => GetOrCreateWindow(WindowType.OpenChest, UIRoot.BackgroundUIHolder) as ChestItemDropView;
-
-        public LeaderBoard CreateLeaderboard () => GetOrCreateWindow(WindowType.LeaderBoard) as LeaderBoard;
-
-        public Shop CreateShop () => GetOrCreateWindow(WindowType.Shop) as Shop;
-
-        public void CreateJoystick (IInputService inputService)
+        public void CreateJoystick(IInputService inputService)
         {
             if (inputService.GetSelf() is MobileInputService mobileInput)
             {
@@ -80,37 +59,37 @@ namespace BigBalls.Factories
             }
         }
 
-        public LevelSelectionPanel CreateLevelSelect () => GetOrCreateWindow(WindowType.LevelSelect) as LevelSelectionPanel;
-
-        public void ClearCache ()
+        public void ClearCache()
         {
             _windowCache.Clear();
         }
 
-        private WindowBase GetOrCreateWindow (WindowType windowType, Transform parent = null)
+        private T CreateWindow<T>()
+            where T : WindowBase
         {
-            if (_windowCache.TryGetValue(windowType, out var cachedWindow))
-            {
-                return cachedWindow;
-            }
+            T prefab = _windowData.Get<T>();
+            Transform parent = GetParent(prefab.Container);
 
-            var newWindow = CreateWindow(windowType, parent);
-            _windowCache.Add(windowType, newWindow);
-            return newWindow;
+            T window = _resolverProvider.CurrentResolver.Instantiate(prefab, parent);
+            _resolverProvider.CurrentResolver.Inject(window);
+
+            return window;
         }
 
-        private WindowBase CreateWindow (WindowType windowType, Transform parent = null)
+        private Transform GetParent(WindowContainer container)
         {
-            WindowBase window;
-            WindowBase prefab = _windowData.Get(windowType);
+            if (UIRoot == null)
+            {
+                CreateUIRoot();
+            }
 
-            if (parent == null)
-                window = _resolverProvider.CurrentResolver.Instantiate(prefab, UIRoot.SafeAreaUIHolder);
-            else
-                window = _resolverProvider.CurrentResolver.Instantiate(prefab, parent);
-
-            _resolverProvider.CurrentResolver.Inject(window);
-            return window;
+            return container switch
+            {
+                WindowContainer.None => throw new ArgumentException(),
+                WindowContainer.Safe => UIRoot.SafeAreaUIHolder,
+                WindowContainer.Background => UIRoot.BackgroundUIHolder,
+                _ => throw new NotImplementedException(),
+            };
         }
     }
 }

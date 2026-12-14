@@ -34,7 +34,7 @@ public class SplitingPanel : PauseWindow
         ButtonPanel.gameObject.SetActive(true);
         SplitingWindow.gameObject.SetActive(false);
         MergeWindow.gameObject.SetActive(false);
-        _windowService.Get<HUD>(WindowType.HUD).Close();
+        _windowService.Get<HUD>().Close();
 
         base.Open();
         int mergeCount = _mergeService.GetAvailableMerges().Count;
