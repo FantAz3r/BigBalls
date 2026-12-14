@@ -88,7 +88,7 @@ namespace BigBalls.Factories
                 WindowContainer.None => throw new ArgumentException(),
                 WindowContainer.Safe => UIRoot.SafeAreaUIHolder,
                 WindowContainer.Background => UIRoot.BackgroundUIHolder,
-                _ => throw new NotImplementedException()
+                _ => throw new NotImplementedException(),
             };
         }
     }
