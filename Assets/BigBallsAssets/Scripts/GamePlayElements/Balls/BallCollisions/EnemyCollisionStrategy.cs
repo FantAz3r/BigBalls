@@ -9,14 +9,14 @@ public class EnemyCollisionStrategy : ICollisionStrategy
     private IDamageService _damageService;
 
     [Inject]
-    public void Construct (IEntityRepository entityRepository, IDamageService damageService)
+    public void Construct(IEntityRepository entityRepository, IDamageService damageService)
     {
         _entityRepository = entityRepository;
         _damageService = damageService;
 
     }
 
-    public bool HandleCollision (Ball ball, Collision collision)
+    public bool HandleCollision(Ball ball, Collision collision)
     {
         if (collision.gameObject.TryGetComponent<Shield>(out _))
         {
@@ -44,22 +44,29 @@ public class EnemyCollisionStrategy : ICollisionStrategy
 
             OnHit(sunOrb, ball);
         }
+        else if (collision.gameObject.TryGetComponent(out InfernalColumn column))
+        {
+            if (column == null)
+                return false;
+
+            OnHit(column, ball);
+        }
 
         return false;
     }
 
-    private void OnHit (IEntity entity, Ball ball)
+    private void OnHit(IEntity entity, Ball ball)
     {
         StatHolder statHolder = _entityRepository.GetStatHolder(ball);
 
         if (statHolder.TryGetStat(out Stat stat, StatType.Damage))
         {
             float finalDamage = _damageService.ApplyDamage(ball, entity, stat.CurrentValue, ball.Config.DamageColor);
+            Debug.Log($"{entity} {finalDamage}");
             ball.CalculateDamage(finalDamage);
         }
 
         ball.SetCanReturnToBag(true);
-
         ball.EventHandler.HitEntity(entity);
 
         if (entity is Enemy enemy && enemy.EnemyHitedAnimation != null)
@@ -70,7 +77,7 @@ public class EnemyCollisionStrategy : ICollisionStrategy
         ball.EventHandler.Hit();
     }
 
-    public void HandleTrigger (Ball ball, Collider other)
+    public void HandleTrigger(Ball ball, Collider other)
     {
         if (other.TryGetComponent<Shield>(out _))
             return;
@@ -87,6 +94,10 @@ public class EnemyCollisionStrategy : ICollisionStrategy
         else if (other.TryGetComponent(out SunOrb sunOrb))
         {
             OnHit(sunOrb, ball);
+        }
+        else if (other.TryGetComponent(out InfernalColumn column))
+        {
+            OnHit(column, ball);
         }
     }
 }
