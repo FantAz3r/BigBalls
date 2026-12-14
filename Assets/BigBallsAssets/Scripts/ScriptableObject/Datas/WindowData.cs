@@ -1,28 +1,30 @@
 using System;
 using System.Collections.Generic;
-using UnityEngine;
+using System.Linq;
 using BigBalls.Srtucts;
 using BigBalls.UI;
+using UnityEngine;
 
 namespace BigBalls.Configs
 {
     [CreateAssetMenu(fileName = "Data", menuName = "Datas/WindowData")]
-
     public class WindowData : ScriptableObject
     {
-        public List<WindowInfo> WindowInfos = new List<WindowInfo>();
+        [SerializeField] private WindowBase[] _windows;
 
-        public WindowBase Get(WindowType windowType)
+        public List<WindowInfo> WindowInfos = new();
+
+        private void OnValidate()
         {
-            foreach (WindowInfo info in WindowInfos)
-            {
-                if (info.Type == windowType)
-                {
-                    return info.Pefab;
-                }
-            }
+            _windows = _windows.Distinct().ToArray();
+        }
 
-            throw new ArgumentNullException(nameof(windowType));
+        public T Get<T>()
+            where T : WindowBase
+        {
+            Type type = typeof(T);
+
+            return (T)_windows.First(window => window.GetType() == type);
         }
     }
 }

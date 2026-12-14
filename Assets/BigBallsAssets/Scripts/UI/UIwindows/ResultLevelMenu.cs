@@ -90,9 +90,9 @@ namespace BigBalls.UI
                     _chestImage.sprite = chestConfig.CloseIcon;
 
                 ChestModel chestModel = new ChestModel((int) level, chestConfig);
-                ChestItemDropView chestItemDrop = UIFactory.Get<ChestItemDropView>(WindowType.OpenChest);
+                ChestItemDropView chestItemDrop = UIFactory.Get<ChestItemDropView>();
 
-                UIFactory.Get<HUD>(WindowType.HUD).Close();
+                UIFactory.Get<HUD>().Close();
                 chestItemDrop.Init(chestModel, levelButton);
                 chestItemDrop.Close();
             }

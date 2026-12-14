@@ -56,7 +56,7 @@ public class SplitingWindow : MonoBehaviour
     public void Init (PlayerCardHolder playerCardHolder)
     {
         _cardHolder = playerCardHolder;
-        _splitingPanel = _windowService.Get<SplitingPanel>(WindowType.MergeWindow);
+        _splitingPanel = _windowService.Get<SplitingPanel>();
     }
 
     public void Open ()
@@ -67,7 +67,7 @@ public class SplitingWindow : MonoBehaviour
 
     public void Close ()
     {
-        _windowService.Get<HUD>(WindowType.HUD).Open();
+        _windowService.Get<HUD>().Open();
         _splitingPanel.Close();
         ClearStats();
     }

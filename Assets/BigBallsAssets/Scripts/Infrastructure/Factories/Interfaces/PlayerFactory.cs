@@ -99,10 +99,10 @@ namespace BigBalls.Factories
             _louseService.SetLouseReason(deathHandler);
             _player.Construct(playerID, deathHandler, statHolder);
 
-            HUD hUD = _uIFactory.Get<HUD>(WindowType.HUD);
+            HUD hUD = _uIFactory.Get<HUD>();
             hUD.PlayerHealthViewer.Init(statHolder[StatType.Health]);
             hUD.PlayerExperienceViewer.Init(_playerExperience);
-            _uIFactory.Get<CardSelectionMenu>(WindowType.CardMenu).Init(_cardHolder);
+            _uIFactory.Get<CardSelectionMenu>().Init(_cardHolder);
             hUD.PlayerSlots.Init(_cardHolder);
 
             foreach (var component in components)
@@ -154,7 +154,7 @@ namespace BigBalls.Factories
 
             PlayerBallContainer playerBallContainer = new PlayerBallContainer(statHolder[StatType.BallBag]);
             _objectResolver.CurrentResolver.Inject(playerBallContainer);
-            _uIFactory.Get<HUD>(WindowType.HUD).BulletViever.Init(playerBallContainer, statHolder[StatType.BallBag]);
+            _uIFactory.Get<HUD>().BulletViever.Init(playerBallContainer, statHolder[StatType.BallBag]);
             _uIFactory.UIRoot.BulletViever.Init(playerBallContainer, statHolder[StatType.BallBag]);
 
             ArtefactContainer artefactContainer = new ArtefactContainer(_effectFactory, _enemySpawner, playerBallContainer, statHolder, _artefactsRepository);
@@ -167,7 +167,7 @@ namespace BigBalls.Factories
                 player.ResourceCollector.Init(collectRange);
             }
 
-            SplitingPanel splitingPanel = _uIFactory.Get<SplitingPanel>(WindowType.MergeWindow);
+            SplitingPanel splitingPanel = _uIFactory.Get<SplitingPanel>();
             splitingPanel.MergeWindow.Init(_cardHolder);
             splitingPanel.SplitingWindow.Init(_cardHolder);
 

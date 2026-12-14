@@ -87,7 +87,7 @@ public class CardSelectionMenu : PauseWindow
 
     public void OpenMenu()
     {
-        _uIFactory.Get<HUD>(WindowType.HUD).Close();
+        _uIFactory.Get<HUD>().Close();
         base.Open();
         _levelText.text = $"{TextLocalizator.LevelUP} {_playerExperience.Level + 1}";
 
@@ -268,6 +268,6 @@ public class CardSelectionMenu : PauseWindow
     private void CloseCardMenu()
     {
         Close();
-        _uIFactory.Get<HUD>(WindowType.HUD).Open();
+        _uIFactory.Get<HUD>().Open();
     }
 }

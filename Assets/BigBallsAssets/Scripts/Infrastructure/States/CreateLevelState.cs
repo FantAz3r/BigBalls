@@ -139,7 +139,7 @@ namespace BigBalls.Infrastructure
             _poolService.SetCurrentLevelConfig(LevelConfig);
             _poolService.InitializePools();
 
-            _uIFactory.Get<CardInventory>(WindowType.Inventory);
+            _uIFactory.Get<CardInventory>();
 
             Camera camera = CreateCamera();
             CameraOrbit cameraOrbit = camera.GetComponent<CameraOrbit>();
@@ -168,7 +168,7 @@ namespace BigBalls.Infrastructure
 
             _sceneContainerProvider.BackgroundLooper.StartMove();
             _soundSpawner.Spawn(SoundType.StartGame);
-            _uIFactory.Get<MainMenu>(WindowType.MainMenu).Close();
+            _uIFactory.Get<MainMenu>().Close();
             _uIFactory.UIRoot.GlobalWalletView.Disable();
             _levelTimeline.Start(LevelConfig);
             _winService.SetLevelConfig(LevelConfig);
@@ -197,7 +197,7 @@ namespace BigBalls.Infrastructure
             _inputService.EnableGameplayInput();
             _playerFactory.OnPlayerSpawned();
 
-            _uIFactory.Get<HUD>(WindowType.HUD).GameTutorial.Open();
+            _uIFactory.Get<HUD>().GameTutorial.Open();
         }
 
         private Camera CreateCamera ()
@@ -211,7 +211,7 @@ namespace BigBalls.Infrastructure
         private void CreateGameUI ()
         {
             _windowService.Open<HUD>();
-            _uIFactory.Get<HUD>(WindowType.HUD).WaveViewer.StartView(LevelConfig);
+            _uIFactory.Get<HUD>().WaveViewer.StartView(LevelConfig);
             _uIFactory.UIRoot.GlobalWalletView.Disable();
         }
 

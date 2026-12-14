@@ -33,7 +33,7 @@ public class MergeWindow : MonoBehaviour
     public void Init (PlayerCardHolder cardHolder)
     {
         _cardHolder = cardHolder;
-        _splitingPanel = _uIFactory.Get<SplitingPanel>(WindowType.MergeWindow);
+        _splitingPanel = _uIFactory.Get<SplitingPanel>();
     }
 
     public void Open ()

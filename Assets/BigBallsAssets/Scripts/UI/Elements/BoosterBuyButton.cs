@@ -76,7 +76,9 @@ public class BoosterBuyButton : ButtonClickHandler
             _priceText.color = (!bought && _wallet.Coins < cost) ? Color.red : Color.yellow;
         }
 
-        if (TryGetComponent<UnityEngine.UI.Button>(out var b))
+        if (TryGetComponent<UnityEngine.UI.Button>(out var b) && b != null)
+        {
             b.interactable = !bought && _wallet.Coins >= cost;
+        }
     }
 }
