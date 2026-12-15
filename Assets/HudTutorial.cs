@@ -34,6 +34,7 @@ public class HudTutorial : MonoBehaviour
 
     private IPlayerExperience _playerExperience;
     private IWalletModel _walletModel;
+    private ITimeService _timeService;
     private LevelTimeline _levelTimeline;
     private ScoreCounter _scoreCounter;
     private CreateLevelState _createLevelState;
@@ -44,20 +45,22 @@ public class HudTutorial : MonoBehaviour
     private readonly Queue<TipRequest> _queue = new();
     private TipRequest _current;
     private bool _isShowing;
+    private bool _tutorialClosed;
+    private bool _isTransitioning;
 
     private struct TipRequest
     {
         public HighliterUI Element;
         public HighliterUI Tip;
 
-        public TipRequest(HighliterUI element, HighliterUI tip)
+        public TipRequest (HighliterUI element, HighliterUI tip)
         {
             Element = element;
             Tip = tip;
         }
     }
 
-    private void Awake()
+    private void Awake ()
     {
         if (_isInited == false)
             return;
@@ -79,9 +82,22 @@ public class HudTutorial : MonoBehaviour
         _slots.OnArtefactsWindowRequested += OnArtefactAdded;
         _slots.OnBallsWindowRequested += OnBallAdded;
         _scoreCounter.ScoreAdded += OnScoreAdded;
+
+        _tutorialClosed = _tutorialPanel.IsTutorialShowed;
+        if (!_tutorialClosed)
+            _tutorialPanel.Clicked += OnTutorialClosed;
     }
 
-    private void OnDestroy()
+    private void OnTutorialClosed ()
+    {
+        _tutorialPanel.Clicked -= OnTutorialClosed;
+        _tutorialClosed = true;
+
+        if (!_isShowing && _queue.Count > 0)
+            ShowNext();
+    }
+
+    private void OnDestroy ()
     {
         _comboViewer.PopUp -= OnViewCombo;
         _playerExperience.ValueChanged -= OnExpAdded;
@@ -90,6 +106,7 @@ public class HudTutorial : MonoBehaviour
         _slots.OnArtefactsWindowRequested -= OnArtefactAdded;
         _slots.OnBallsWindowRequested -= OnBallAdded;
         _scoreCounter.ScoreAdded -= OnScoreAdded;
+        _tutorialPanel.Clicked -= OnTutorialClosed;
 
         if (_waitActiveCoroutine != null)
         {
@@ -99,13 +116,14 @@ public class HudTutorial : MonoBehaviour
     }
 
     [Inject]
-    public void Construct(
+    public void Construct (
         IPlayerExperience playerExperience,
         IWalletModel walletModel,
         LevelTimeline levelTimeline,
         ScoreCounter scoreCounter,
         CreateLevelState createLevelState,
-        ICoroutineRunner coroutineRunner)
+        ICoroutineRunner coroutineRunner,
+        ITimeService timeService)
     {
         _coroutineRunner = coroutineRunner;
         _playerExperience = playerExperience;
@@ -113,64 +131,68 @@ public class HudTutorial : MonoBehaviour
         _levelTimeline = levelTimeline;
         _scoreCounter = scoreCounter;
         _createLevelState = createLevelState;
+        _timeService = timeService;
         _isInited = true;
     }
 
-    private void OnBallAdded()
+    private void OnBallAdded ()
     {
         _slots.OnBallsWindowRequested -= OnBallAdded;
         Enqueue(_balls, _ballsTip);
     }
 
-    private void OnArtefactAdded()
+    private void OnArtefactAdded ()
     {
         _slots.OnArtefactsWindowRequested -= OnArtefactAdded;
         Enqueue(_artefacts, _artefactsTip);
     }
 
-    private void OnExpAdded()
+    private void OnExpAdded ()
     {
         _playerExperience.ValueChanged -= OnExpAdded;
         Enqueue(_expSlider, _expSliderTip);
     }
 
-    private void OnCoinAdded(IWalletModel walletModel)
+    private void OnCoinAdded (IWalletModel walletModel)
     {
         _walletModel.OnValueChanged -= OnCoinAdded;
         Enqueue(_wallet, _walletTip);
     }
 
-    private void OnLevelStarted()
+    private void OnLevelStarted ()
     {
         _levelTimeline.LevelStarted -= OnLevelStarted;
         Enqueue(_waveSlider, _waveSliderTip);
     }
 
-    private void OnScoreAdded()
+    private void OnScoreAdded ()
     {
         _scoreCounter.ScoreAdded -= OnScoreAdded;
         Enqueue(_score, _scoreTip);
     }
 
-    private void OnViewCombo()
+    private void OnViewCombo ()
     {
         _comboViewer.PopUp -= OnViewCombo;
         Enqueue(_comboCounter, _comboCounterTip);
     }
 
-    private void Enqueue(HighliterUI element, HighliterUI tip)
+    private void Enqueue (HighliterUI element, HighliterUI tip)
     {
         if (element == null)
             return;
 
         _queue.Enqueue(new TipRequest(element, tip));
 
-        if (!_isShowing)
+        if (_tutorialClosed && !_isShowing)
             ShowNext();
     }
 
-    private void ShowNext()
+    private void ShowNext ()
     {
+        if (_isTransitioning)
+            return;
+
         if (_queue.Count == 0)
         {
             _isShowing = false;
@@ -178,6 +200,7 @@ public class HudTutorial : MonoBehaviour
             return;
         }
 
+        _isTransitioning = true;
         _isShowing = true;
         _current = _queue.Dequeue();
 
@@ -191,7 +214,7 @@ public class HudTutorial : MonoBehaviour
         _waitActiveCoroutine = _coroutineRunner.StartCoroutine(WaitActiveAndEnable(_current));
     }
 
-    private IEnumerator WaitActiveAndEnable(TipRequest request)
+    private IEnumerator WaitActiveAndEnable (TipRequest request)
     {
         while (gameObject.activeInHierarchy == false)
             yield return null;
@@ -199,19 +222,28 @@ public class HudTutorial : MonoBehaviour
         if (request.Element == null)
         {
             _waitActiveCoroutine = null;
+            _isTransitioning = false;
             ShowNext();
             yield break;
         }
 
+        _timeService.StopGame();
         request.Element.Enable();
         request.Element.Show();
         request.Tip?.Enable();
 
         _waitActiveCoroutine = null;
+        _isTransitioning = false;
     }
 
-    public void CloseTip()
+    public void CloseTip ()
     {
+        if (_waitActiveCoroutine != null)
+        {
+            _coroutineRunner.StopCoroutine(_waitActiveCoroutine);
+            _waitActiveCoroutine = null;
+        }
+
         _current.Element?.Hide();
         _current.Tip?.Disable();
         _current = default;

@@ -32,7 +32,6 @@ namespace BigBalls.Infrastructure.DI
         private void BindStates (IContainerBuilder builder)
         {
             builder.Register<LoadingLevelState>(Lifetime.Singleton);
-            builder.Register<GameSaveState>(Lifetime.Singleton);
         }
 
         private void BindServices (IContainerBuilder builder)
