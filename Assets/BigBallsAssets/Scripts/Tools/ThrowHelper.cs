@@ -4,7 +4,7 @@ namespace Assets.BigBallsAssets.Scripts.Tools
 {
     public static class ThrowHelper
     {
-        public static T ThrowIfNull<T>(T argument)
+        public static T ThrowIfNull<T>(this T argument)
             where T : class
         {
             if (argument == null)
@@ -13,6 +13,14 @@ namespace Assets.BigBallsAssets.Scripts.Tools
             }
 
             return argument;
+        }
+
+        public static void ThrowIfTrue(this bool isTrue)
+        {
+            if (isTrue == true)
+            {
+                throw new ArgumentNullException();
+            }
         }
     }
 }
