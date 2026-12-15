@@ -33,7 +33,6 @@ namespace BigBalls.Infrastructure.DI
         private void BindStates (IContainerBuilder builder)
         {
             builder.Register<LoadingLevelState>(Lifetime.Singleton);
-            builder.Register<GameSaveState>(Lifetime.Singleton);
         }
 
         private void BindServices (IContainerBuilder builder)
@@ -86,8 +85,9 @@ namespace BigBalls.Infrastructure.DI
 
         protected override void OnDestroy ()
         {
-            _gameStateMashine = Container.Resolve<IGameStateMachine>();
-            _gameStateMashine.EnterIn<GameSaveState>();
+            ISaveService saveService = Container.Resolve<ISaveService>();
+            saveService.Save();
+            Debug.Log("save");
             base.OnDestroy();
         }
     }
