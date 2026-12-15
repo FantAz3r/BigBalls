@@ -24,6 +24,6 @@ public class ArtefactModel : ItemModel
 
     public override CardSaveData CreateSaveData() => new ArtefactSaveData((int)ArtefactConfig.ArtefactType, IsOpen, ItemEXP, NoneGameLevel);
 
-    protected override List<ItemStat> GetStats() => ArtefactConfig.GetStats(Level);
+    protected override List<ItemStat> GetStats() => ArtefactConfig.GetEffectStats(Level);
 
 }

@@ -156,7 +156,7 @@ public class UpgradePanel : MonoBehaviour
     {
         _statsParent.Enable();
 
-        foreach (var item in ball.Config.GetStats(ball.Level))
+        foreach (var item in ball.Config.GetEffectStats(ball.Level))
         {
             InitStatTextHolder(item, showNextLevel);
         }

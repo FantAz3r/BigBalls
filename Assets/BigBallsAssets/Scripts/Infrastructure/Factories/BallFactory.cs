@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using BigBalls.Configs;
 using BigBalls.GameplayObjects;
 using BigBalls.Infrastructure.DI;
 using BigBalls.Services;
@@ -13,21 +14,30 @@ namespace BigBalls.Factories
         private readonly IObjectResolver _objectResolver;
         private readonly IEntityRepository _entityRepository;
         private readonly IPoolService _poolService;
+        private readonly IIdentifierService _identifierService;
         private readonly BallRepository _ballRepository;
 
         public BallFactory (
             IObjectResolverProvider objectResolverProvider,
             IEntityRepository entityRepository,
             IPoolService poolService,
+            IIdentifierService identifierService,
             BallRepository ballRepository)
         {
             _objectResolver = objectResolverProvider.CurrentResolver;
             _entityRepository = entityRepository;
             _poolService = poolService;
             _ballRepository = ballRepository;
+            _identifierService = identifierService;
         }
 
         public event Action<BallModel> BallReturned;
+
+        public Ball Create (BallConfig ballConfig, EntityType type, Transform shooter, List<ICollisionStrategy> strategies, Quaternion rotation)
+        {
+            BallModel model = new BallModel(_identifierService.ID, ballConfig);
+            return Create(model, type, shooter, strategies, rotation);
+        }
 
         public Ball Create (BallModel ballModel, EntityType type, Transform shooter, List<ICollisionStrategy> strategies, Quaternion rotation)
         {

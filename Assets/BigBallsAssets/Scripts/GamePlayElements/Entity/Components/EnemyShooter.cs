@@ -17,7 +17,6 @@ public class EnemyShooter : ISubscribable
 
     private List<ICollisionStrategy> _collisionStrategies = new List<ICollisionStrategy>();
     private ICoroutineRunner _coroutineRunner;
-    private IIdentifierService _identifierService;
     private IBallFactory _ballFactory;
     private IObjectResolverProvider _objectResolverProvider;
     private SoundSpawner _soundSpawner;
@@ -43,10 +42,9 @@ public class EnemyShooter : ISubscribable
     public event Action Shooted;
 
     [Inject]
-    public void Construct (ICoroutineRunner coroutineRunner, IIdentifierService identifierService, IBallFactory ballFactory, SoundSpawner soundSpawner, IObjectResolverProvider objectResolverProvider)
+    public void Construct (ICoroutineRunner coroutineRunner, IBallFactory ballFactory, SoundSpawner soundSpawner, IObjectResolverProvider objectResolverProvider)
     {
         _coroutineRunner = coroutineRunner;
-        _identifierService = identifierService;
         _ballFactory = ballFactory;
         _soundSpawner = soundSpawner;
         _objectResolverProvider = objectResolverProvider;
@@ -76,8 +74,6 @@ public class EnemyShooter : ISubscribable
 
     public void Shoot ()
     {
-        BallModel ballModel = new BallModel(_identifierService.ID, _config.BallConfig);
-
         if (_target != null)
         {
             _direction = _target.position - _firePoint.transform.position;
@@ -88,8 +84,8 @@ public class EnemyShooter : ISubscribable
 
         Quaternion rotation = Quaternion.LookRotation(_direction, Vector3.up);
 
-        Ball ball = _ballFactory.Create(ballModel, EntityType.Enemy, _enemy.Transform, _collisionStrategies, rotation);
-        ball.transform.position = _firePoint.position;
+        Ball ball = _ballFactory.Create(_config.BallConfig, EntityType.Enemy, _enemy.Transform, _collisionStrategies, rotation);
+        ball.transform.position = new Vector3(_firePoint.position.x, 0.5f, _firePoint.position.z);
         ball.Mover.SetDirection(new Vector2(_direction.x, _direction.z));
         ball.Subscribe();
 
@@ -126,7 +122,7 @@ public class EnemyShooter : ISubscribable
 
     private void OnStatChanged (IReadonlyStat stat)
     {
-        _attackDelay = new WaitForSeconds((1 / stat.CurrentValue) * UnityEngine.Random.Range(0.6f, 1.4f));
+        _attackDelay = new WaitForSeconds((1 / stat.CurrentValue) * UnityEngine.Random.Range(0.75f, 1.25f));
     }
 
     private IEnumerator ShootRoutine ()

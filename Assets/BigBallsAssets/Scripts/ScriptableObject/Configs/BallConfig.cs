@@ -1,8 +1,8 @@
-﻿using BigBalls.Attributes;
+﻿using System.Collections.Generic;
+using System.Linq;
+using BigBalls.Attributes;
 using BigBalls.GameplayObjects;
 using BigBalls.StaticData;
-using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 namespace BigBalls.Configs
@@ -29,9 +29,9 @@ namespace BigBalls.Configs
         [field: SerializeField] public Vector2 Position { get; set; }
         public bool IsRoot => ParentTypes == null || ParentTypes.Count == 0;
 
-        public StatStruct Get(StatType statType) => Stats.Where(stat => stat.StatType == statType).FirstOrDefault();
+        public StatStruct Get (StatType statType) => Stats.Where(stat => stat.StatType == statType).FirstOrDefault();
 
-        public override List<ItemStat> GetStats(int level)
+        public override List<ItemStat> GetEffectStats (int level)
         {
             List<ItemStat> stats = new List<ItemStat>();
 
@@ -41,6 +41,15 @@ namespace BigBalls.Configs
             }
 
             return stats;
+        }
+
+        public Stat GetEntityStat (StatType type)
+        {
+            foreach (var item in Stats)
+                if (item.StatType == type)
+                    return new Stat(type, item.StartMaxValue, item.MinValue, item.StartCurrentValue);
+
+            return null;
         }
     }
 }

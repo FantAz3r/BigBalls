@@ -17,5 +17,5 @@ public class BallModel : ItemModel
 
 
     public override CardSaveData CreateSaveData() => new BallSaveData((int)BallConfig.BallType, ItemEXP, IsOpen, NoneGameLevel);
-    protected override List<ItemStat> GetStats() => BallConfig.GetStats(Level);
+    protected override List<ItemStat> GetStats() => BallConfig.GetEffectStats(Level);
 }

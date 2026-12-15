@@ -9,6 +9,8 @@ public class InfernalBoss : LevelBoss
 {
     [field: SerializeField] public InfernalBossConfig BossConfig { get; private set; }
     [field: SerializeField] public SkinnedMeshRenderer Mesh { get; private set; }
+    [field: SerializeField] public Collider Collider { get; private set; }
+    [field: SerializeField] public ParticleObject SplitParticle { get; private set; }
 
     private IObjectResolverProvider _resolverProvider;
 
@@ -19,8 +21,11 @@ public class InfernalBoss : LevelBoss
 
     // --- колонны ---
     public bool ColumnsActive { get; private set; }
+
     private readonly List<InfernalColumn> _aliveColumns = new();
     public IReadOnlyList<InfernalColumn> AliveColumns => _aliveColumns;
+    private float _columnsCooldownUntil;
+    private bool _columnsCooldownStarted;
 
     // --- фаза духов ---
     public int SpiritPhaseUses { get; private set; }
@@ -82,6 +87,10 @@ public class InfernalBoss : LevelBoss
     public void SetLastAttackState (IEnemyState state) => LastAttackState = state;
 
     // --- columns API ---
+    public bool CanSpawnColumns =>
+    ColumnsActive == false &&
+    (_columnsCooldownStarted == false || Time.time >= _columnsCooldownUntil);
+
     public void SetColumnsActive (bool active) => ColumnsActive = active;
 
     public void RegisterColumn (InfernalColumn column)
@@ -99,12 +108,22 @@ public class InfernalBoss : LevelBoss
 
     private void OnColumnDied (IEntity entity)
     {
-        if (entity is InfernalColumn column)
+        if (entity is not InfernalColumn column)
+            return;
+
+        UnregisterColumn(column);
+
+        if (_aliveColumns.Count == 0)
         {
-            UnregisterColumn(column);
-            if (_aliveColumns.Count == 0)
-                SetColumnsActive(false);
+            SetColumnsActive(false);
+            StartColumnsCooldown();
         }
+    }
+
+    private void StartColumnsCooldown ()
+    {
+        _columnsCooldownStarted = true;
+        _columnsCooldownUntil = Time.time + BossConfig.ColumnsCooldown; // 15f
     }
 
     // --- spirit phase API ---

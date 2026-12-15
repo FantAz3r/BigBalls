@@ -9,9 +9,7 @@ using VContainer;
 public class InfernalColumnsState : BossStateBase
 {
     private readonly InfernalBoss _boss;
-    private IObjectResolverProvider _resolverProvider;
     private IPoolService _poolService;
-    private IDamageService _damageService;
     private IEntityRepository _entityRepository;
     private IIdentifierService _identifierService;
 
@@ -20,20 +18,19 @@ public class InfernalColumnsState : BossStateBase
 
     [Inject]
     public void Construct (
-        IObjectResolverProvider resolverProvider,
         IPoolService poolService,
         IDamageService damageService,
-        IIdentifierService identifierService)
+        IIdentifierService identifierService,
+        IEntityRepository entityRepository)
     {
-        _resolverProvider = resolverProvider;
         _poolService = poolService;
-        _damageService = damageService;
         _identifierService = identifierService;
+        _entityRepository = entityRepository;
     }
 
     protected override void OnEnter ()
     {
-        if (_boss.ColumnsActive)
+        if (_boss.CanSpawnColumns == false)
         {
             StateMachine.ChangeState<InfernalIdleState>();
             return;
@@ -55,7 +52,7 @@ public class InfernalColumnsState : BossStateBase
         {
             float angle = baseAngle + angleStep * i;
             Vector3 dir = Quaternion.AngleAxis(angle, Vector3.up) * Vector3.forward;
-            Vector3 landPoint = _boss.transform.position + dir * cfg.ColumnsRadius;
+            Vector3 landPoint = _boss.transform.position + cfg.ColumOffset + dir * cfg.ColumnsRadius;
             landPoint.y = 0f;
 
             InfernalColumn column = _poolService.Get(cfg.ColumnPrefab, landPoint + Vector3.up * cfg.ColumnsStartHeight, Quaternion.identity);
@@ -71,9 +68,7 @@ public class InfernalColumnsState : BossStateBase
             {
                 hp.SelfReduceCurrentValue(hp.MaxValue);
                 hp.AddCurrentValue(cfg.ColumnHealth);
-                Debug.Log(hp.CurrentValue);
             }
-
 
             HealthHandler<InfernalColumn> handler = new HealthHandler<InfernalColumn>(hp, new List<ISubscribable>(), column);
             handler.Subscribe();
@@ -83,8 +78,28 @@ public class InfernalColumnsState : BossStateBase
                         cfg.ColumnsFallDamage, cfg.ColumnsFallRadius, cfg.ColumnsFallDamageMask,
                         cfg.ColumnHealPerSec, cfg.ColumnLifetime, handler);
 
+            column.EventHandler.Died += OnColumnDied;
+
             _boss.RegisterColumn(column);
         }
+    }
+
+    private void OnColumnDied (IEntity entity)
+    {
+        if (entity is not InfernalColumn column)
+            return;
+
+        column.EventHandler.Died -= OnColumnDied;
+
+        if (column.HealthHandler != null)
+            column.HealthHandler.Unsubscribe();
+
+        column.EventHandler.Suisided -= OnColumnDied;
+
+        _entityRepository.Remove(column);
+        _boss.UnregisterColumn(column);
+
+        _poolService.Release(column);
     }
 
     protected override void OnTick (float dt) { }

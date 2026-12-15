@@ -22,7 +22,7 @@ namespace BigBalls.Configs
         [field: SerializeField] public float LevelEXPMultipy { get; private set; } = 1.5f;
         [field: SerializeField] public bool IsOpen { get; private set; } = false;
 
-        public virtual List<ItemStat> GetStats(int level) => null;
+        public virtual List<ItemStat> GetEffectStats(int level) => null;
         public virtual List<BallConfig> GetBalls(int level) => null;
         public virtual List<ArtefactConfig> GetArtefacts(int level) => null;
 

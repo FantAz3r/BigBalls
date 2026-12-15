@@ -19,6 +19,6 @@ public class ArmorModel : ItemModel, IArmor
 
     protected override List<ItemStat> GetStats()
     {
-        return ArmorConfig.GetStats(Level);
+        return ArmorConfig.GetEffectStats(Level);
     }
 }

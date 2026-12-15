@@ -22,8 +22,10 @@ public class InfernalBossConfig : EnemyConfig
     public LayerMask ColumnsFallDamageMask;
     public InfernalColumn ColumnPrefab;
     public float ColumnHealth = 120f;
-    public float ColumnHealPerSec = 4f;      // на колонну
-    public float ColumnLifetime = 15f;       // страховка, если игрок не сломал
+    public float ColumnHealPerSec = 4f;
+    public float ColumnLifetime = 15f;
+    public float ColumnsCooldown = 15f;
+    public Vector3 ColumOffset = new Vector3(0, 0, -3);
     public AttackMark CollumFallMark;
 
     [Header("2. Floor Collapse")]
@@ -32,7 +34,7 @@ public class InfernalBossConfig : EnemyConfig
     public float FloorShakeTime = 0.6f;
     public float FloorFallTime = 0.35f;
     public float FloorFallDepth = 8f;
-    public float FloorKillRadius = 0.45f;    // половина стороны плитки
+    public float FloorKillRadius = 0.45f;
     public LayerMask FloorPlayerMask;
 
     [Header("3. Spirit Split")]
@@ -40,7 +42,7 @@ public class InfernalBossConfig : EnemyConfig
     public Ball SpiritPrefab;
     public int MaxSpirits = 20;
     public float SpiritBaseHealth = 50f;
-    public float SpiritRunDuration = 6f;
+    public float SpiritRunDuration = 15f;
     public float SpiritSpeed = 4f;
     public float SpiritAttackRange = 1.2f;
     public float SpiritDamage = 6f;
@@ -53,5 +55,5 @@ public class InfernalBossConfig : EnemyConfig
 
     [Header("4. Fireball")]
     public float FireballDuration = 1.5f;
-    public BallType FireballType = BallType.Fire; // ASSUMPTION: имя типа
+    public BallType FireballType = BallType.Fire;
 }
