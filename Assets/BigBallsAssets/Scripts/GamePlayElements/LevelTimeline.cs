@@ -211,7 +211,7 @@ public class LevelTimeline : IWinReason
         {
             LevelBoss levelBoss = _enemySpawner.SpawnLevelBoss(_levelConfig.LevelBoss);
             levelBoss.StatHolder.TryGetStat(out Stat health, StatType.Health);
-            _uIFactory.Get<HUD>(WindowType.HUD).WaveViewer.SetBossHealth(health);
+            _uIFactory.Get<HUD>().WaveViewer.SetBossHealth(health);
         }
 
         _mainCoroutine = null;

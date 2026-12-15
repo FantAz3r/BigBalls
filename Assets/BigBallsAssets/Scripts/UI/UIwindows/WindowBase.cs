@@ -1,18 +1,12 @@
-using BigBalls.Services;
+using Assets.BigBallsAssets.Scripts.Data.Enums;
 using UnityEngine;
-using VContainer;
 
 namespace BigBalls.UI
 {
-    public class WindowBase : MonoBehaviour, IWindow
+    public class WindowBase : MonoBehaviour
     {
-        private IInputService _inputService;
-
-        [Inject]
-        public void Construct(InputServiceAdapter inputServiceAdapter)
-        {
-            _inputService = inputServiceAdapter.Get();
-        }
+        [field: SerializeField]
+        public WindowContainer Container { get; private set; } = WindowContainer.Safe;
 
         public virtual void Open()
         {

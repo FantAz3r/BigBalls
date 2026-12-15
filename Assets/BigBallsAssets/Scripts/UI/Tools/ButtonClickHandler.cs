@@ -1,7 +1,6 @@
 ﻿using UnityEngine;
 using UnityEngine.UI;
 
-
 namespace BigBalls.UI
 {
     [RequireComponent(typeof(Button))]
@@ -10,17 +9,19 @@ namespace BigBalls.UI
     {
         public Button Button { get; private set; }
 
-        protected virtual void Awake ()
+        protected virtual void Awake()
         {
             Button = GetComponent<Button>();
-            Button?.onClick.AddListener(OnClick);
+            Button.onClick.AddListener(OnClick);
         }
 
-        private void OnDestroy ()
+        private void OnDestroy()
         {
-            Button?.onClick.RemoveListener(OnClick);
+            Button.onClick.RemoveListener(OnClick);
         }
 
-        protected virtual void OnClick () { }
+        protected virtual void OnClick()
+        {
+        }
     }
 }
