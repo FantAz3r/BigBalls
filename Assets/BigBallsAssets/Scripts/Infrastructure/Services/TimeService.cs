@@ -73,9 +73,9 @@ namespace BigBalls.Services
         {
             yield return new WaitForSecondsRealtime(delay);
 
-            _currentTimescale = Mathf.Max(targetTimescale, 0.1f);
+            _currentTimescale = Mathf.Max(targetTimescale, 0);
             Time.timeScale = _currentTimescale;
-            IsPaused = false;
+            IsPaused =false;
             IsPausedChanged?.Invoke(IsPaused);
 
             _delayedCoroutine = null;

@@ -1,5 +1,6 @@
 using System;
 using BigBalls.Infrastructure;
+using BigBalls.Services;
 using BigBalls.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -11,9 +12,9 @@ public class GameTutorial : PauseWindow, IPointerClickHandler
     [SerializeField] private RectTransform _mainPanel;
 
     private CreateLevelState _createLevelState;
-    private bool _isTutorialShowed;
 
     public event Action Clicked;
+    public bool IsTutorialShowed { get; private set; }
 
     [Inject]
     public void Construct (CreateLevelState createLevelState)
@@ -29,7 +30,7 @@ public class GameTutorial : PauseWindow, IPointerClickHandler
         base.Open();
         _mainPanel.Disable();
 
-        if (_isTutorialShowed == false)
+        if (IsTutorialShowed == false)
         {
             _mainPanel.Enable();
             _panel.Enable();
@@ -38,12 +39,11 @@ public class GameTutorial : PauseWindow, IPointerClickHandler
 
     public void OnPointerClick (PointerEventData eventData)
     {
-        if (_isTutorialShowed == false)
+        if (IsTutorialShowed == false)
         {
-            _isTutorialShowed = true;
+            IsTutorialShowed = true;
             Close();
-        }
-        else
             Clicked?.Invoke();
+        }
     }
 }
