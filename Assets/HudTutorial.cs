@@ -32,7 +32,6 @@ public class HudTutorial : MonoBehaviour
     [SerializeField] private HighliterUI _waveSlider;
     [SerializeField] private HighliterUI _waveSliderTip;
 
-
     private IPlayerExperience _playerExperience;
     private IWalletModel _walletModel;
     private LevelTimeline _levelTimeline;
@@ -42,7 +41,6 @@ public class HudTutorial : MonoBehaviour
     private ICoroutineRunner _coroutineRunner;
     private bool _isInited;
 
-    // Очередь запросов на показ
     private readonly Queue<TipRequest> _queue = new();
     private TipRequest _current;
     private bool _isShowing;
@@ -183,15 +181,13 @@ public class HudTutorial : MonoBehaviour
         _isShowing = true;
         _current = _queue.Dequeue();
 
-        _tutorialPanel.Clicked -= CloseTip;
-        _tutorialPanel.Clicked += CloseTip;
-
         if (_waitActiveCoroutine != null)
         {
             _coroutineRunner.StopCoroutine(_waitActiveCoroutine);
             _waitActiveCoroutine = null;
         }
 
+        _tutorialPanel.Open();
         _waitActiveCoroutine = _coroutineRunner.StartCoroutine(WaitActiveAndEnable(_current));
     }
 
@@ -207,7 +203,6 @@ public class HudTutorial : MonoBehaviour
             yield break;
         }
 
-        _tutorialPanel.Open();
         request.Element.Enable();
         request.Element.Show();
         request.Tip?.Enable();
@@ -215,13 +210,8 @@ public class HudTutorial : MonoBehaviour
         _waitActiveCoroutine = null;
     }
 
-    private void CloseTip()
+    public void CloseTip()
     {
-        _tutorialPanel.Clicked -= CloseTip;
-
-        if(_queue.Count == 0)
-            _tutorialPanel?.Close();
-
         _current.Element?.Hide();
         _current.Tip?.Disable();
         _current = default;

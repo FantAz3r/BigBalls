@@ -43,7 +43,5 @@ public class GameTutorial : PauseWindow, IPointerClickHandler
             _isTutorialShowed = true;
             Close();
         }
-        else
-            Clicked?.Invoke();
     }
 }

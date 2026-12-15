@@ -33,7 +33,7 @@ public class CardSelector
 
     public IEnumerable<ICardModel> GetCardsForSelection()
     {
-        if (_currentCards.Count > 0)
+        if (_currentCards != null && _currentCards.Count > 0)
         {
             return _currentCards;
         }
