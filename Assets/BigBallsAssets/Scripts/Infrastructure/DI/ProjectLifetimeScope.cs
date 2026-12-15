@@ -13,7 +13,6 @@ namespace BigBalls.Infrastructure.DI
     {
         [SerializeField] private CoroutineRunner _coroutineRunner;
         [SerializeField] private UpdateService _updateService;
-        private IGameStateMachine _gameStateMashine;
 
         protected override void Configure (IContainerBuilder builder)
         {
@@ -85,9 +84,7 @@ namespace BigBalls.Infrastructure.DI
 
         protected override void OnDestroy ()
         {
-            ISaveService saveService = Container.Resolve<ISaveService>();
-            saveService.Save();
-            Debug.Log("save");
+            Container.Resolve<ISaveService>().Save();
             base.OnDestroy();
         }
     }
