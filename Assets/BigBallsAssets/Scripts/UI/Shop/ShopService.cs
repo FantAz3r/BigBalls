@@ -1,0 +1,226 @@
+using BigBalls.Services;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+public class ShopService : IShopService
+{
+    private readonly ISaveService _save;
+    private readonly GlobalWallet _wallet;
+    private readonly ArtefactsRepository _artefacts;
+    private readonly WeaponRepository _weapons;
+    private readonly ArmorRepository _armors;
+    private readonly HelmetRepository _helmets;
+    private readonly GameConfig _config;
+
+    public ShopService (ISaveService save, IResourceLoader loader, GlobalWallet wallet,
+                       ArtefactsRepository artefacts, WeaponRepository weapons,
+                       ArmorRepository armors, HelmetRepository helmets)
+    {
+        _save = save;
+        _wallet = wallet;
+        _artefacts = artefacts;
+        _weapons = weapons;
+        _armors = armors;
+        _helmets = helmets;
+        _config = loader.Load<GameConfig>();
+    }
+
+    public event Action<ICardModel> OfferPurchased;
+    public event Action DailyRefreshed;
+
+    private ShopSaveData Shop => _save.GameProgress.Shop;
+    public IReadOnlyList<ICardModel> ArtefactOffers => new List<ICardModel>(_artefacts.AllModels.Values);
+
+    public DateTime NextRefreshUtc
+    {
+        get
+        {
+            long ticks = Shop.NextRefreshUtcTicks;
+            if (ticks <= 0) return DateTime.MinValue;
+            try { return new DateTime(ticks, DateTimeKind.Utc); }
+            catch { return DateTime.MinValue; }
+        }
+    }
+
+    public IReadOnlyList<ShopOffer> EquipmentCards
+    {
+        get
+        {
+            foreach (var offer in Shop.DailyEquipmentOffers)
+            {
+                if (offer.Card == null)
+                    TryFindEquipment(offer.CardId, out offer.Card);
+
+                offer.IsPurchased = Shop.DailyPurchasedSlots.Contains(offer.SlotIndex);
+            }
+            return Shop.DailyEquipmentOffers;
+        }
+    }
+
+    public void RefreshDaily(bool force = false)
+    {
+        var now = DateTime.UtcNow;
+
+        if (force == false && now < NextRefreshUtc)
+            return;
+
+        Shop.DailyEquipmentOffers.Clear();
+        Shop.DailyPurchasedSlots.Clear();
+        Shop.NextRefreshUtcTicks = now.Date.AddDays(1).ToUniversalTime().Ticks;
+
+        var allCards = new List<ICardModel>();
+        var seenIds = new HashSet<int>();
+
+        void TryAdd(ICardModel card)
+        {
+            if (card == null)
+                return;
+
+            allCards.Add(card);
+        }
+
+        foreach (var pair in _weapons.AllModels)
+        {
+            if (pair.Key == ItemType.Base)
+                continue;
+
+            TryAdd(pair.Value);
+        }
+
+        foreach (var pair in _armors.AllModels)
+            TryAdd(pair.Value);
+
+        foreach (var pair in _helmets.AllModels)
+            TryAdd(pair.Value);
+
+        int requiredCount = _config.DailyOfferPrices.Length;
+        int slotIndex = 0;
+
+        while (slotIndex < requiredCount && allCards.Count > 0)
+        {
+            int randomIndex = UnityEngine.Random.Range(0, allCards.Count);
+            var randomCard = allCards[randomIndex];
+
+            allCards.RemoveAt(randomIndex);
+
+            int price = _config.DailyOfferPrices[slotIndex];
+            int basePrice = _config.CostPerRarity[randomCard.Config.Rarity];
+            int amount = Mathf.Max(1, price / basePrice);
+
+            Shop.DailyEquipmentOffers.Add(new ShopOffer
+            {
+                Card = randomCard,
+                SlotIndex = slotIndex,
+                Price = price,
+                CardId = randomCard.ID,
+                Rarity = randomCard.Config.Rarity,
+                Amount = amount,
+                XpReward = amount
+            });
+
+            slotIndex++;
+        }
+
+        // 3. Предупреждение, если уникальных карт не хватило
+        if (slotIndex < requiredCount)
+        {
+            Debug.LogWarning($"[ShopService] Удалось набрать только {slotIndex} из {requiredCount} карт. " +
+                             $"Проверьте, что в репозиториях достаточно уникальных предметов (без базовой пушки).");
+        }
+
+        _save.Save();
+        DailyRefreshed?.Invoke();
+    }
+
+    public bool CanRefreshForAd () => Shop.DailyAdRefreshUsed < _config.MaxAdRefreshesPerDay;
+    public int GetRemainingAdRefreshes () => Mathf.Max(0, _config.MaxAdRefreshesPerDay - Shop.DailyAdRefreshUsed);
+
+    public bool TryRefreshForAd ()
+    {
+        if (CanRefreshForAd() == false)
+            return false;
+
+        Shop.DailyAdRefreshUsed++;
+        RefreshDaily(force: true);
+        return true;
+    }
+
+    public bool IsSlotPurchased (int slotIndex) => Shop.DailyPurchasedSlots.Contains(slotIndex);
+
+    public bool TryBuyEquipment (ShopOffer offer)
+    {
+        if (offer == null || IsSlotPurchased(offer.SlotIndex))
+            return false;
+
+        if (_wallet.TrySpendCoins(offer.Price) == false)
+            return false;
+
+        offer.IsPurchased = true;
+        Shop.DailyPurchasedSlots.Add(offer.SlotIndex);
+        offer.Card.AddItemEXP(offer.Amount);
+        _save.Save();
+
+        if (TryFindEquipment(offer.CardId, out var model))
+            OfferPurchased?.Invoke(model);
+
+        return true;
+    }
+
+    public bool TryBuyArtefact (ICardModel card)
+    {
+        if (card == null)
+            return false;
+
+        if (card.IsOpen)
+            return false;
+
+        if (!_wallet.TrySpendCoins(card.Price))
+            return false;
+
+        card.OpenItem();
+        _save.Save();
+        OfferPurchased?.Invoke(card);
+        return true;
+    }
+
+    public bool TryUpgradeArtefact (ICardModel card)
+    {
+        if (card == null || card.IsOpen == false)
+            return false;
+
+        if (_wallet.TrySpendCoins(card.Price) == false)
+            return false;
+
+        card.AddItemEXP(card.EXPForNextLevel);
+        card.TryUpgradeNoneGameLevel();
+        _save.Save();
+        OfferPurchased?.Invoke(card);
+        return true;
+    }
+
+    private bool TryFindEquipment (int id, out ICardModel model)
+    {
+        if (_weapons.AllModels.TryGetValue((ItemType) id, out var weapon))
+        {
+            model = weapon;
+            return true;
+        }
+
+        if (_armors.AllModels.TryGetValue((ItemType) id, out var a))
+        {
+            model = a;
+            return true;
+        }
+
+        if (_helmets.AllModels.TryGetValue((ItemType) id, out var h))
+        {
+            model = h;
+            return true;
+        }
+
+        model = null;
+        return false;
+    }
+}

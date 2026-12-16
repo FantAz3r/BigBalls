@@ -1,73 +1,39 @@
-using System;
+using BigBalls.Infrastructure.DI;
 
-public class LoadingLevelState : IPayloadedState<LevelID>
+namespace BigBalls.Infrastructure
 {
-    private SceneLoader _sceneLoader;
-    private LevelID _currentLevel;
-    private LevelID _previousLevel;
-
-    public LoadingLevelState(SceneLoader sceneLoader)
+    public class LoadingLevelState : IPayloadedState<LevelID>
     {
-    }
+        private readonly ISceneLoader _sceneLoader;
+        private readonly IGameStateMachine _gameStateMachine;
 
-    public void Enter(LevelID level)
-    {
-        InitCurrentLevel(level);
-    }
+        private LevelID _currentLevel;
 
-    public void Exit()
-    {
-    }
-   
-
-    private void InitCurrentLevel(LevelID level)
-    {
-        _previousLevel = _currentLevel;
-        _currentLevel = level;
-
-        switch (level)
+        public LoadingLevelState(ISceneLoader sceneLoader, IGameStateMachine gameStateMachine)
         {
-            case LevelID.MainMenu:
-                _sceneLoader.Load(level.ToString(), InitMainMenu, false);
-                //YG2.GameReadyAPI();
-                break;
-
-            case LevelID.Level1:
-                _sceneLoader.Load(level.ToString(), InitGameLevel, true);
-                break;
-
-            case LevelID.Level2:
-                _sceneLoader.Load(level.ToString(), InitGameLevel, true);
-                break;
-
-            case LevelID.Level3:
-                _sceneLoader.Load(level.ToString(), InitGameLevel, true);
-                break;
-
-            case LevelID.Level4:
-                _sceneLoader.Load(level.ToString(), InitGameLevel, true);
-                break;
-
-            case LevelID.Level5:
-                _sceneLoader.Load(level.ToString(), InitGameLevel, true);
-                break;
-
-            default:
-                throw new ArgumentOutOfRangeException(nameof(level));
+            _sceneLoader = sceneLoader;
+            _gameStateMachine = gameStateMachine;
         }
-    }
 
-    private void InitMainMenu()
-    {
-    }
+        public void Enter(LevelID level, bool autostart = false)
+        {
+            InitCurrentLevel(level, autostart);
+        }
 
-    private void InitGameLevel()
-    {
+        public void Exit()
+        {
+        }
 
-      
-    }
+        private void InitCurrentLevel(LevelID level, bool autostart = false)
+        {
+            _currentLevel = level;
 
-    private void CommonInit()
-    {
+            _sceneLoader.LoadSceneWithLoadingScreen(level.ToString(), () => InitGameLevel(autostart));
+        }
+
+        private void InitGameLevel(bool autostart = false)
+        {
+            _gameStateMachine.EnterIn<CreateLevelState, LevelID>(_currentLevel, autostart);
+        }
     }
 }

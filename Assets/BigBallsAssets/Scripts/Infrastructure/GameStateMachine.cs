@@ -1,41 +1,38 @@
-using System;
-using System.Collections.Generic;
+using BigBalls.Infrastructure.DI;
+using VContainer;
 
-public class GameStateMachine : IGameStateMachine
+namespace BigBalls.Infrastructure
 {
-    private Dictionary<Type, IExitableState> _states;
-    private IExitableState _currentState;
-
-    public GameStateMachine(SceneLoader sceneLoader)
+    public class GameStateMachine : IGameStateMachine
     {
-        _states = new Dictionary<Type, IExitableState>();
-        _states[typeof(BootstrapState)] = new BootstrapState(this);
-        _states[typeof(LoadingLevelState)] = new LoadingLevelState(sceneLoader);
-        _states[typeof(PersistentProgressState)] = new PersistentProgressState();
+        private readonly IObjectResolverProvider _objectResolverProvider;
+        private IExitableState _currentState;
+
+        public GameStateMachine(IObjectResolverProvider objectResolverProvider)
+        {
+            _objectResolverProvider = objectResolverProvider;
+        }
+
+        public void EnterIn<TState, TPayload>(TPayload levelID, bool autostart = false) where TState : class, IPayloadedState<TPayload>
+        {
+            TState state = ChangeState<TState>();
+            state.Enter(levelID, autostart);
+        }
+
+        public void EnterIn<TState>() where TState : class, IState
+        {
+            TState state = ChangeState<TState>();
+            state.Enter();
+        }
+
+        private TState ChangeState<TState>() where TState : class, IExitableState
+        {
+            if (_currentState is IExitableState exitableState)
+                exitableState.Exit();
+
+            TState state = _objectResolverProvider.CurrentResolver.Resolve<TState>();
+            _currentState = state;
+            return state;
+        }
     }
-
-    public void EnterIn<TState, TPayload>(TPayload levelID) where TState : class, IPayloadedState<TPayload>
-    {
-        TState state = ChangeState<TState>();
-        state.Enter(levelID);
-    }
-
-    public void EnterIn<TState>() where TState : class, IState
-    {
-        TState state = ChangeState<TState>();
-        state.Enter();
-    }
-
-    private TState ChangeState<TState>() where TState : class, IExitableState
-    {
-        if (_currentState is IExitableState exitableState)
-            exitableState.Exit();
-
-        TState state = GetState<TState>();
-        _currentState = state;
-        return state;
-    }
-
-    private TState GetState<TState>() where TState : class, IExitableState => _states[typeof(TState)] as TState;
 }
-

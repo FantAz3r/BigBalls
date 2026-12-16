@@ -1,0 +1,34 @@
+using BigBalls.Configs;
+using BigBalls.GameplayObjects;
+using BigBalls.Services;
+using UnityEngine;
+
+public class DropService : IDropService
+{
+    private readonly LootSpawner _lootSpawner;
+    private readonly LootData _lootData;
+
+    public DropService(LootSpawner lootSpawner, IResourceLoader resourceLoader)
+    {
+        _lootSpawner = lootSpawner;
+        _lootData = resourceLoader.Load<LootData>();
+    }
+
+    public void DropLoot( Enemy enemy)
+    {
+        EnemyConfig config = enemy.Config;
+
+        foreach (var lootInfo in config.PossibleLoot)
+        {
+            if (Random.value > lootInfo.DropChance)
+                continue;
+
+            int count = Random.Range(lootInfo.MinAmount, lootInfo.MaxAmount);
+
+            foreach (var loot in _lootData.GetLoot(lootInfo.LootType, count))
+            {
+                _lootSpawner.SpawnLootItem(enemy.transform.position, loot.Prefab);
+            }
+        }
+    }
+}

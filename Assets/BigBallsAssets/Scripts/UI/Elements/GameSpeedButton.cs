@@ -1,0 +1,85 @@
+﻿using System;
+using BigBalls.UI;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using VContainer;
+
+public class GameSpeedButton : ButtonClickHandler
+{
+    [SerializeField] private int _multiplier = 3;
+    [SerializeField] private Image _lockedOverlay;
+    [SerializeField] private TMP_Text _timerText;
+
+    private IBoosterService _boosterService;
+    private IGameSpeedService _gameSpeedService;
+
+    [Inject]
+    public void Construct (IBoosterService boosterService, IGameSpeedService gameSpeedService)
+    {
+        _boosterService = boosterService;
+        _gameSpeedService = gameSpeedService;
+
+        _boosterService.BoosterActivated += OnBoosterChanged;
+        _boosterService.BoosterExpired += OnBoosterChanged;
+    }
+
+    private void Start () => RefreshVisual();
+
+    private void Update ()
+    {
+        if (_boosterService == null)
+            return;
+
+        if (_boosterService.IsActive(_multiplier) == false)
+            return;
+
+        var remaining = _boosterService.RemainingSeconds(_multiplier);
+
+        if (remaining <= 0f)
+            return;
+
+        if (_timerText)
+            _timerText.text = TimeSpan.FromSeconds(remaining).ToString(@"mm\:ss");
+    }
+
+    private void OnDestroy ()
+    {
+        if (_boosterService != null)
+        {
+            _boosterService.BoosterActivated -= OnBoosterChanged;
+            _boosterService.BoosterExpired -= OnBoosterChanged;
+        }
+    }
+
+    private void OnBoosterChanged (int multiplier)
+    {
+        if (multiplier == _multiplier)
+            RefreshVisual();
+    }
+
+    private void RefreshVisual ()
+    {
+        bool active = _boosterService.IsActive(_multiplier);
+
+        if (_lockedOverlay)
+            _lockedOverlay.SetActive(active == false);
+
+        if (_timerText)
+        {
+            _timerText.gameObject.SetActive(active);
+            if (active)
+            {
+                var remaining = _boosterService.RemainingSeconds(_multiplier);
+                _timerText.text = float.IsInfinity(remaining)
+                    ? "∞"
+                    : TimeSpan.FromSeconds(remaining).ToString(@"mm\:ss");
+            }
+        }
+    }
+
+    protected override void OnClick ()
+    {
+        _gameSpeedService.RequestSpeedChange(_multiplier);
+    }
+}

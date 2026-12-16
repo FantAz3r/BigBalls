@@ -1,4 +1,4 @@
 public interface IPayloadedState<TPayload> : IExitableState
 {
-    void Enter(TPayload payload);
+    void Enter(TPayload payload, bool autostart);
 }

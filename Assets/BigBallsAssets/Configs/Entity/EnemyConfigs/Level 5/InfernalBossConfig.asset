@@ -1,0 +1,121 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 295275158128cc74198a84ba68ae049b, type: 3}
+  m_Name: InfernalBossConfig
+  m_EditorClassIdentifier: 
+  <Prefab>k__BackingField: {fileID: 5891402228362991194, guid: 7c25ce5f99f584f4eaee9f8889bb95d0,
+    type: 3}
+  <Type>k__BackingField: 4
+  <CanSuiside>k__BackingField: 0
+  <HasRangeAttack>k__BackingField: 1
+  <HasMeeleAttack>k__BackingField: 0
+  <DieSound>k__BackingField:
+    Clip: {fileID: 0}
+    Volume: 0
+    Pitch: 0
+    NeedRandomPitch: 0
+  <AttackSound>k__BackingField:
+    Clip: {fileID: 0}
+    Volume: 0
+    Pitch: 0
+    NeedRandomPitch: 0
+  <RangeAttackSound>k__BackingField:
+    Clip: {fileID: 0}
+    Volume: 0
+    Pitch: 0
+    NeedRandomPitch: 0
+  <BlocksPositions>k__BackingField:
+  - {x: 0, y: 0}
+  <Stats>k__BackingField:
+  - StatType: 1
+    StartMaxValue: 2500
+    StartCurrentValue: 2500
+    MinValue: 0
+  - StatType: 3
+    StartMaxValue: 20
+    StartCurrentValue: 1
+    MinValue: 0
+  - StatType: 6
+    StartMaxValue: 9999
+    StartCurrentValue: 5
+    MinValue: 0
+  - StatType: 8
+    StartMaxValue: 2500
+    StartCurrentValue: 3.5
+    MinValue: 0
+  - StatType: 4
+    StartMaxValue: 2500
+    StartCurrentValue: 60
+    MinValue: 0
+  - StatType: 11
+    StartMaxValue: 500
+    StartCurrentValue: 0
+    MinValue: 0
+  - StatType: 5
+    StartMaxValue: 500
+    StartCurrentValue: 0
+    MinValue: -500
+  <ObstacleLayers>k__BackingField:
+    serializedVersion: 2
+    m_Bits: 72
+  <BallConfig>k__BackingField: {fileID: 11400000, guid: f1648de0e70ef744ca304693125a69c1,
+    type: 2}
+  <ShootSound>k__BackingField: {fileID: 0}
+  <DebuffResists>k__BackingField: 0700000001000000
+  PossibleLoot: []
+  IdleMinDuration: 1
+  IdleMaxDuration: 1.5
+  ColumnsCastDuration: 3
+  ColumnsCount: 5
+  ColumnsRadius: 6
+  ColumnsStartHeight: 20
+  ColumnsFallDelay: 1.5
+  ColumnsFallTime: 0.5
+  ColumnsFallDamage: 25
+  ColumnsFallRadius: 1.5
+  ColumnsFallDamageMask:
+    serializedVersion: 2
+    m_Bits: 4096
+  ColumnPrefab: {fileID: 2543968705842347927, guid: f7f976ef8ea354a46b0db765e21b0fd7,
+    type: 3}
+  ColumnHealth: 200
+  ColumnHealPerSec: 4
+  ColumnLifetime: 15
+  ColumnsCooldown: 15
+  ColumOffset: {x: 0, y: 0, z: -3}
+  CollumFallMark: {fileID: 0}
+  FloorCastDuration: 2.5
+  FloorTilesCount: 20
+  FloorShakeTime: 1.5
+  FloorFallTime: 0.35
+  FloorFallDepth: 8
+  FloorKillRadius: 0.45
+  FloorPlayerMask:
+    serializedVersion: 2
+    m_Bits: 4096
+  SpiritCastDuration: 1.2
+  SpiritPrefab: {fileID: 2307123110954420614, guid: 3a3216613140c72489e8ed312c05acda,
+    type: 3}
+  MaxSpirits: 20
+  SpiritBaseHealth: 50
+  SpiritRunDuration: 6
+  SpiritSpeed: 4
+  SpiritAttackRange: 1.2
+  SpiritDamage: 6
+  SpiritAttackCooldown: 1
+  SpiritGatherDuration: 2.5
+  SpiritPhaseMaxUses: 2
+  SpiritPhaseHpThreshold1: 0.66
+  SpiritPhaseHpThreshold2: 0.33
+  SpiritSpawnRadius: 4
+  FireballDuration: 5
+  FireballType: 2
