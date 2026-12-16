@@ -6,11 +6,14 @@ public class LeaderBoard : PopupWindow
 {
     [SerializeField] private List<LeaderboardYG> _leaderboards;
 
-    private void OnEnable ()
+    private void OnEnable()
     {
-        foreach (var leaderboard in _leaderboards)
+        foreach (LeaderboardYG leaderboard in _leaderboards)
         {
-            leaderboard.gameObject.SetActive(false);
+            if (leaderboard != null)
+            {
+                leaderboard.gameObject.SetActive(false);
+            }
         }
     }
 }
