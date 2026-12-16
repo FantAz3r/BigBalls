@@ -38,10 +38,10 @@ namespace BigBalls.Services
             };
         }
 
-        public WindowBase Open<T>(GameObject payload = null)
+        public T Open<T>(GameObject payload = null)
             where T : WindowBase
         {
-            return Get(typeof(T));
+            return (T)Get(typeof(T));
         }
 
         public WindowBase OpenPreviousWindow()

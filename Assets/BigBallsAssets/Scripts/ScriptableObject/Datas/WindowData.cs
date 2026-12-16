@@ -1,7 +1,5 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
-using BigBalls.Srtucts;
 using BigBalls.UI;
 using UnityEngine;
 
@@ -11,8 +9,6 @@ namespace BigBalls.Configs
     public class WindowData : ScriptableObject
     {
         [SerializeField] private WindowBase[] _windows;
-
-        public List<WindowInfo> WindowInfos = new();
 
         private void OnValidate()
         {
