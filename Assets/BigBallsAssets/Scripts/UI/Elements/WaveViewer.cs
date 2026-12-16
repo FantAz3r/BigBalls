@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using BigBalls.Configs;
 using BigBalls.GameplayObjects;
-using BigBalls.Infrastructure;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
@@ -12,6 +11,9 @@ namespace BigBalls.UI
 {
     public class WaveViewer : WindowBase
     {
+        private readonly List<float> _waveDurationsAccumulated = new();
+        private readonly List<WaveFlag> _flags = new();
+
         [SerializeField] private RectTransform _flagsContainer;
         [SerializeField] private WaveFlag _flagPrefab;
         [SerializeField] private Sprite _bossImage;
@@ -24,21 +26,18 @@ namespace BigBalls.UI
         [SerializeField] private Color _healthColor;
 
         [Header("Boss Settings")]
-        [SerializeField] private float _bossHealthAnimDuration = 0.3f;
+        [SerializeField] private float _bossHealthAnimationDuration = 0.3f;
 
         private List<Wave> _waves;
-        private List<float> _waveDurationsAccumulated = new List<float>();
-        private List<WaveFlag> _flags = new List<WaveFlag>();
         private float _totalDuration;
         private LevelTimeline _levelTimeline;
-        private CreateLevelState _createLevelState;
         private LevelConfig _levelConfig;
         private Stat _bossHealth;
 
         private Tween _sliderTween;
         private bool _isBossMode = false;
 
-        private void OnEnable ()
+        private void OnEnable()
         {
             if (_levelTimeline != null)
             {
@@ -52,7 +51,7 @@ namespace BigBalls.UI
             }
         }
 
-        private void OnDisable ()
+        private void OnDisable()
         {
             if (_levelTimeline != null)
             {
@@ -69,19 +68,22 @@ namespace BigBalls.UI
         }
 
         [Inject]
-        public void Construct (LevelTimeline levelTimeline, CreateLevelState createLevelState)
+        public void Construct(LevelTimeline levelTimeline)
         {
             _levelTimeline = levelTimeline;
-            _createLevelState = createLevelState;
         }
 
-        public void StartView (LevelConfig levelConfig)
+        public void StartView(LevelConfig levelConfig)
         {
             _levelConfig = levelConfig;
             _waves = levelConfig.Waves;
 
             _isBossMode = false;
-            _sliderFill.color = _waveColor;
+
+            if (_sliderFill != null)
+            {
+                _sliderFill.color = _waveColor;
+            }
 
             if (_waves == null || _waves.Count == 0)
                 throw new ArgumentNullException();
@@ -103,25 +105,25 @@ namespace BigBalls.UI
             DrawFlags();
         }
 
-        public void SetBossHealth (Stat health)
+        public void SetBossHealth(Stat health)
         {
             _bossHealth = health;
             _bossHealth.ValueChanged += OnBossHealthChanged;
             SwitchToBossMode();
         }
 
-        private void OnBossHealthChanged (IReadonlyStat stat)
+        private void OnBossHealthChanged(IReadonlyStat stat)
         {
             if (_isBossMode == false)
                 return;
 
             _sliderTween?.Kill();
             _sliderTween = _waveSlider
-                .DOValue(stat.CurrentValue, _bossHealthAnimDuration)
+                .DOValue(stat.CurrentValue, _bossHealthAnimationDuration)
                 .SetEase(Ease.OutQuad);
         }
 
-        private void SwitchToBossMode ()
+        private void SwitchToBossMode()
         {
             _sliderFill.color = _healthColor;
             _isBossMode = true;
@@ -133,7 +135,7 @@ namespace BigBalls.UI
             _waveSlider.value = _bossHealth.CurrentValue;
         }
 
-        private void DrawFlags ()
+        private void DrawFlags()
         {
             foreach (Transform child in _flagsContainer)
             {
@@ -146,9 +148,8 @@ namespace BigBalls.UI
             for (int i = 0; i < flagCount; i++)
             {
                 WaveFlag flag = Instantiate(_flagPrefab, _flagsContainer);
-                var layoutElement = flag.GetComponent<LayoutElement>();
 
-                if (layoutElement != null)
+                if (flag.TryGetComponent<LayoutElement>(out var layoutElement))
                     layoutElement.flexibleHeight = _levelConfig.GetWaveTime(i);
 
                 if (i == flagCount - 1 && _levelConfig.LevelBoss != null)
@@ -160,7 +161,7 @@ namespace BigBalls.UI
             }
         }
 
-        private void OnNewWaveStarted (int waveNumber)
+        private void OnNewWaveStarted(int waveNumber)
         {
             if (_isBossMode)
                 return;
@@ -171,7 +172,7 @@ namespace BigBalls.UI
             _flags[waveNumber - 1].ActivateEffect();
         }
 
-        private void View (float time)
+        private void View(float time)
         {
             if (_isBossMode)
                 return;
@@ -180,7 +181,7 @@ namespace BigBalls.UI
                 return;
 
             if (time == _totalDuration)
-                _flags[_flags.Count - 1].ActivateEffect();
+                _flags[^1].ActivateEffect();
 
             if (time < _totalDuration)
             {

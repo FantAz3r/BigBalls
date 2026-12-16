@@ -5,7 +5,7 @@ namespace BigBalls.Services
 {
     public interface IWindowService : IService
     {
-        WindowBase Open<T>(GameObject payload = null)
+        T Open<T>(GameObject payload = null)
             where T : WindowBase;
 
         WindowBase OpenPreviousWindow ();

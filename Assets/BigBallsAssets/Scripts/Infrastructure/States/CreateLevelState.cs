@@ -1,4 +1,5 @@
-﻿using BigBalls.Configs;
+﻿using Assets.BigBallsAssets.Scripts.Extensions;
+using BigBalls.Configs;
 using BigBalls.Factories;
 using BigBalls.GameplayObjects;
 using BigBalls.Infrastructure.DI;
@@ -46,7 +47,9 @@ namespace BigBalls.Infrastructure
         private readonly GlobalWallet _globalWallet;
         private readonly LanguageSettingsController _languageSettings;
 
-        public CreateLevelState (
+        private MainMenu _mainMenu;
+
+        public CreateLevelState(
             IObjectResolverProvider objectResolverProvider,
             IPlayerFactory playerFactory,
             IWindowService windowService,
@@ -55,7 +58,6 @@ namespace BigBalls.Infrastructure
             ITimeService timeService,
             IResourceLoader resourceLoader,
             IPoolService poolService,
-            ILevelLoadingService levelLoadingService,
             SoundSettingsController soundSettingsController,
             TileFactory tileGenerator,
             TileMover tileMover,
@@ -119,19 +121,26 @@ namespace BigBalls.Infrastructure
         public bool IsGameStarted { get; private set; }
         public LevelID CurrentLevel { get; private set; }
 
-        public void Enter (LevelID level, bool autostart = false)
+        public void Enter(LevelID level, bool autoStart = false)
         {
             _soundSettingsController.ApplyAll();
             CurrentLevel = level;
-            _saveService.GameProgress.Level = (int) level;
+            _saveService.GameProgress.Level = (int)level;
             _windowService.CreateUIRoot();
 
-            if (autostart == false)
+            if (autoStart == false)
             {
-                _windowService.Open<MainMenu>();
+                _mainMenu = _windowService.Open<MainMenu>();
+                _mainMenu.ShopButton.Subscribe(OpenWindow<Shop>);
+                _mainMenu.PlayButton.Subscribe(OnPlayButtonClick);
+                _mainMenu.BallTreeButton.Subscribe(OpenWindow<BallTreeUI>);
+                _mainMenu.SettingsButton.Subscribe(OpenWindow<SettingsView>);
+                _mainMenu.InventoryButton.Subscribe(OpenWindow<CardInventory>);
+                _mainMenu.LeaderboardButton.Subscribe(OpenWindow<LeaderBoard>);
+                _mainMenu.SelectLevelButton.Subscribe(OpenWindow<LevelSelectionPanel>);
+
                 _uIFactory.UIRoot.GlobalWalletView.Enable();
             }
-
 
             LevelConfig = _resourceLoader.Load<LevelData>().Get(level);
             _tileGenerator.StartSpawn(LevelConfig);
@@ -143,7 +152,6 @@ namespace BigBalls.Infrastructure
 
             Camera camera = CreateCamera();
             CameraOrbit cameraOrbit = camera.GetComponent<CameraOrbit>();
-            cameraOrbit = camera.GetComponent<CameraOrbit>();
             Player player = _playerFactory.Create();
             cameraOrbit.StartOrbit(player.transform);
 
@@ -153,13 +161,20 @@ namespace BigBalls.Infrastructure
             _globalWallet.LoadMoney();
             _languageSettings.ApplySavedLanguage();
 
-            if (autostart)
+            if (autoStart)
             {
-                StartLevel();
+                OnPlayButtonClick();
             }
         }
 
-        public void StartLevel ()
+        private void OpenWindow<T>()
+            where T : WindowBase
+        {
+            _mainMenu.Close();
+            _windowService.Open<T>();
+        }
+
+        private void OnPlayButtonClick()
         {
             CameraOrbit cameraOrbit = _cameraProvider.Camera.GetComponent<CameraOrbit>();
             cameraOrbit.StopOrbit();
@@ -179,7 +194,7 @@ namespace BigBalls.Infrastructure
             IsGameStarted = true;
         }
 
-        private void OnCameraReplaced ()
+        private void OnCameraReplaced()
         {
             RoadColliderPlacer colliderPlacer = _cameraProvider.Camera.GetComponent<RoadColliderPlacer>();
             colliderPlacer.PlaceWalls();
@@ -200,22 +215,23 @@ namespace BigBalls.Infrastructure
             _uIFactory.Get<HUD>().GameTutorial.Open();
         }
 
-        private Camera CreateCamera ()
+        private Camera CreateCamera()
         {
             Camera prefab = _resourceLoader.Load<Camera>();
             Camera camera = _objectResolverProvider.CurrentResolver.Instantiate(prefab);
             _cameraProvider.Camera = camera;
+
             return camera;
         }
 
-        private void CreateGameUI ()
+        private void CreateGameUI()
         {
             _windowService.Open<HUD>();
             _uIFactory.Get<HUD>().WaveViewer.StartView(LevelConfig);
             _uIFactory.UIRoot.GlobalWalletView.Disable();
         }
 
-        public void Exit ()
+        public void Exit()
         {
             IsGameStarted = false;
 
@@ -242,6 +258,17 @@ namespace BigBalls.Infrastructure
 
             _uIFactory.ClearCache();
             _timeService.SetTimescale(1);
+
+            if (_mainMenu != null)
+            {
+                _mainMenu.ShopButton.Subscribe(OpenWindow<Shop>);
+                _mainMenu.PlayButton.Unsubscribe(OnPlayButtonClick);
+                _mainMenu.PlayButton.Unsubscribe(OpenWindow<BallTreeUI>);
+                _mainMenu.InventoryButton.Subscribe(OpenWindow<CardInventory>);
+                _mainMenu.SettingsButton.Unsubscribe(OpenWindow<SettingsView>);
+                _mainMenu.LeaderboardButton.Unsubscribe(OpenWindow<LeaderBoard>);
+                _mainMenu.SelectLevelButton.Subscribe(OpenWindow<LevelSelectionPanel>);
+            }
         }
     }
 }
