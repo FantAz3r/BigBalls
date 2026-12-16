@@ -116,7 +116,7 @@ public class UpgradePanel : MonoBehaviour
         else
         {
             _updateText.text = TextLocalizator.Unlock;
-            _costText.text = _cardModel.Config.UnlockPrice.ToString();
+            _costText.text = $"{_cardModel.Price}$";
 
             if (canUnlock == false)
             {

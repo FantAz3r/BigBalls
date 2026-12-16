@@ -88,6 +88,12 @@ namespace BigBalls.Infrastructure.DI
             builder.Register<IPlayerExperience, PlayerExperienceModel>(Lifetime.Scoped);
             builder.Register<IWalletModel, WalletModel>(Lifetime.Scoped);
         }
+
+        protected override void OnDestroy ()
+        {
+            Container.Resolve<CreateLevelState>().Exit();
+            base.OnDestroy();
+        }
     }
 }
 
