@@ -190,7 +190,7 @@ public class ShopService : IShopService
         if (card == null || card.IsOpen == false)
             return false;
 
-        if (!_wallet.TrySpendCoins(card.Config.UnlockPrice))
+        if (_wallet.TrySpendCoins(card.Price) == false)
             return false;
 
         card.AddItemEXP(card.EXPForNextLevel);

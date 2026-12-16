@@ -116,7 +116,7 @@ public class UpgradePanel : MonoBehaviour
         else
         {
             _updateText.text = TextLocalizator.Unlock;
-            _costText.text = _cardModel.Config.UnlockPrice.ToString();
+            _costText.text = $"{_cardModel.Price}$";
 
             if (canUnlock == false)
             {
@@ -156,7 +156,7 @@ public class UpgradePanel : MonoBehaviour
     {
         _statsParent.Enable();
 
-        foreach (var item in ball.Config.GetStats(ball.Level))
+        foreach (var item in ball.Config.GetEffectStats(ball.Level))
         {
             InitStatTextHolder(item, showNextLevel);
         }

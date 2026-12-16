@@ -19,7 +19,6 @@ public class Hand : MonoBehaviour
     private Sequence _tween;
     private SkeletonKingConfig _config;
     private IBallFactory _ballFactory;
-    private IIdentifierService _identifierService;
     private IObjectResolverProvider _objectResolverProvider;
     private IDamageService _damageService;
     private Collider _collider;
@@ -49,10 +48,9 @@ public class Hand : MonoBehaviour
     }
 
     [Inject]
-    public void Construct (IBallFactory ballFactory, IIdentifierService identifierService, IDamageService damageService, IObjectResolverProvider objectResolverProvider)
+    public void Construct (IBallFactory ballFactory, IDamageService damageService, IObjectResolverProvider objectResolverProvider)
     {
         _ballFactory = ballFactory;
-        _identifierService = identifierService;
         _damageService = damageService;
         _objectResolverProvider = objectResolverProvider;
     }
@@ -135,8 +133,7 @@ public class Hand : MonoBehaviour
 
     private void FireBall (Vector3 direction)
     {
-        BallModel ballModel = new BallModel(_identifierService.ID, _handProjectile.Config);
-        var ball = _ballFactory.Create(ballModel, EntityType.Enemy, transform, CreateCollisionStrategies(), Quaternion.LookRotation(direction));
+        var ball = _ballFactory.Create(_handProjectile.Config, EntityType.Enemy, transform, CreateCollisionStrategies(), Quaternion.LookRotation(direction));
         ball.Mover.SetDirection(direction);
     }
 

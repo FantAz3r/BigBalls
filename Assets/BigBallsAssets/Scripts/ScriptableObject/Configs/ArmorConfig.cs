@@ -28,7 +28,7 @@ namespace BigBalls.Configs
         public float GetMinStatValue(int level, StatType type)
             => Math.Additive(_baseStats[type].StartCurrentValue, _statsUpgradePerLevel[type].StartCurrentValue, level);
 
-        public override List<ItemStat> GetStats(int level)
+        public override List<ItemStat> GetEffectStats(int level)
         {
             List<ItemStat> stats = new List<ItemStat>();
             int nextLevel = level + 1;

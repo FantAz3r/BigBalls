@@ -27,8 +27,10 @@ public class GameConfig : ScriptableObject
 
     [Header("Shop Settings")]
     public int[] DailyOfferPrices = new int[] { 50, 150, 450, 1050, 3000, 6000 };
-    public SerializedDictionary<Rarity, int> CostPerRarity = new();
     public int MaxAdRefreshesPerDay = 3;
+    public SerializedDictionary<Rarity, int> CostPerRarity = new();
+    public SerializedDictionary<Rarity, int> UpgradePriceByRarity = new();
+    public float UpgradePriceMultiplier = 2f;
 
     [Header("Slots")]
     public int[] BallSlotPrices;
@@ -48,6 +50,7 @@ public class GameConfig : ScriptableObject
 
     [field: SerializeField]
     public CardViewAnimatorSettings CardViewAnimatorSettings { get; private set; }
+
 }
 
 [Serializable]

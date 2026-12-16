@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using BigBalls.Factories;
 using BigBalls.GameplayObjects;
-using BigBalls.Infrastructure.DI;
 using BigBalls.Services;
 using UnityEngine;
 using VContainer;
@@ -12,32 +11,21 @@ public class InfernalSpiritSplitState : BossStateBase
     private readonly InfernalBoss _boss;
 
     private ICoroutineRunner _coroutineRunner;
-    private IObjectResolverProvider _resolverProvider;
-    private IPoolService _poolService;
-    private IIdentifierService _identifierService;
-    private IDamageService _damageService;
+    private IBallFactory _ballFactory;
 
     private readonly List<Ball> _spirits = new();
-    private int _spawnedCount;
-    private int _maxSpirits;
-    private float _maxBossHp;
+    private float _spiritMaxHp;
+    private Coroutine _gatherRoutine;
 
     public InfernalSpiritSplitState (InfernalBoss boss, EnemyStateMachine sm, float duration)
         : base(sm, boss, duration) { _boss = boss; }
 
     [Inject]
     public void Construct (
-        IObjectResolverProvider resolverProvider,
-        IPoolService poolService,
-        IIdentifierService identifierService,
         IBallFactory ballFactory,
-        IDamageService damageService,
         ICoroutineRunner runner)
     {
-        _resolverProvider = resolverProvider;
-        _poolService = poolService;
-        _identifierService = identifierService;
-        _damageService = damageService;
+        _ballFactory = ballFactory;
         _coroutineRunner = runner;
     }
 
@@ -55,86 +43,150 @@ public class InfernalSpiritSplitState : BossStateBase
 
     private void SpawnSpirits ()
     {
+
+        _boss.SplitParticle.Play();
         var cfg = _boss.BossConfig;
-        _maxSpirits = cfg.MaxSpirits;
-        _boss.StatHolder.TryGetStat(out Stat hp, StatType.Health);
-        _maxBossHp = hp.MaxValue;
 
-        float hpPercent = hp.MaxValue > 0f ? hp.CurrentValue / hp.MaxValue : 1f;
-        int spawnCount = Mathf.Max(1, Mathf.RoundToInt(_maxSpirits * hpPercent));
-        _spawnedCount = spawnCount;
-
-        // скрываем босса
-        _boss.Mesh.enabled = false; // ASSUMPTION: скрывает меш и коллайдер
-
-        for (int i = 0; i < spawnCount; i++)
+        if (_boss.StatHolder.TryGetStat(out Stat bossHp, StatType.Health) == false)
         {
-            float angle = Random.Range(0f, 360f);
-            float r = Random.Range(0f, cfg.SpiritSpawnRadius);
-            Vector3 offset = Quaternion.AngleAxis(angle, Vector3.up) * Vector3.forward * r;
-            Vector3 pos = _boss.transform.position + offset;
+            StateMachine.ChangeState<InfernalIdleState>();
+            return;
+        }
+
+        _spiritMaxHp = cfg.SpiritPrefab.Config.GetEntityStat(StatType.Health).MaxValue;
+
+        if (_spiritMaxHp <= 0f)
+        {
+            StateMachine.ChangeState<InfernalIdleState>();
+            return;
+        }
+
+        int count = Mathf.Max(1, Mathf.RoundToInt(bossHp.CurrentValue / _spiritMaxHp));
+
+        if (cfg.MaxSpirits > 0)
+            count = Mathf.Min(count, cfg.MaxSpirits);
+
+        _boss.Mesh.enabled = false;
+        _boss.Collider.enabled = false;
+
+        var strategies = CreateCollisonStrategy();
+
+        for (int i = 0; i < count; i++)
+        {
+            Vector3 pos = _boss.transform.position;
             pos.y = 0f;
 
-            Ball spirit = _poolService.Get(cfg.SpiritPrefab, pos, Quaternion.identity);
+            Ball spirit = SpawnSpirit(pos, strategies);
+
             if (spirit == null)
                 continue;
 
-            _resolverProvider.CurrentResolver.Inject(spirit);
-
-            StatHolder sh = new StatHolder(spirit, EntityType.Enemy, cfg);
-            sh.InitStats();
-            sh.TryGetStat(out Stat shp, StatType.Health);
-            HealthHandler<Ball> handler = new HealthHandler<Ball>(shp, new List<ISubscribable>(), spirit);
-            handler.Subscribe();
-
-            //spirit.Init(_identifierService.ID, _boss, sh, handler,
-            //            cfg.SpiritSpeed, cfg.SpiritAttackRange, cfg.SpiritDamage, cfg.SpiritAttackCooldown);
-            //
-            //spirit.SpiritDied += OnSpiritDied;
-            //spirit.SpiritGathered += OnSpiritGathered;
             _spirits.Add(spirit);
         }
 
-        // через SpiritRunDuration — все живые бегут к точке босса
-        _coroutineRunner.StartCoroutine(GatherAfterDelay(cfg.SpiritRunDuration));
+        _gatherRoutine = _coroutineRunner.StartCoroutine(GatherAfterDelay(cfg.SpiritRunDuration));
+    }
+
+    private Ball SpawnSpirit (Vector3 pos, List<ICollisionStrategy> strategies)
+    {
+        var cfg = _boss.BossConfig;
+
+        Ball spirit = _ballFactory.Create(
+            cfg.SpiritPrefab.Config,
+            EntityType.Enemy,
+            _boss.transform,
+            strategies,
+            Quaternion.identity);
+
+        if (spirit == null)
+            return null;
+
+        float angle = Random.Range(0f, 360f);
+        Vector3 dir = Quaternion.AngleAxis(angle, Vector3.up) * Vector3.forward;
+
+        spirit.Mover.SetDirection(new Vector2(dir.x, dir.z));
+        spirit.transform.rotation.SetLookRotation(dir);
+        spirit.transform.position = new Vector3(spirit.transform.position.x, 0.5f, spirit.transform.position.z);
+        spirit.EventHandler.Died += OnSpiritDied;
+        spirit.EventHandler.Returned += OnSpiritReturn;
+
+        return spirit;
     }
 
     private IEnumerator GatherAfterDelay (float delay)
     {
         yield return new WaitForSeconds(delay);
-        Vector3 target = _boss.transform.position;
 
-        //foreach (var s in _spirits)
-        //    if (s != null && s.IsAlive)
-        //        s.BeginGather(target, _boss.BossConfig.SpiritGatherDuration);
+        _boss.EffectViewer.EnableEffect(EffectType.Burn, 5);
+
+        foreach (var spirit in _spirits)
+        {
+            if (spirit == null)
+                continue;
+
+            spirit.Mover.SetTarget(_boss.transform);
+            spirit.transform.rotation.SetLookRotation(_boss.transform.position);
+        }
+
+        yield return new WaitForSeconds(5);
+
+        OnGatherComplete();
     }
 
-    private void OnSpiritDied (IEntity spirit)
+    private void OnGatherComplete ()
     {
-        if (spirit is not Ball ball)
+        _boss.Mesh.enabled = true;
+        _boss.Collider.enabled = true;
+
+        int aliveSpirits = 0;
+
+        foreach (var s in _spirits)
+            if (s != null)
+                aliveSpirits++;
+
+        float newHp = aliveSpirits * _spiritMaxHp;
+
+        if (_boss.StatHolder.TryGetStat(out Stat bossHp, StatType.Health))
+        {
+            bossHp.AddCurrentValue(newHp);
+        }
+
+        _spirits.Clear();
+        _boss.SetSpiritPhaseActive(false);
+        StateMachine.ChangeState<InfernalIdleState>();
+    }
+
+    private void OnSpiritReturn(IEntity entity)
+    {
+        if (entity is not Ball ball)
             return;
 
-        ball.EventHandler.Died -= OnSpiritDied;
-        //ball.SpiritGathered -= OnSpiritGathered;
+        ball.EventHandler.Returned -= OnSpiritReturn;
         _spirits.Remove(ball);
     }
 
-    private void OnSpiritGathered (IEntity spirit)
+    private void OnSpiritDied (IEntity entity)
     {
-        if (spirit is not Ball ball)
+        if (entity is not Ball ball)
             return;
 
         ball.EventHandler.Died -= OnSpiritDied;
-        //spirit.SpiritGathered -= OnSpiritGathered;
         _spirits.Remove(ball);
+
+        if (_boss.StatHolder.TryGetStat(out Stat bossHp, StatType.Health))
+            bossHp.SelfReduceCurrentValue(_spiritMaxHp);
     }
 
-    protected override void OnTick (float dt)
+    private List<ICollisionStrategy> CreateCollisonStrategy ()
     {
-       
+        return new List<ICollisionStrategy>
+        {
+            new ReflectCollisionStrategy(),
+            new HitPlayerStrategy(),
+        };
     }
 
-    protected override void OnComplete ()
-    {
-    }
+    protected override void OnTick (float dt) { }
+
+    protected override void OnComplete () { }
 }

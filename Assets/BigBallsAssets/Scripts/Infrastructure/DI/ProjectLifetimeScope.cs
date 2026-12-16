@@ -81,11 +81,5 @@ namespace BigBalls.Infrastructure.DI
             builder.Register<ArmorRepository>(Lifetime.Singleton);
             builder.Register<HelmetRepository>(Lifetime.Singleton);
         }
-
-        protected override void OnDestroy ()
-        {
-            Container.Resolve<ISaveService>().Save();
-            base.OnDestroy();
-        }
     }
 }

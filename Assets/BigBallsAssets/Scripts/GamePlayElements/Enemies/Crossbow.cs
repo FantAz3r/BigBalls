@@ -24,7 +24,6 @@ public class Crossbow : Enemy
     [SerializeField] private SoundStruct _reloadSound;
 
     private IPlayerProvider _playerProvider;
-    private IIdentifierService _identifierService;
     private ICoroutineRunner _coroutineRunner;
     private IBallFactory _ballFactory;
     private IObjectResolverProvider _objectResolverProvider;
@@ -41,7 +40,6 @@ public class Crossbow : Enemy
         IPlayerProvider playerProvider,
         IBallFactory ballFactory,
         ICoroutineRunner coroutineRunner,
-        IIdentifierService identifierService,
         SoundSpawner soundSpawner,
         IObjectResolverProvider objectResolverProvider)
     {
@@ -49,7 +47,6 @@ public class Crossbow : Enemy
         _coroutineRunner = coroutineRunner;
         _ballFactory = ballFactory;
         _playerProvider = playerProvider;
-        _identifierService = identifierService;
         _objectResolverProvider = objectResolverProvider;
     }
 
@@ -116,10 +113,9 @@ public class Crossbow : Enemy
 
     private void SpawnArrow (Vector3 position, Quaternion rotation)
     {
-        BallModel ballModel = new BallModel(_identifierService.ID, Config.BallConfig);
         Vector3 direction = (rotation * Vector3.forward).normalized;
 
-        Ball ball = _ballFactory.Create(ballModel, EntityType.Enemy, transform, CreateCollisionStrategiesToEnemy(), rotation);
+        Ball ball = _ballFactory.Create(Config.BallConfig, EntityType.Enemy, transform, CreateCollisionStrategiesToEnemy(), rotation);
         ball.Mover.SetDirection(direction);
         ball.transform.position = position;
         ball.Subscribe();

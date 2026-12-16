@@ -1,9 +1,11 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using BigBalls.Configs;
 using BigBalls.GameplayObjects;
 using BigBalls.Saves;
+using BigBalls.Services;
 using UnityEngine;
+using VContainer;
 using YG;
 
 namespace BigBalls.StaticData
@@ -13,6 +15,8 @@ namespace BigBalls.StaticData
         private const string RuLanguage = "ru";
         private const string EnLanguage = "en";
         private const string TRLanguage = "tr";
+
+        private GameConfig _gameConfig;
 
         public ItemModel (int id, ItemConfig config, int level = 0, float exp = 0)
         {
@@ -39,9 +43,20 @@ namespace BigBalls.StaticData
         public int EuqipmentLevel { get; private set; }
         public int InGameLevel { get; private set; }
         public int MaxInGameLevel { get; private set; } = 5;
-
         public bool HasPlayer { get; private set; }
-        public float EXPForNextLevel => Config.BaseEXPForUpgrade * Mathf.Pow(Config.LevelEXPMultipy, NoneGameLevel - 1);
+
+        public int Price
+        {
+            get
+            {
+                if (IsOpen == false)
+                    return GetUnlockPrice();
+
+                return GetUpgradePrice(NoneGameLevel + 1);
+            }
+        }
+
+        public float EXPForNextLevel => GetUpgradePrice(NoneGameLevel + 1);
 
         public CardType Type => Config.Type;
         public int Level => NoneGameLevel + InGameLevel + EuqipmentLevel;
@@ -49,7 +64,45 @@ namespace BigBalls.StaticData
         public string Name => OnCorrectLanguage(Config.NameRU, Config.NameEN, Config.NameTR);
         public string Description => OnCorrectLanguage(Config.DescriptionRU, Config.DescriptionEN, Config.DescriptionTR);
 
-        public int Price => IsOpen ? (int) EXPForNextLevel : Config.UnlockPrice;
+        [Inject]
+        public void Construct (IResourceLoader resourceLoader)
+        {
+            _gameConfig = resourceLoader.Load<GameConfig>();
+        }
+
+
+        private int GetUnlockPrice ()
+        {
+            if (_gameConfig != null &&
+                _gameConfig.CostPerRarity.TryGetValue(Config.Rarity, out int price))
+                return price;
+
+            return 0;
+        }
+
+        private int GetUpgradePrice (int level)
+        {
+            if (level <= 0)
+                return 0;
+
+            int basePrice = 0;
+
+            if (_gameConfig != null &&
+                _gameConfig.UpgradePriceByRarity.TryGetValue(Config.Rarity, out int cfgPrice))
+                basePrice = cfgPrice;
+
+            if (basePrice <= 0)
+                return 0;
+
+            if (level == 1)
+                return basePrice;
+
+            float multiplier = _gameConfig != null ? _gameConfig.UpgradePriceMultiplier : 2f;
+            float price = basePrice * Mathf.Pow(multiplier, level - 1);
+
+            return Mathf.RoundToInt(price);
+        }
+
 
         public void Upgrade ()
         {
@@ -123,7 +176,6 @@ namespace BigBalls.StaticData
                 ItemEXP = 0;
 
             Changed?.Invoke(this);
-
         }
 
         public void SetEquipmentLevel (int level) => EuqipmentLevel = level;
@@ -152,7 +204,6 @@ namespace BigBalls.StaticData
         }
 
         private string OnCorrectLanguage (string ru, string en, string tr)
-
         {
             string lang = YG2.lang;
 

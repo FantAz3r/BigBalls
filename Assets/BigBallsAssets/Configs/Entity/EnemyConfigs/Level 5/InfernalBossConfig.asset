@@ -50,7 +50,7 @@ MonoBehaviour:
     MinValue: 0
   - StatType: 8
     StartMaxValue: 2500
-    StartCurrentValue: 2
+    StartCurrentValue: 3.5
     MinValue: 0
   - StatType: 4
     StartMaxValue: 2500
@@ -67,13 +67,13 @@ MonoBehaviour:
   <ObstacleLayers>k__BackingField:
     serializedVersion: 2
     m_Bits: 72
-  <BallConfig>k__BackingField: {fileID: 11400000, guid: a2d31e70cfb6a534fb40d7fb10bb5ab7,
+  <BallConfig>k__BackingField: {fileID: 11400000, guid: f1648de0e70ef744ca304693125a69c1,
     type: 2}
   <ShootSound>k__BackingField: {fileID: 0}
   <DebuffResists>k__BackingField: 0700000001000000
   PossibleLoot: []
   IdleMinDuration: 1
-  IdleMaxDuration: 1.8
+  IdleMaxDuration: 1.5
   ColumnsCastDuration: 3
   ColumnsCount: 5
   ColumnsRadius: 6
@@ -90,9 +90,11 @@ MonoBehaviour:
   ColumnHealth: 200
   ColumnHealPerSec: 4
   ColumnLifetime: 15
+  ColumnsCooldown: 15
+  ColumOffset: {x: 0, y: 0, z: -3}
   CollumFallMark: {fileID: 0}
   FloorCastDuration: 2.5
-  FloorTilesCount: 10
+  FloorTilesCount: 20
   FloorShakeTime: 1.5
   FloorFallTime: 0.35
   FloorFallDepth: 8

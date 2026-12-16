@@ -7,6 +7,8 @@ using VContainer;
 
 public class HudTutorial : MonoBehaviour
 {
+    [SerializeField] private bool _showTotorial = false;
+
     [SerializeField] private GameTutorial _tutorialPanel;
     [SerializeField] private PlayerSlots _slots;
     [SerializeField] private ComboViewer _comboViewer;
@@ -62,6 +64,9 @@ public class HudTutorial : MonoBehaviour
 
     private void Awake ()
     {
+        if (_showTotorial == false)
+            return;
+
         if (_isInited == false)
             return;
 

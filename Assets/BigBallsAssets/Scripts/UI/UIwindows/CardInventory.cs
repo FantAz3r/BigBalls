@@ -149,15 +149,15 @@ public class CardInventory : PopupWindow
         {
             case SortMode.ByLevel:
                 return _models
-                    .OrderByDescending(card => card.Level)
-                    .ThenByDescending(card => card.Config.Rarity)
+                    .OrderBy(card => card.Level)
+                    .ThenBy(card => card.Config.Rarity)
                     .ToList();
 
             case SortMode.ByRarity:
             default:
                 return _models
-                    .OrderByDescending(card => card.Config.Rarity)
-                    .ThenByDescending(card => card.Level)
+                    .OrderBy(card => card.Config.Rarity)
+                    .ThenBy(card => card.Level)
                     .ToList();
         }
     }

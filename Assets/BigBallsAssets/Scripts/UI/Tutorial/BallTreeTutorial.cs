@@ -115,7 +115,7 @@ public class BallTreeTutorial : MonoBehaviour
         nodeUI.OnClick -= OpenFire;
         nodeUI.HighliterUI.Hide();
 
-        _addedGold = nodeUI.BallModel.BallConfig.UnlockPrice;
+        _addedGold = nodeUI.BallModel.Price;
         _globalWallet.AddCoins((int)_addedGold);
 
         _clickHand.PlayClick(_upgradeButton.transform as RectTransform, _canvasRect);

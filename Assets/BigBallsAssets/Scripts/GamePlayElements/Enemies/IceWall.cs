@@ -25,7 +25,6 @@ public class IceWall : MonoBehaviour
 
     private IPoolService _poolService;
     private IBallFactory _ballFactory;
-    private IIdentifierService _identifierService;
     private IObjectResolverProvider _objectResolverProvider;
 
     private Vector3 _originalPosition;
@@ -36,12 +35,10 @@ public class IceWall : MonoBehaviour
     public void Construct (
         IPoolService poolService,
         IBallFactory ballFactory,
-        IIdentifierService identifierService,
         IObjectResolverProvider objectResolverProvider)
     {
         _poolService = poolService;
         _ballFactory = ballFactory;
-        _identifierService = identifierService;
         _objectResolverProvider = objectResolverProvider;
     }
 
@@ -96,8 +93,7 @@ public class IceWall : MonoBehaviour
     {
         for (int i = 0; i < _projectileCount; i++)
         {
-            BallModel ballModel = new BallModel(_identifierService.ID, _prefab.Config);
-            Ball ball = _ballFactory.Create(ballModel, EntityType.Enemy, transform, CreateStrategies());
+            Ball ball = _ballFactory.Create(_prefab.Config, EntityType.Enemy, transform, CreateStrategies());
 
             float angleStep = _projectileCount > 1 ? _spreadAngle / (_projectileCount - 1) : 0;
             float currentAngle = -(_spreadAngle / 2f) + (i * angleStep);

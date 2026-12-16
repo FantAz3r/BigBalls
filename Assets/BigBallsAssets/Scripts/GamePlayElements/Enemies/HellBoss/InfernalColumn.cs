@@ -8,11 +8,11 @@ public class InfernalColumn : MonoBehaviour, IEntity
     [SerializeField] private Transform _visual;
     [SerializeField] private Collider _damageCollider;
     [SerializeField] private AttackMark _attackMark;
+    [SerializeField] private ParticleObject _healBeam;
 
     private InfernalBoss _boss;
     private IDamageService _damageService;
     private ICoroutineRunner _coroutineRunner;
-    private IPoolService _poolService;
     private LayerMask _damageMask;
     private float _fallDamage;
     private float _fallRadius;
@@ -36,20 +36,20 @@ public class InfernalColumn : MonoBehaviour, IEntity
             _lifetimeRoutine = null;
         }
 
+        StopHealBeam();
+
         _landed = false;
         _attackMark?.Hide();
-
 
         if (EventHandler != null)
             EventHandler.Died -= OnDiedInternal;
     }
 
     [Inject]
-    public void Construct (IDamageService damageService, ICoroutineRunner coroutineRunner, IPoolService poolService)
+    public void Construct (IDamageService damageService, ICoroutineRunner coroutineRunner)
     {
         _damageService = damageService;
         _coroutineRunner = coroutineRunner;
-        _poolService = poolService;
     }
 
     public void Init (int id, InfernalBoss boss, StatHolder statHolder,
@@ -122,16 +122,65 @@ public class InfernalColumn : MonoBehaviour, IEntity
         float t = 0f;
         _attackMark?.Hide();
 
+        if (!_landed)
+            yield break;
+
+        bool beamStarted = false;
+        float healAccumulator = 0f;
+
         while (t < _lifetime && _landed)
         {
             t += Time.deltaTime;
+
             if (_boss != null && _healPerSec > 0f)
-                _damageService.ApplyHeal(_boss, _healPerSec * Time.deltaTime, Color.green);
+            {
+                healAccumulator += _healPerSec * Time.deltaTime;
+
+                if (!beamStarted)
+                {
+                    AimHealBeamAtBoss();
+                    _healBeam?.Play();
+                    beamStarted = true;
+                }
+                else
+                {
+                    AimHealBeamAtBoss();
+                }
+            }
+
+            if (healAccumulator > 1f && _boss != null)
+            {
+                float healValue = healAccumulator;
+                healAccumulator = 0f;
+                _damageService.ApplyHeal(_boss, healValue, Color.green);
+            }
+
             yield return null;
         }
 
+        StopHealBeam();
+
         if (_landed)
             Kill();
+    }
+
+    private void StopHealBeam ()
+    {
+        if (_healBeam != null)
+            _healBeam.Stop();
+    }
+
+    private void AimHealBeamAtBoss ()
+    {
+        if (_healBeam == null || _boss == null)
+            return;
+
+        Vector3 dir = _boss.transform.position - transform.position;
+
+        if (dir.sqrMagnitude < 0.0001f)
+            return;
+
+        _healBeam.transform.rotation = Quaternion.LookRotation(dir.normalized, Vector3.up);
     }
 
     private void ShowLandingMark(Vector3 landPoint)
@@ -161,7 +210,10 @@ public class InfernalColumn : MonoBehaviour, IEntity
             _coroutineRunner.StopCoroutine(_lifetimeRoutine);
             _lifetimeRoutine = null;
         }
-    }
 
-    public void OnHealthDepleted () => Kill();
+        StopHealBeam();
+
+        _landed = false;
+        _attackMark?.Hide();
+    }
 }

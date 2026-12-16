@@ -111,7 +111,6 @@ namespace BigBalls.Factories
                 }
             }
 
-            Debug.Log(closestTile.transform.position);
             return closestTile;
         }
     }
