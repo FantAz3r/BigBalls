@@ -15,7 +15,6 @@ public abstract class ItemRepository<TKey, TModel, TConfig, TSaveData> : IResetb
     protected readonly IResourceLoader ResourceLoader;
     protected readonly Dictionary<TKey, TModel> Models = new();
 
-    private readonly ISaveService _saveService;
     private readonly Dictionary<TKey, CardSaveData> _saveDatas = new();
 
     protected GameProgress GameProgress;
@@ -23,10 +22,8 @@ public abstract class ItemRepository<TKey, TModel, TConfig, TSaveData> : IResetb
     protected ItemRepository (IResourceLoader resourceLoader, ISaveService saveService, IObjectResolverProvider objectResolverProvider)
     {
         ResourceLoader = resourceLoader;
-        _saveService = saveService;
         ObjectResolverProvider = objectResolverProvider;
         GameProgress = saveService.GameProgress;
-
         saveService.RegisterResetable(this);
     }
 

@@ -34,6 +34,7 @@ namespace BigBalls.Services
             { typeof(DamageText), "Prefabs/DamageTextObject"},
             { typeof(Camera), "Prefabs/Main Camera"},
             { typeof(ObjectContainer), "Prefabs/GameObjectContainer"},
+            { typeof(BackgroundAudioPlayer), "Prefabs/BGSounds"},
 
             { typeof(UIRoot), "UI/UIRoot"},
             { typeof(CardView), "UI/CardView"},

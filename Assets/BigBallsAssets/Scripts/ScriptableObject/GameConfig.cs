@@ -12,6 +12,9 @@ public class GameConfig : ScriptableObject
 {
     [Header("Sounds")]
     public AudioMixer AudioMixer;
+    public List<SoundStruct> BackgroundSounds = new();
+    public List<SoundStruct> MenuBackgroundSounds = new();
+
 
     [Header("Scores")]
     public int BaseKillScore = 10;
@@ -30,6 +33,8 @@ public class GameConfig : ScriptableObject
     public int MaxAdRefreshesPerDay = 3;
     public SerializedDictionary<Rarity, int> CostPerRarity = new();
     public SerializedDictionary<Rarity, int> UpgradePriceByRarity = new();
+    public SerializedDictionary<Rarity, int> BallExpByRarity = new();
+    public SerializedDictionary<Rarity, float> CardExpByRarity = new();
     public float UpgradePriceMultiplier = 2f;
 
     [Header("Slots")]

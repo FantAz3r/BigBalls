@@ -17,13 +17,10 @@ namespace BigBalls.Configs
 
         public override List<BallConfig> GetBalls (int level)
         {
-            if (_ballsByLevel != null && _ballsByLevel.TryGetValue(level, out var balls) && balls != null)
-                return balls;
-
             if (_ballsByLevel != null)
             {
                 int best = int.MinValue;
-                List<BallConfig> fallback = null;
+                List<BallConfig> fallback = new();
 
                 foreach (var kv in _ballsByLevel)
                 {
@@ -33,7 +30,8 @@ namespace BigBalls.Configs
                         fallback = kv.Value;
                     }
                 }
-                if (fallback != null) return fallback;
+
+                return fallback;
             }
 
             return new List<BallConfig>();

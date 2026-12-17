@@ -6,34 +6,34 @@ public class GlobalWallet
 {
     private ISaveService _saveService;
     private GameProgress _gameProgress;
-    public int Coins { get; private set; }
+    public float Coins { get; private set; }
 
     public GlobalWallet (ISaveService saveService)
     {
         _saveService = saveService;
+        _gameProgress = _saveService.GameProgress;
+        Coins = _gameProgress.Coins;
+        View();
     }
 
     public event Action OnValueChange;
     public event Action Rejected;
-    public event Action<int> Changed;
+    public event Action<float> Changed;
 
 
-    public void LoadMoney()
+    public void View()
     {
-        _gameProgress = _saveService.GameProgress;
-        Coins = _gameProgress.Coins;
         OnValueChange?.Invoke();
         Changed?.Invoke(Coins);
     }
 
-    public bool CanSpendCoins(int cost) => cost <= Coins;
-    public bool TrySpendCoins (int cost)
+    public bool CanSpendCoins(float cost) => cost <= Coins;
+    public bool TrySpendCoins (float cost)
     {
         if (CanSpendCoins(cost))
         {
             Coins -= cost;
-            OnValueChange?.Invoke();
-            Changed?.Invoke(Coins);
+            View();
             return true;
         }
 
@@ -46,7 +46,6 @@ public class GlobalWallet
         Coins += coin;
         _saveService.GameProgress.Coins = Coins;
         _saveService.Save();
-        OnValueChange?.Invoke();
-        Changed?.Invoke(Coins);
+        View();
     }
 }

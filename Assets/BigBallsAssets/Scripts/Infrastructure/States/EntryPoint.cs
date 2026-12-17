@@ -15,11 +15,11 @@ namespace BigBalls.Infrastructure
             objectResolverProvider.UpdateResolver(objectResolver);
             _gameStateMachine = gameStateMachine ?? throw new ArgumentNullException(nameof(gameStateMachine));
             _saveService = saveService;
+            _saveService.Load();
         }
 
         public void Start ()
         {
-            _saveService.Load();
             int level = _saveService.GameProgress.Level;
 
             if (level == 0)

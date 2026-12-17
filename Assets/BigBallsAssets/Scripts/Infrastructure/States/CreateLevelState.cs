@@ -48,7 +48,7 @@ namespace BigBalls.Infrastructure
         private readonly LanguageSettingsController _languageSettings;
 
         private MainMenu _mainMenu;
-
+        private BackgroundAudioPlayer _backgroundSounds;
         public CreateLevelState(
             IObjectResolverProvider objectResolverProvider,
             IPlayerFactory playerFactory,
@@ -123,6 +123,7 @@ namespace BigBalls.Infrastructure
 
         public void Enter(LevelID level, bool autoStart = false)
         {
+            _globalWallet.View();
             _soundSettingsController.ApplyAll();
             CurrentLevel = level;
             _saveService.GameProgress.Level = (int)level;
@@ -158,8 +159,11 @@ namespace BigBalls.Infrastructure
             _inputService.Start();
             _inputService.EnableCamera();
             _soundSpawner.Enable();
-            _globalWallet.LoadMoney();
             _languageSettings.ApplySavedLanguage();
+
+            BackgroundAudioPlayer audioPlayerPrefab = _resourceLoader.Load<BackgroundAudioPlayer>();
+            _backgroundSounds = _objectResolverProvider.CurrentResolver.Instantiate(audioPlayerPrefab);
+            _backgroundSounds.PlayMenu();
 
             if (autoStart)
             {
@@ -192,6 +196,8 @@ namespace BigBalls.Infrastructure
             _scoreCounter.Start(CurrentLevel);
             CreateGameUI();
             IsGameStarted = true;
+            _backgroundSounds.StopLevel();
+
         }
 
         private void OnCameraReplaced()
@@ -211,7 +217,7 @@ namespace BigBalls.Infrastructure
             _inputService.DisableCamera();
             _inputService.EnableGameplayInput();
             _playerFactory.OnPlayerSpawned();
-
+            _backgroundSounds.PlayGame();
             _uIFactory.Get<HUD>().GameTutorial.Open();
         }
 

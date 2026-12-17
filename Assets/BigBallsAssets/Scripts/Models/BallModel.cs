@@ -3,6 +3,7 @@ using BigBalls.GameplayObjects;
 using BigBalls.Saves;
 using BigBalls.StaticData;
 using System.Collections.Generic;
+using UnityEngine;
 
 public class BallModel : ItemModel
 {
@@ -18,4 +19,25 @@ public class BallModel : ItemModel
 
     public override CardSaveData CreateSaveData() => new BallSaveData((int)BallConfig.BallType, ItemEXP, IsOpen, NoneGameLevel);
     protected override List<ItemStat> GetStats() => BallConfig.GetEffectStats(Level);
+
+    protected override float GetUpgradePrice (int level)
+    {
+        if (level <= 0)
+            return 0f;
+
+        float baseExp = 0f;
+
+        if (GameConfig != null &&
+            GameConfig.BallExpByRarity.TryGetValue(Config.Rarity, out int cfgExp))
+            baseExp = cfgExp;
+
+        if (baseExp <= 0f)
+            return 0f;
+
+        if (level == 1)
+            return baseExp;
+
+        float multiplier = GameConfig != null ? GameConfig.UpgradePriceMultiplier : 2f;
+        return baseExp * Mathf.Pow(multiplier, level - 1);
+    }
 }

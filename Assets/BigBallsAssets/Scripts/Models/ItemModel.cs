@@ -16,8 +16,6 @@ namespace BigBalls.StaticData
         private const string EnLanguage = "en";
         private const string TRLanguage = "tr";
 
-        private GameConfig _gameConfig;
-
         public ItemModel (int id, ItemConfig config, int level = 0, float exp = 0)
         {
             ID = id;
@@ -34,6 +32,7 @@ namespace BigBalls.StaticData
 
         public int ID { get; private set; }
         public StatViewService StatViewService { get; set; }
+        public GameConfig GameConfig { get; private set; }
         public ItemConfig Config { get; private set; }
         public float ItemEXP { get; private set; }
         public bool IsOpen { get; private set; }
@@ -45,7 +44,7 @@ namespace BigBalls.StaticData
         public int MaxInGameLevel { get; private set; } = 5;
         public bool HasPlayer { get; private set; }
 
-        public int Price
+        public float Price
         {
             get
             {
@@ -67,28 +66,28 @@ namespace BigBalls.StaticData
         [Inject]
         public void Construct (IResourceLoader resourceLoader)
         {
-            _gameConfig = resourceLoader.Load<GameConfig>();
+            GameConfig = resourceLoader.Load<GameConfig>();
         }
 
 
         private int GetUnlockPrice ()
         {
-            if (_gameConfig != null &&
-                _gameConfig.CostPerRarity.TryGetValue(Config.Rarity, out int price))
+            if (GameConfig != null &&
+                GameConfig.CostPerRarity.TryGetValue(Config.Rarity, out int price))
                 return price;
 
             return 0;
         }
 
-        private int GetUpgradePrice (int level)
+        protected virtual float GetUpgradePrice (int level)
         {
             if (level <= 0)
                 return 0;
 
-            int basePrice = 0;
+            float basePrice = 0;
 
-            if (_gameConfig != null &&
-                _gameConfig.UpgradePriceByRarity.TryGetValue(Config.Rarity, out int cfgPrice))
+            if (GameConfig != null &&
+                GameConfig.CardExpByRarity.TryGetValue(Config.Rarity, out float cfgPrice))
                 basePrice = cfgPrice;
 
             if (basePrice <= 0)
@@ -97,12 +96,11 @@ namespace BigBalls.StaticData
             if (level == 1)
                 return basePrice;
 
-            float multiplier = _gameConfig != null ? _gameConfig.UpgradePriceMultiplier : 2f;
+            float multiplier = GameConfig != null ? GameConfig.UpgradePriceMultiplier : 2f;
             float price = basePrice * Mathf.Pow(multiplier, level - 1);
 
             return Mathf.RoundToInt(price);
         }
-
 
         public void Upgrade ()
         {

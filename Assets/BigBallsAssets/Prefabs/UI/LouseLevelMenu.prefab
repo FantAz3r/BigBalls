@@ -89,7 +89,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ef5876365962e1e4e94762142e2fce68, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _viewDelay: 0.3
   _flyDuration: 0.3
   _startScale: 3.5
   _overshootScale: 1
@@ -385,7 +384,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ef5876365962e1e4e94762142e2fce68, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _viewDelay: 0.3
   _flyDuration: 0.3
   _startScale: 3.5
   _overshootScale: 1
@@ -1321,7 +1319,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 701073682481441377}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 8570561451538615460}
+        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
+        m_MethodName: SetActive
+        m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &3946050425554249263
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3338,7 +3348,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ef5876365962e1e4e94762142e2fce68, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _viewDelay: 0.3
   _flyDuration: 0.3
   _startScale: 3.5
   _overshootScale: 1
@@ -4628,19 +4637,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 636370373734940473}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 3377993452468719967}
-        m_TargetAssemblyTypeName: 
-        m_MethodName: 
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: 
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &5611490655507758477
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5234,6 +5231,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1002e958eaf14eb4b9e92463843dad2e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  <Container>k__BackingField: 1
+  _animationMode: 0
+  _riseOffset: 100
+  _useUnscaledTime: 1
+  _canvasGroup: {fileID: 0}
+  _menuButton: {fileID: 0}
   _chestImage: {fileID: 98440161664203330}
   _chestButton: {fileID: 6431400576974351440}
   _stars:
@@ -5244,6 +5247,7 @@ MonoBehaviour:
   - {fileID: 910168460711636360}
   - {fileID: 6977911476369810906}
   - {fileID: 8899417815555470593}
+  _starViewDelay: 0.33
   _kills: {fileID: 1491235344857238503}
   _damage: {fileID: 2916215609961049003}
   _time: {fileID: 3674007435183399056}

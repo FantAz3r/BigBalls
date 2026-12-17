@@ -10,7 +10,7 @@ public interface ICardModel
     event Action<ICardModel> Upgraded;
 
     int ID { get; }
-    int Price { get; }
+    float Price { get; }
     int Level { get; }
     int MaxLevel { get; }
     int InGameLevel { get; }

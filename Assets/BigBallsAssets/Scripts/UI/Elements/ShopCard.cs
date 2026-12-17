@@ -189,13 +189,13 @@ public class ShopCard : MonoBehaviour
             _nameText.text = card.Name;
     }
 
-    private void RenderPrice (int price)
+    private void RenderPrice (float price)
     {
         if (!_price)
             return;
 
         _price.Enable();
-        _price.text = $"{price}$";
+        _price.text = $"{(int)price}$";
         UpdatePriceColor();
     }
 
@@ -281,7 +281,7 @@ public class ShopCard : MonoBehaviour
         if (_offer != null)
             return _offer.Price;
         if (_card != null)
-            return _card.Price;
+            return (int)_card.Price;
         return 0;
     }
 }
