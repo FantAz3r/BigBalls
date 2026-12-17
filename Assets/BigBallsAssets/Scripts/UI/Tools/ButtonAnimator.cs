@@ -8,6 +8,8 @@ using VContainer;
 [RequireComponent(typeof(Image), typeof(CanvasGroup))]
 public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
+    private const float MinStateInterval = 0.08f;
+
     [SerializeField] private bool _useSound = true;
     [SerializeField] private ButtonStateSettings _normal;
     [SerializeField] private ButtonStateSettings _highlighted;
@@ -34,6 +36,7 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     private CachedSettings _cachedHighlighted;
     private CachedSettings _cachedPressed;
     private CachedSettings _cachedDisabled;
+    private float _lastStateChangeTime;
     private bool _isInitialized;
     private bool _isPointerOver;
     private bool _dirty;
@@ -350,11 +353,15 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         if (newState == _currentState)
             return;
 
+        if (!instant && Time.unscaledTime - _lastStateChangeTime < MinStateInterval)
+            return;
+
         Tween currentAnimation = GetStateAnimation(_currentState);
 
         if (currentAnimation != null && !currentAnimation.IsComplete() && _currentState == ButtonState.Pressed)
             return;
 
+        _lastStateChangeTime = Time.unscaledTime;
         SetState(newState, instant);
     }
 
