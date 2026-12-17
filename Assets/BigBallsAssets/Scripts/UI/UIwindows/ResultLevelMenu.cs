@@ -13,6 +13,8 @@ namespace BigBalls.UI
 {
     public abstract class ResultLevelMenu : PauseWindow
     {
+        [SerializeField] private LevelButton _menuButton;
+
         [Header("Chest")]
         [SerializeField] private Image _chestImage;
         [SerializeField] private OpenChestButton _chestButton;
@@ -28,7 +30,6 @@ namespace BigBalls.UI
         [SerializeField] private TMP_Text _time;
         [SerializeField] private TMP_Text _coins;
         [SerializeField] private TMP_Text _score;
-
 
         [Header("Sound")]
         [SerializeField] private SoundStruct _resultSound;
@@ -76,6 +77,7 @@ namespace BigBalls.UI
             if (_chestButton)
                 _chestButton.SetActive(compliteWaves > 0);
 
+            _menuButton?.Disable();
             levelButton.SetActive(compliteWaves > 0 == false);
         }
 
@@ -93,12 +95,15 @@ namespace BigBalls.UI
                 ChestItemDropView chestItemDrop = UIFactory.Get<ChestItemDropView>();
 
                 UIFactory.Get<HUD>().Close();
-                chestItemDrop.Init(chestModel, levelButton);
+                chestItemDrop.Init(chestModel, levelButton, _menuButton);
                 chestItemDrop.Close();
             }
         }
 
-        protected virtual void OnResultApplied (LevelID level, int compliteWaves, LevelButton levelButton) { }
+        protected virtual void OnResultApplied (LevelID level, int compliteWaves, LevelButton levelButton)
+        {
+            _menuButton?.Set(level);
+        }
 
         public override void Open ()
         {

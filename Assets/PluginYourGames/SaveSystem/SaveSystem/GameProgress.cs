@@ -7,7 +7,7 @@ namespace BigBalls.Saves
 
     public class GameProgress
     {
-        public int Coins;
+        public float Coins;
         public int Score;
         public int Level;
 

@@ -1,9 +1,7 @@
 ﻿using System.Collections.Generic;
-using BigBalls.Configs;
 using BigBalls.Services;
 using DG.Tweening;
 using TMPro;
-using Unity.VisualScripting.FullSerializer;
 using UnityEngine;
 using UnityEngine.UI;
 using VContainer;
@@ -20,7 +18,8 @@ public class InventoryStatsView : MonoBehaviour
     [SerializeField] private ItemUpgradeButton _upgradeButton;
     [SerializeField] private RectTransform _statsParent;
     [SerializeField] private RectTransform _slotsParent;
-    //[SerializeField] private Slider _expSlider;
+    [SerializeField] private Slider _expSlider;
+    [SerializeField] private TMP_Text _expText;
 
     private ICardModel _cardModel;
     private StatTextHolder _statTextHolder;
@@ -28,9 +27,9 @@ public class InventoryStatsView : MonoBehaviour
     private List<StatTextHolder> _statTextHolders = new();
     private List<StatsSlot> _statsSlots = new();
     private SoundSpawner _soundSpawner;
-    //private Tween _notEnoughEXPTween;
+    private Tween _notEnoughEXPTween;
 
-    private void Start () => gameObject.SetActive(false);
+    private void Start () => this.Disable();
 
     private void OnDestroy ()
     {
@@ -52,23 +51,20 @@ public class InventoryStatsView : MonoBehaviour
 
         _cardModel = card;
 
-        gameObject.SetActive(true);
+        this.Enable();
 
         _upgradeButton.Clicked -= Upgrade;
         _upgradeButton.Init(_cardModel);
         _upgradeButton.Clicked += Upgrade;
 
-        if (_cardModel.NoneGameLevel == _cardModel.MaxNoneGameLevel)
-        {
-            _upgradeButton.gameObject.SetActive(false);
-            _maxLevelText.gameObject.SetActive(true);
-        }
-        else
-        {
-            _upgradeButton.gameObject.SetActive(true);
-            _maxLevelText.gameObject.SetActive(false);
-        }
+        bool isMaxLevel = _cardModel.NoneGameLevel == _cardModel.MaxNoneGameLevel;
+        _upgradeButton.SetActive(isMaxLevel == false);
+        _maxLevelText.SetActive(isMaxLevel);
+        _expSlider.SetActive(_cardModel.IsOpen);
 
+        _expSlider.maxValue = _cardModel.EXPForNextLevel;
+        _expSlider.value = _cardModel.ItemEXP;
+        _expText.text = $"{_cardModel.ItemEXP}/{_cardModel.EXPForNextLevel}";
         _image.sprite = _cardModel.Config.Icon;
         _nameText.text = _cardModel.Name;
         _descriptionText.text = _cardModel.Description;
@@ -78,15 +74,15 @@ public class InventoryStatsView : MonoBehaviour
 
     private void RenderStats (ICardModel card)
     {
-        _slotsParent.gameObject.SetActive(false);
-        _statsParent.gameObject.SetActive(false);
-        _artefctsTip.gameObject.SetActive(false);
-        _ballTip.gameObject.SetActive(false);
+        _slotsParent.Disable();
+        _statsParent.Disable();
+        _artefctsTip.Disable();
+        _ballTip.Disable();
 
         if (card is WeaponModel weaponModel)
         {
-            _slotsParent.gameObject.SetActive(true);
-            _ballTip.gameObject.SetActive(true);
+            _slotsParent.Enable();
+            _ballTip.Enable();
 
             foreach (var item in weaponModel.UniqueBallModels())
             {
@@ -97,8 +93,8 @@ public class InventoryStatsView : MonoBehaviour
         }
         else if (card is HelmetModel helmetModel)
         {
-            _slotsParent.gameObject.SetActive(true);
-            _artefctsTip.gameObject.SetActive(true);
+            _slotsParent.Enable();
+            _artefctsTip.Enable();
 
             foreach (var item in helmetModel.GetArtefacts())
             {
@@ -109,7 +105,7 @@ public class InventoryStatsView : MonoBehaviour
         }
         else
         {
-            _statsParent.gameObject.SetActive(true);
+            _statsParent.Enable();
 
             foreach (var item in card.GetStatsText(true))
             {
@@ -130,8 +126,8 @@ public class InventoryStatsView : MonoBehaviour
         {
             if (_cardModel.NoneGameLevel == _cardModel.MaxNoneGameLevel)
             {
-                _upgradeButton.gameObject.SetActive(false);
-                _maxLevelText.gameObject.SetActive(true);
+                _upgradeButton.Disable();
+                _maxLevelText.Enable();
             }
         }
         else
@@ -147,15 +143,15 @@ public class InventoryStatsView : MonoBehaviour
 
     private void OnUpgradeFailed ()
     {
-       // RectTransform sliderRect = _expSlider.transform as RectTransform;
-       // Vector2 originPos = sliderRect.anchoredPosition;
-       //
-       // _notEnoughEXPTween?.Kill();
-       //
-       // _notEnoughEXPTween = sliderRect
-       //     .DOPunchAnchorPos(new Vector2(10f, 0f), 0.3f, 10, 0.5f)
-       //     .SetUpdate(true)
-       //     .OnComplete(() => sliderRect.anchoredPosition = originPos);
+        RectTransform sliderRect = _expSlider.transform as RectTransform;
+        Vector2 originPos = sliderRect.anchoredPosition;
+
+        _notEnoughEXPTween?.Kill();
+
+        _notEnoughEXPTween = sliderRect
+            .DOPunchAnchorPos(new Vector2(10f, 0f), 0.3f, 10, 0.5f)
+            .SetUpdate(true)
+            .OnComplete(() => sliderRect.anchoredPosition = originPos);
     }
 
     private void ClearCollection<T> (List<T> collection) where T : MonoBehaviour
@@ -164,9 +160,7 @@ public class InventoryStatsView : MonoBehaviour
             return;
 
         foreach (var item in collection)
-        {
             Destroy(item.gameObject);
-        }
 
         collection.Clear();
     }

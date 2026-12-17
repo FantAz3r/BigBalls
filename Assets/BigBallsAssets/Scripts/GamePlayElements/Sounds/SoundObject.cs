@@ -9,6 +9,7 @@ public class SoundObject : MonoBehaviour
 {
     private const float MinDeviation = 0.9f;
     private const float MaxDeviation = 1.1f;
+    [field: SerializeField] public AudioSource AudioSource { get; private set; }
 
     private AudioClip _audioClip;
     private Coroutine _coroutine;
@@ -16,8 +17,6 @@ public class SoundObject : MonoBehaviour
     private ICoroutineRunner _coroutineRunner;
 
     public event Action<SoundObject> Ended;
-    [field: SerializeField] public AudioSource AudioSource { get; private set; }
-
 
     [Inject]
     public void Construct (ISoundService soundService, ICoroutineRunner coroutineRunner)
@@ -45,9 +44,7 @@ public class SoundObject : MonoBehaviour
     private IEnumerator DisableOnEnd ()
     {
         while (AudioSource.isPlaying)
-        {
             yield return null;
-        }
 
         RemoveSound();
     }

@@ -42,6 +42,7 @@ public class ChestItemDropView : WindowBase
     private IPoolService _poolService;
     private ITimeService _timeService;
     private LevelButton _levelButton;
+    private LevelButton _menuButton;
 
     private void Awake ()
     {
@@ -59,6 +60,7 @@ public class ChestItemDropView : WindowBase
         base.Open();
         _timeService.StopGame();
         _levelButton?.Enable();
+        _menuButton?.Enable();
     }
 
     [Inject]
@@ -69,8 +71,9 @@ public class ChestItemDropView : WindowBase
         _timeService = timeService;
     }
 
-    public void Init (ChestModel chestModel, LevelButton levelButton)
+    public void Init (ChestModel chestModel, LevelButton levelButton, LevelButton menuButton = null)
     {
+        _menuButton = menuButton;
         _chestModel = chestModel;
         _levelButton = levelButton;
         _closeChestImage.sprite = _chestModel.Config.CloseIcon;

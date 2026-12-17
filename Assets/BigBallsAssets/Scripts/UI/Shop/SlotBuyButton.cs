@@ -58,7 +58,7 @@ public class SlotBuyButton : ButtonClickHandler
             Refresh();
     }
 
-    private void OnWalletChanged (int coins) => Refresh();
+    private void OnWalletChanged (float coins) => Refresh();
 
 
     public void Refresh ()

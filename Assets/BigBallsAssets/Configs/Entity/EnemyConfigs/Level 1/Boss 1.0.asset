@@ -19,9 +19,9 @@ MonoBehaviour:
   <HasRangeAttack>k__BackingField: 0
   <HasMeeleAttack>k__BackingField: 1
   <DieSound>k__BackingField:
-    Clip: {fileID: 0}
+    Clip: {fileID: 8300000, guid: e59ff44cb9fd9614ba3251f38d8594f8, type: 3}
     Volume: 0
-    Pitch: 0
+    Pitch: 0.5
     NeedRandomPitch: 0
   <AttackSound>k__BackingField:
     Clip: {fileID: 0}
@@ -58,6 +58,7 @@ MonoBehaviour:
   <BallConfig>k__BackingField: {fileID: 11400000, guid: e10fc69066a19a24799905a635e07338,
     type: 2}
   <ShootSound>k__BackingField: {fileID: 0}
+  <DebuffResists>k__BackingField: 
   PossibleLoot:
   - LootType: 0
     DropChance: 0.25
@@ -75,5 +76,3 @@ MonoBehaviour:
     DropChance: 0.5
     MinAmount: 5
     MaxAmount: 25
-  BaseExperience: 15
-  BaseCoins: 8

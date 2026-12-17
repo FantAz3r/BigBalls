@@ -30,14 +30,9 @@ public class PlayerCardHolder
         _itemConainer.HelmetRemoved += RemoveItem;
         _itemConainer.WeaponRemoved += RemoveItem;
 
-        if (_itemConainer.Helmet != null)
-            AddItem(_itemConainer.Helmet);
-
-        if (_itemConainer.Gun != null)
-            AddItem(_itemConainer.Gun);
-
-        if (_itemConainer.Armor != null)
-            AddItem(_itemConainer.Armor);
+        AddItem(_itemConainer.Helmet);
+        AddItem(_itemConainer.Gun);
+        AddItem(_itemConainer.Armor);
     }
 
     public event Action<ICardModel> CardAdded;
@@ -62,7 +57,7 @@ public class PlayerCardHolder
             if (card is BallModel ball)
             {
                 if (_ballContainer.Balls.Contains(ball))
-                    return;
+                    continue;
 
                 _ballContainer.AddUniqueBall(ball);
             }
@@ -81,22 +76,11 @@ public class PlayerCardHolder
         if (_itemCards.ContainsKey(item))
             return;
 
-        var cards = new List<ICardModel>();
-
-        if (item is WeaponModel weapon)
-        {
-            weapon.AddEquipmentLevel();
-            foreach (var ball in weapon.UniqueBallModels())
-                cards.Add(ball);
-        }
-        else if (item is HelmetModel helmet)
-        {
-            helmet.AddEquipmentLevel();
-            foreach (var artefact in helmet.GetArtefacts())
-                cards.Add(artefact);
-        }
-
+        var cards = GetCardsFromItem(item);
         _itemCards[item] = cards;
+
+        item.Upgraded += OnItemChanged;
+        item.Changed += OnItemChanged;
 
         foreach (var card in cards)
             Add(card);
@@ -112,21 +96,19 @@ public class PlayerCardHolder
         if (_itemCards.TryGetValue(item, out var cards) == false)
             return;
 
+        item.Upgraded -= OnItemChanged;
+        item.Changed -= OnItemChanged;
+
         foreach (var card in cards.ToList())
             Remove(card);
 
         if (item is WeaponModel weapon)
-        {
             weapon.RemoveEquipmentLevel();
-        }
         else if (item is HelmetModel helmet)
-        {
             helmet.RemoveEquipmentLevel();
-        }
 
         _itemCards.Remove(item);
         ItemRemoved?.Invoke(item);
-        return;
     }
 
     public bool HasItem (ItemModel item) => item != null && _itemCards.ContainsKey(item);
@@ -203,12 +185,17 @@ public class PlayerCardHolder
 
     public void Clear ()
     {
-
         _canEnable = false;
         _itemConainer.HelmetSeted -= AddItem;
         _itemConainer.WeaponSeted -= AddItem;
         _itemConainer.HelmetRemoved -= RemoveItem;
         _itemConainer.WeaponRemoved -= RemoveItem;
+
+        foreach (var kvp in _itemCards)
+        {
+            kvp.Key.Upgraded -= OnItemChanged;
+            kvp.Key.Changed -= OnItemChanged;
+        }
 
         foreach (var card in _cards.ToList())
             Remove(card);
@@ -217,6 +204,57 @@ public class PlayerCardHolder
         _itemCards.Clear();
     }
 
-    private void OnCardChanged (ICardModel card) => CardChanged?.Invoke(card);
+    private List<ICardModel> GetCardsFromItem (ItemModel item)
+    {
+        var cards = new List<ICardModel>();
 
+        if (item is WeaponModel weapon)
+        {
+            weapon.AddEquipmentLevel();
+
+            foreach (var ball in weapon.UniqueBallModels())
+                cards.Add(ball);
+        }
+        else if (item is HelmetModel helmet)
+        {
+            helmet.AddEquipmentLevel();
+
+            foreach (var artefact in helmet.GetArtefacts())
+                cards.Add(artefact);
+        }
+
+        return cards;
+    }
+
+    private void OnItemChanged (ICardModel item)
+    {
+        if (item is not ItemModel itemModel)
+            return;
+
+        if (_itemCards.TryGetValue(itemModel, out var oldCards) == false)
+            return;
+
+        RebuildItemCards(itemModel, oldCards);
+    }
+
+    private void RebuildItemCards (ItemModel item, List<ICardModel> oldCards)
+    {
+        List<ICardModel> newCards = GetCardsFromItem(item);
+
+        foreach (var oldCard in oldCards.ToList())
+        {
+            if (!newCards.Contains(oldCard))
+                Remove(oldCard);
+        }
+
+        foreach (var newCard in newCards)
+        {
+            if (!_cards.Contains(newCard))
+                Add(newCard);
+        }
+
+        _itemCards[item] = newCards;
+    }
+
+    private void OnCardChanged (ICardModel card) => CardChanged?.Invoke(card);
 }

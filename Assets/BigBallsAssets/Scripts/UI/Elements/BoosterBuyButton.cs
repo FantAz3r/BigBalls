@@ -47,7 +47,7 @@ public class BoosterBuyButton : ButtonClickHandler
         if (m == _multiplier)
             Refresh();
     }
-    private void OnWalletChanged (int _) => Refresh();
+    private void OnWalletChanged (float _) => Refresh();
 
     protected override void OnClick ()
     {

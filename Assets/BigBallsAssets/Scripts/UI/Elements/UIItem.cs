@@ -1,4 +1,5 @@
 using System;
+using BigBalls.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -8,7 +9,6 @@ using UnityEngine.UI;
 public class UIItem : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDragHandler, IPointerClickHandler
 {
     [SerializeField] private RectTransform _selfRectTransform;
-    [SerializeField] private Slider _slider;
     [SerializeField] private int _sortingIndex;
     [field: SerializeField] public CanvasGroup CanvasGroup { get; private set; }
     [field: SerializeField] public Image SlotImag { get; private set; }
@@ -31,7 +31,6 @@ public class UIItem : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDragHa
     public event Action DragEnded;
     public HighliterUI HighliterUI { get; private set; }
     public ICardModel Model { get; private set; }
-
 
     private void OnDisable ()
     {
@@ -58,10 +57,8 @@ public class UIItem : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDragHa
         Model = card;
         Model.Upgraded += Render;
 
-        _slider.maxValue = card.EXPForNextLevel;
-        _slider.value = card.ItemEXP;
         SlotImag.sprite = Model.Config.Icon;
-        ItemLevelText.text = Model.Level.ToString();
+        ItemLevelText.text = $"{TextLocalizator.LVL} {Model.Level}";
     }
 
     public void OnPointerClick (PointerEventData eventData)

@@ -18,6 +18,7 @@ namespace BigBalls.UI
 
         protected override void OnResultApplied (LevelID level, int compliteWaves, LevelButton levelButton)
         {
+            base.OnResultApplied(level, compliteWaves, levelButton);
             levelButton.Set(level + 1, true);
         }
     }

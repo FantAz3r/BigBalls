@@ -13,6 +13,20 @@ MonoBehaviour:
   m_Name: GameConfig
   m_EditorClassIdentifier: 
   AudioMixer: {fileID: 24100000, guid: d01d73ba21b8ba14db57e23112d57673, type: 2}
+  BackgroundSounds:
+  - Clip: {fileID: 8300000, guid: 6880e74c5281e428cace07ef42b5a6d9, type: 3}
+    Volume: 0.5
+    Pitch: 0
+    NeedRandomPitch: 0
+  - Clip: {fileID: 8300000, guid: 61e35c09da5244217ac7347e8071e1fa, type: 3}
+    Volume: 0.5
+    Pitch: 0
+    NeedRandomPitch: 0
+  MenuBackgroundSounds:
+  - Clip: {fileID: 8300000, guid: ec04a0d89445baf43a27085cfc6a3861, type: 3}
+    Volume: 0
+    Pitch: 0
+    NeedRandomPitch: 0
   BaseKillScore: 10
   MaxCombo: 25
   ComboKillBonus: 1.15
@@ -50,6 +64,30 @@ MonoBehaviour:
       Value: 125
     - Key: 4
       Value: 250
+  BallExpByRarity:
+    _serializedList:
+    - Key: 0
+      Value: 500
+    - Key: 1
+      Value: 750
+    - Key: 2
+      Value: 1250
+    - Key: 3
+      Value: 2500
+    - Key: 4
+      Value: 4000
+  CardExpByRarity:
+    _serializedList:
+    - Key: 0
+      Value: 0
+    - Key: 1
+      Value: 50
+    - Key: 2
+      Value: 25
+    - Key: 3
+      Value: 12.5
+    - Key: 4
+      Value: 5
   UpgradePriceMultiplier: 2
   BallSlotPrices: f401000088130000
   ArtefactSlotPrices: f401000088130000
