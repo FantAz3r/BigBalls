@@ -30,7 +30,7 @@ namespace BigBalls.Saves
 
         public bool InventoryTutotialComplite;
         public bool BallTreeTutotialComplite;
-
+        public MenuTutorialStage MenuTutorialStage = MenuTutorialStage.None;
         public void ClearProgress ()
         {
             Coins = 0;

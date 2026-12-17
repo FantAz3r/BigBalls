@@ -7,6 +7,8 @@ using VContainer;
 
 public class GameSpeedButton : ButtonClickHandler
 {
+    private const float MaxDisplaySeconds = 60f * 60f * 99f;
+
     [SerializeField] private int _multiplier = 3;
     [SerializeField] private Image _lockedOverlay;
     [SerializeField] private TMP_Text _timerText;
@@ -31,16 +33,16 @@ public class GameSpeedButton : ButtonClickHandler
         if (_boosterService == null)
             return;
 
-        if (_boosterService.IsActive(_multiplier) == false)
+        if (!_boosterService.IsActive(_multiplier))
             return;
 
-        var remaining = _boosterService.RemainingSeconds(_multiplier);
+        float remaining = _boosterService.RemainingSeconds(_multiplier);
 
         if (remaining <= 0f)
             return;
 
         if (_timerText)
-            _timerText.text = TimeSpan.FromSeconds(remaining).ToString(@"mm\:ss");
+            _timerText.text = FormatTime(remaining);
     }
 
     private void OnDestroy ()
@@ -69,17 +71,23 @@ public class GameSpeedButton : ButtonClickHandler
         {
             _timerText.gameObject.SetActive(active);
             if (active)
-            {
-                var remaining = _boosterService.RemainingSeconds(_multiplier);
-                _timerText.text = float.IsInfinity(remaining)
-                    ? "∞"
-                    : TimeSpan.FromSeconds(remaining).ToString(@"mm\:ss");
-            }
+                _timerText.text = FormatTime(_boosterService.RemainingSeconds(_multiplier));
         }
     }
 
     protected override void OnClick ()
     {
         _gameSpeedService.RequestSpeedChange(_multiplier);
+    }
+
+    private static string FormatTime (float seconds)
+    {
+        if (float.IsInfinity(seconds) || seconds > MaxDisplaySeconds)
+            return "∞";
+
+        if (seconds <= 0f)
+            return "00:00";
+
+        return TimeSpan.FromSeconds(seconds).ToString(@"mm\:ss");
     }
 }

@@ -38,6 +38,8 @@ public class ClickHand : MonoBehaviour
 
     public void PlayClick(RectTransform target, Transform parent = null)
     {
+        _self = (RectTransform) transform;
+
         if (target == null)
             return;
 
@@ -45,7 +47,7 @@ public class ClickHand : MonoBehaviour
         KillAndReset();
         _hand.transform.rotation = Quaternion.Euler(0, 0, _rotateAmount);
 
-        Vector3 worldBefore = _self.position;
+        Vector2 worldBefore = _self.position;
 
         _self.SetParent(target, worldPositionStays: false);
         _self.anchorMin = new Vector2(0.5f, 0.5f);

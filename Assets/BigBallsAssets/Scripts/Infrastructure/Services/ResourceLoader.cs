@@ -28,7 +28,8 @@ namespace BigBalls.Services
             { typeof(Player), "Player/Player"},
             { typeof(PoolServiceConfig), "Configs/PoolServiceConfig"},
             { typeof(PlayerConfig), "Configs/PlayerConfig"},
-            {typeof(LightningBolt), "LightningBolt"},
+            { typeof(GameConfig),  "Configs/GameConfig" },
+            {   typeof(LightningBolt), "LightningBolt"},
 
             { typeof(SoundObject), "Prefabs/SoundObject"},
             { typeof(DamageText), "Prefabs/DamageTextObject"},
@@ -41,7 +42,6 @@ namespace BigBalls.Services
             { typeof(StatTextHolder), "UI/StatTextHolder"},
             { typeof(StatsSlot), "UI/StatSlot"},
             { typeof(SplitingCard), "UI/MergeSlot"},
-            { typeof(GameConfig),  "Configs/GameConfig" }
         };
 
         public T Load<T> () where T : Object

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using BigBalls.Localization;
 using TMPro;
 using UnityEngine;
@@ -20,14 +21,16 @@ public class UIItem : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDragHa
     private Transform _previousParent;
     private Slot _previousSlot;
     private bool _dropHandled;
+    private Slot _hoveredSlot;
+
+    private readonly List<RaycastResult> _raycastResults = new();
+
     public Slot SourceSlot { get; private set; }
 
     public void SetSourceSlot (Slot slot) => SourceSlot = slot;
 
-
     public event Action DragStarted;
     public event Action<UIItem> Clicked;
-
     public event Action DragEnded;
     public HighliterUI HighliterUI { get; private set; }
     public ICardModel Model { get; private set; }
@@ -36,6 +39,8 @@ public class UIItem : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDragHa
     {
         if (Model != null)
             Model.Upgraded -= Render;
+
+        ClearHoveredSlot();
     }
 
     public void Init (Transform inventory, Canvas mainCanvas)
@@ -50,9 +55,7 @@ public class UIItem : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDragHa
     public void Render (ICardModel card)
     {
         if (Model != null)
-        {
             Model.Upgraded -= Render;
-        }
 
         Model = card;
         Model.Upgraded += Render;
@@ -70,6 +73,48 @@ public class UIItem : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDragHa
     public void OnDrag (PointerEventData eventData)
     {
         _selfRectTransform.anchoredPosition += eventData.delta / _mainCanvas.scaleFactor;
+
+        UpdateHoveredSlot(eventData);
+    }
+
+    private void UpdateHoveredSlot (PointerEventData eventData)
+    {
+        Slot newSlot = FindSlotUnderPointer(eventData);
+
+        if (newSlot == _hoveredSlot)
+            return;
+
+        ClearHoveredSlot();
+
+        _hoveredSlot = newSlot;
+
+        if (_hoveredSlot != null && _hoveredSlot != _previousSlot)
+            _hoveredSlot.OnDragHoverEnter(this);
+    }
+
+    private Slot FindSlotUnderPointer (PointerEventData eventData)
+    {
+        _raycastResults.Clear();
+
+        EventSystem.current.RaycastAll(eventData, _raycastResults);
+
+        for (int i = 0; i < _raycastResults.Count; i++)
+        {
+            var slot = _raycastResults[i].gameObject.GetComponentInParent<Slot>();
+            if (slot != null)
+                return slot;
+        }
+
+        return null;
+    }
+
+    private void ClearHoveredSlot ()
+    {
+        if (_hoveredSlot != null)
+        {
+            _hoveredSlot.OnDragHoverExit(this);
+            _hoveredSlot = null;
+        }
     }
 
     public void OnBeginDrag (PointerEventData eventData)
@@ -94,6 +139,8 @@ public class UIItem : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDragHa
     {
         CanvasGroup.blocksRaycasts = true;
 
+        ClearHoveredSlot();
+
         if (_dropHandled)
             return;
 
@@ -106,5 +153,4 @@ public class UIItem : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDragHa
     }
 
     public void MarkDropHandled () => _dropHandled = true;
-
 }

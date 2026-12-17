@@ -15,7 +15,6 @@ public class HighliterUI : MonoBehaviour
         _selfRectTransform = GetComponent<RectTransform>();
         _highlightCanvas = GetComponent<Canvas>();
         _highlightRaycaster = GetComponent<GraphicRaycaster>();
-        //Hide();
     }
 
     public void Show (int sortingIndex = 3)
@@ -63,7 +62,11 @@ public class HighliterUI : MonoBehaviour
         RebuildTexts();
     }
 
-    public void EnableRaycast () => _highlightRaycaster.enabled = true;
+    public void EnableRaycast ()
+    {
+        if (_highlightRaycaster != null)
+            _highlightRaycaster.enabled = true;
+    }
 
     private void RebuildTexts ()
     {
