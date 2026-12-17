@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -8,8 +9,6 @@ using VContainer;
 [RequireComponent(typeof(Image), typeof(CanvasGroup))]
 public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
-    private const float MinStateInterval = 0.08f;
-
     [SerializeField] private bool _useSound = true;
     [SerializeField] private ButtonStateSettings _normal;
     [SerializeField] private ButtonStateSettings _highlighted;
@@ -27,16 +26,16 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     private Color _originColor;
 
     private ButtonState _currentState;
-    private Tween _normalTween;
-    private Tween _highlightedTween;
-    private Tween _pressedTween;
-    private Tween _disabledTween;
+    private Dictionary<ButtonState, Tween> _stateToNormal;
+    private Dictionary<ButtonState, Tween> _stateToHighlighted;
+    private Dictionary<ButtonState, Tween> _stateToPressed;
+    private Dictionary<ButtonState, Tween> _stateToDisabled;
 
     private CachedSettings _cachedNormal;
     private CachedSettings _cachedHighlighted;
     private CachedSettings _cachedPressed;
     private CachedSettings _cachedDisabled;
-    private float _lastStateChangeTime;
+
     private bool _isInitialized;
     private bool _isPointerOver;
     private bool _dirty;
@@ -71,7 +70,7 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             OverrideSprite = settings.OverrideSprite;
             OverrideColor = settings.OverrideColor;
 
-            var anim = settings.AnimationSettings;
+            DotweenAnimationSettings anim = settings.AnimationSettings;
             Duration = anim.Duration;
             Ease = anim.Ease;
             Delay = anim.Delay;
@@ -81,48 +80,69 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             BlockRaycastWhenPlay = anim.BlockRaycastWhenPlay;
             IgnoreParentGroupWhenPlay = anim.IgnoreParentGroupWhenPlay;
 
-            UseScale = anim.TryGetTargetScale(out var scale);
+            UseScale = anim.TryGetTargetScale(out Vector3 scale);
             TargetScale = scale;
 
-            UsePosition = anim.TryGetAnchoredOffset(out var offset);
+            UsePosition = anim.TryGetAnchoredOffset(out Vector2 offset);
             AnchoredOffset = offset;
 
-            UseRotation = anim.TryGetTargetRotation(out var rotation);
+            UseRotation = anim.TryGetTargetRotation(out Vector3 rotation);
             TargetRotation = rotation;
 
-            UseFade = anim.TryGetTargetAlpha(out var alpha);
+            UseFade = anim.TryGetTargetAlpha(out float alpha);
             TargetAlpha = alpha;
         }
 
         public bool IsEqual (ButtonStateSettings settings)
         {
-            if (settings == null) return false;
-            if (settings.Sprite != Sprite) return false;
-            if (settings.Color != Color) return false;
-            if (settings.OverrideSprite != OverrideSprite) return false;
-            if (settings.OverrideColor != OverrideColor) return false;
+            if (settings == null)
+                return false;
+            if (settings.Sprite != Sprite)
+                return false;
+            if (settings.Color != Color)
+                return false;
+            if (settings.OverrideSprite != OverrideSprite)
+                return false;
+            if (settings.OverrideColor != OverrideColor)
+                return false;
 
-            var anim = settings.AnimationSettings;
-            if (anim.Duration != Duration) return false;
-            if (anim.Ease != Ease) return false;
-            if (anim.Delay != Delay) return false;
-            if (anim.EnabledPositionChange != EnabledPositionChange) return false;
-            if (anim.EnabledCanvasGroupChange != EnabledCanvasGroupChange) return false;
-            if (anim.InteractableWhenPlay != InteractableWhenPlay) return false;
-            if (anim.BlockRaycastWhenPlay != BlockRaycastWhenPlay) return false;
-            if (anim.IgnoreParentGroupWhenPlay != IgnoreParentGroupWhenPlay) return false;
+            DotweenAnimationSettings anim = settings.AnimationSettings;
+            if (anim.Duration != Duration)
+                return false;
+            if (anim.Ease != Ease)
+                return false;
+            if (anim.Delay != Delay)
+                return false;
+            if (anim.EnabledPositionChange != EnabledPositionChange)
+                return false;
+            if (anim.EnabledCanvasGroupChange != EnabledCanvasGroupChange)
+                return false;
+            if (anim.InteractableWhenPlay != InteractableWhenPlay)
+                return false;
+            if (anim.BlockRaycastWhenPlay != BlockRaycastWhenPlay)
+                return false;
+            if (anim.IgnoreParentGroupWhenPlay != IgnoreParentGroupWhenPlay)
+                return false;
 
-            if (anim.TryGetTargetScale(out var scale) != UseScale) return false;
-            if (UseScale && scale != TargetScale) return false;
+            if (anim.TryGetTargetScale(out Vector3 scale) != UseScale)
+                return false;
+            if (UseScale && scale != TargetScale)
+                return false;
 
-            if (anim.TryGetAnchoredOffset(out var offset) != UsePosition) return false;
-            if (UsePosition && offset != AnchoredOffset) return false;
+            if (anim.TryGetAnchoredOffset(out Vector2 offset) != UsePosition)
+                return false;
+            if (UsePosition && offset != AnchoredOffset)
+                return false;
 
-            if (anim.TryGetTargetRotation(out var rotation) != UseRotation) return false;
-            if (UseRotation && rotation != TargetRotation) return false;
+            if (anim.TryGetTargetRotation(out Vector3 rotation) != UseRotation)
+                return false;
+            if (UseRotation && rotation != TargetRotation)
+                return false;
 
-            if (anim.TryGetTargetAlpha(out var alpha) != UseFade) return false;
-            if (UseFade && !Mathf.Approximately(alpha, TargetAlpha)) return false;
+            if (anim.TryGetTargetAlpha(out float alpha) != UseFade)
+                return false;
+            if (UseFade && !Mathf.Approximately(alpha, TargetAlpha))
+                return false;
 
             return true;
         }
@@ -134,7 +154,7 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             OverrideSprite = settings.OverrideSprite;
             OverrideColor = settings.OverrideColor;
 
-            var anim = settings.AnimationSettings;
+            DotweenAnimationSettings anim = settings.AnimationSettings;
             Duration = anim.Duration;
             Ease = anim.Ease;
             Delay = anim.Delay;
@@ -144,16 +164,16 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             BlockRaycastWhenPlay = anim.BlockRaycastWhenPlay;
             IgnoreParentGroupWhenPlay = anim.IgnoreParentGroupWhenPlay;
 
-            UseScale = anim.TryGetTargetScale(out var scale);
+            UseScale = anim.TryGetTargetScale(out Vector3 scale);
             TargetScale = scale;
 
-            UsePosition = anim.TryGetAnchoredOffset(out var offset);
+            UsePosition = anim.TryGetAnchoredOffset(out Vector2 offset);
             AnchoredOffset = offset;
 
-            UseRotation = anim.TryGetTargetRotation(out var rotation);
+            UseRotation = anim.TryGetTargetRotation(out Vector3 rotation);
             TargetRotation = rotation;
 
-            UseFade = anim.TryGetTargetAlpha(out var alpha);
+            UseFade = anim.TryGetTargetAlpha(out float alpha);
             TargetAlpha = alpha;
         }
     }
@@ -220,10 +240,15 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
     private void OnDestroy ()
     {
-        _normalTween?.Kill();
-        _highlightedTween?.Kill();
-        _pressedTween?.Kill();
-        _disabledTween?.Kill();
+        KillTwinsMap(_stateToNormal);
+        KillTwinsMap(_stateToHighlighted);
+        KillTwinsMap(_stateToPressed);
+        KillTwinsMap(_stateToDisabled);
+
+        _stateToNormal?.Clear();
+        _stateToHighlighted?.Clear();
+        _stateToPressed?.Clear();
+        _stateToDisabled?.Clear();
     }
 
     public void OnPointerEnter (PointerEventData eventData)
@@ -251,7 +276,6 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             TrySetState(ButtonState.Disabled);
             return;
         }
-
         TrySetState(ButtonState.Normal);
     }
 
@@ -271,10 +295,10 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
     private void InitializeAnimations ()
     {
-        _normalTween = ConstructTween(_normal);
-        _highlightedTween = ConstructTween(_highlighted);
-        _pressedTween = ConstructTween(_pressed, OnPressedComplete);
-        _disabledTween = ConstructTween(_disabled);
+        _stateToNormal = ConstructTweenMap(ButtonState.Normal);
+        _stateToHighlighted = ConstructTweenMap(ButtonState.Highlighted);
+        _stateToPressed = ConstructTweenMap(ButtonState.Pressed, OnPressedComplete);
+        _stateToDisabled = ConstructTweenMap(ButtonState.Disabled);
 
         SetState(ResolveBaseState(), instant: true);
 
@@ -289,34 +313,26 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         bool needUpdate = false;
         ButtonState changedState = ButtonState.None;
 
-        if (!_cachedNormal.IsEqual(_normal))
+        if (UpdateCachedSettings(ButtonState.Normal))
         {
-            RebuildAnimation(ButtonState.Normal, _normal, ref _normalTween);
-            _cachedNormal.Update(_normal);
             needUpdate = true;
             changedState = ButtonState.Normal;
         }
 
-        if (!_cachedHighlighted.IsEqual(_highlighted))
+        if (UpdateCachedSettings(ButtonState.Highlighted))
         {
-            RebuildAnimation(ButtonState.Highlighted, _highlighted, ref _highlightedTween);
-            _cachedHighlighted.Update(_highlighted);
             needUpdate = true;
             changedState = ButtonState.Highlighted;
         }
 
-        if (!_cachedPressed.IsEqual(_pressed))
+        if (UpdateCachedSettings(ButtonState.Pressed))
         {
-            RebuildAnimation(ButtonState.Pressed, _pressed, ref _pressedTween);
-            _cachedPressed.Update(_pressed);
             needUpdate = true;
             changedState = ButtonState.Pressed;
         }
 
-        if (!_cachedDisabled.IsEqual(_disabled))
+        if (UpdateCachedSettings(ButtonState.Disabled))
         {
-            RebuildAnimation(ButtonState.Disabled, _disabled, ref _disabledTween);
-            _cachedDisabled.Update(_disabled);
             needUpdate = true;
             changedState = ButtonState.Disabled;
         }
@@ -338,14 +354,49 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         }
     }
 
-    private void RebuildAnimation (ButtonState state, ButtonStateSettings settings, ref Tween currentTween)
+    private bool UpdateCachedSettings (ButtonState state)
     {
-        currentTween?.Kill();
+        ButtonStateSettings to = GetSettingsFor(state);
+        CachedSettings cachedSettings = GetCachedSettingsFor(state);
 
-        if (state == ButtonState.Pressed)
-            currentTween = ConstructTween(settings, OnPressedComplete);
+        if (cachedSettings.IsEqual(to))
+        {
+            return false;
+        }
+
+        cachedSettings.Update(to);
+
+        RebuildAnimation(ButtonState.Normal, state);
+        RebuildAnimation(ButtonState.Highlighted, state);
+        RebuildAnimation(ButtonState.Pressed, state);
+        RebuildAnimation(ButtonState.Disabled, state);
+
+        return true;
+    }
+
+    private void RebuildAnimation (ButtonState from, ButtonState to)
+    {
+        Dictionary<ButtonState, Tween> map = to switch
+        {
+            ButtonState.Normal => _stateToNormal,
+            ButtonState.Highlighted => _stateToHighlighted,
+            ButtonState.Pressed => _stateToPressed,
+            ButtonState.Disabled => _stateToDisabled,
+            _ => _stateToNormal,
+        };
+
+        Tween tween = map[from];
+        ButtonStateSettings fromSettings = GetSettingsFor(from);
+        ButtonStateSettings toSettings = GetSettingsFor(to);
+
+        tween?.Kill();
+
+        if (from == ButtonState.Pressed)
+            tween = ConstructTween(fromSettings, toSettings, OnPressedComplete);
         else
-            currentTween = ConstructTween(settings);
+            tween = ConstructTween(fromSettings, toSettings);
+
+        map[from] = tween;
     }
 
     private void TrySetState (ButtonState newState, bool instant = false)
@@ -353,15 +404,13 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         if (newState == _currentState)
             return;
 
-        if (!instant && Time.unscaledTime - _lastStateChangeTime < MinStateInterval)
-            return;
-
         Tween currentAnimation = GetStateAnimation(_currentState);
 
-        if (currentAnimation != null && !currentAnimation.IsComplete() && _currentState == ButtonState.Pressed)
+        if (currentAnimation != null && currentAnimation.IsComplete() == false && _currentState == ButtonState.Pressed)
+        {
             return;
+        }
 
-        _lastStateChangeTime = Time.unscaledTime;
         SetState(newState, instant);
     }
 
@@ -385,53 +434,75 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             currentAnimation.Complete(withCallbacks: true);
     }
 
-    private Tween ConstructTween (ButtonStateSettings settings, Action onComplete = null)
+    private Dictionary<ButtonState, Tween> ConstructTweenMap (ButtonState state, Action onComplete = null)
+    {
+        Dictionary<ButtonState, Tween> map = new(8);
+        ButtonStateSettings targetSettings = GetSettingsFor(state);
+
+        map[ButtonState.Normal] = ConstructTween(GetSettingsFor(ButtonState.Normal), targetSettings, onComplete);
+        map[ButtonState.None] = map[ButtonState.Normal];
+        map[ButtonState.Highlighted] = ConstructTween(GetSettingsFor(ButtonState.Highlighted), targetSettings, onComplete);
+        map[ButtonState.Pressed] = ConstructTween(GetSettingsFor(ButtonState.Pressed), targetSettings, onComplete);
+        map[ButtonState.Disabled] = ConstructTween(GetSettingsFor(ButtonState.Disabled), targetSettings, onComplete);
+
+        return map;
+    }
+
+    private Tween ConstructTween (ButtonStateSettings from, ButtonStateSettings to, Action onComplete = null)
     {
         Sequence sequence = DOTween.Sequence();
 
-        Vector3 targetScale = settings.AnimationSettings.TryGetTargetScale(out var scale) ? scale : _originRect.Scale;
-        Vector2 anchoredOffset = settings.AnimationSettings.TryGetAnchoredOffset(out var offset) ? offset : Vector2.zero;
-        Vector3 targetRotation = settings.AnimationSettings.TryGetTargetRotation(out var rotation) ? rotation : _originRect.Rotation;
-        float targetAlpha = settings.AnimationSettings.TryGetTargetAlpha(out var alpha) ? alpha : _originCanvasGroup.Alpha;
+        Vector3 fromScale = from.AnimationSettings.TryGetTargetScale(out Vector3 scale) ? scale : _originRect.Scale;
+        Vector2 fromAnchoredOffset = from.AnimationSettings.TryGetAnchoredOffset(out Vector2 offset) ? offset : Vector2.zero;
+        Vector3 fromRotation = from.AnimationSettings.TryGetTargetRotation(out Vector3 rotation) ? rotation : _originRect.Rotation;
+        float fromAlpha = from.AnimationSettings.TryGetTargetAlpha(out float alpha) ? alpha : _originCanvasGroup.Alpha;
 
-        Sprite targetSprite = settings.ResolveSprite(_originSprite);
-        Color targetColor = settings.ResolveColor(_originColor);
+        Vector3 targetScale = to.AnimationSettings.TryGetTargetScale(out scale) ? scale : _originRect.Scale;
+        Vector2 anchoredOffset = to.AnimationSettings.TryGetAnchoredOffset(out offset) ? offset : Vector2.zero;
+        Vector3 targetRotation = to.AnimationSettings.TryGetTargetRotation(out rotation) ? rotation : _originRect.Rotation;
+        float targetAlpha = to.AnimationSettings.TryGetTargetAlpha(out alpha) ? alpha : _originCanvasGroup.Alpha;
 
-        float duration = settings.AnimationSettings.Duration;
-        Ease ease = settings.AnimationSettings.Ease;
-        float delay = settings.AnimationSettings.Delay;
+        Sprite targetSprite = to.ResolveSprite(_originSprite);
+        Color fromColor = from.ResolveColor(_originColor);
+        Color targetColor = to.ResolveColor(_originColor);
 
-        sequence.Append(_rectTransform.DOScale(targetScale, duration).SetEase(ease));
+        float duration = to.AnimationSettings.Duration;
+        Ease ease = to.AnimationSettings.Ease;
+        float delay = to.AnimationSettings.Delay;
 
-        if (settings.AnimationSettings.EnabledPositionChange)
-            sequence.Join(_rectTransform.DOAnchorPos(_originRect.AnchoredPosition + anchoredOffset, duration).SetEase(ease));
+        sequence.Append(_rectTransform.DOScale(targetScale, duration).From(fromScale).SetEase(ease));
 
-        sequence.Join(_rectTransform.DORotate(targetRotation, duration).SetEase(ease));
+        if (to.AnimationSettings.EnabledPositionChange)
+            sequence.Join(_rectTransform.DOAnchorPos(_originRect.AnchoredPosition + anchoredOffset, duration).From(_originRect.AnchoredPosition + fromAnchoredOffset).SetEase(ease));
 
-        if (settings.AnimationSettings.EnabledCanvasGroupChange)
-            sequence.Join(_canvasGroup.DOFade(targetAlpha, duration).SetEase(ease));
+        sequence.Join(_rectTransform.DORotate(targetRotation, duration).From(fromRotation).SetEase(ease));
+
+        if (to.AnimationSettings.EnabledCanvasGroupChange)
+            sequence.Join(_canvasGroup.DOFade(targetAlpha, duration).From(fromAlpha).SetEase(ease));
 
         if (_targetImage != null)
-            sequence.Join(_targetImage.DOColor(targetColor, duration).SetEase(ease));
+            sequence.Join(_targetImage.DOColor(targetColor, duration).From(fromColor).SetEase(ease));
 
         sequence.SetDelay(delay)
             .SetAutoKill(false)
             .SetUpdate(true)
             .OnPlay(() =>
             {
-                if (settings.AnimationSettings.EnabledCanvasGroupChange)
+                if (to.AnimationSettings.EnabledCanvasGroupChange)
                 {
-                    _canvasGroup.interactable = settings.AnimationSettings.InteractableWhenPlay;
-                    _canvasGroup.blocksRaycasts = settings.AnimationSettings.BlockRaycastWhenPlay;
-                    _canvasGroup.ignoreParentGroups = settings.AnimationSettings.IgnoreParentGroupWhenPlay;
+                    _canvasGroup.interactable = to.AnimationSettings.InteractableWhenPlay;
+                    _canvasGroup.blocksRaycasts = to.AnimationSettings.BlockRaycastWhenPlay;
+                    _canvasGroup.ignoreParentGroups = to.AnimationSettings.IgnoreParentGroupWhenPlay;
                 }
             })
             .OnComplete(() =>
             {
                 if (_targetImage != null)
+                {
                     _targetImage.sprite = targetSprite;
+                }
 
-                if (settings.AnimationSettings.EnabledCanvasGroupChange)
+                if (to.AnimationSettings.EnabledCanvasGroupChange)
                 {
                     _canvasGroup.interactable = _originCanvasGroup.Interactable;
                     _canvasGroup.blocksRaycasts = _originCanvasGroup.BlocksRaycasts;
@@ -444,6 +515,19 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         sequence.Rewind();
 
         return sequence;
+    }
+
+    private void KillTwinsMap (Dictionary<ButtonState, Tween> map)
+    {
+        if (map == null)
+        {
+            return;
+        }
+
+        foreach (Tween tween in map.Values)
+        {
+            tween?.Kill();
+        }
     }
 
     private void OnPressedComplete ()
@@ -461,7 +545,7 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
     private bool IsInteractable ()
     {
-        var selectable = GetComponent<Selectable>();
+        Selectable selectable = GetComponent<Selectable>();
         if (selectable != null && !selectable.interactable)
             return false;
 
@@ -475,11 +559,35 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     {
         return state switch
         {
-            ButtonState.Normal => _normalTween,
-            ButtonState.Highlighted => _highlightedTween,
-            ButtonState.Pressed => _pressedTween,
-            ButtonState.Disabled => _disabledTween,
-            _ => _normalTween,
+            ButtonState.Normal => _stateToNormal?[_currentState],
+            ButtonState.Highlighted => _stateToHighlighted?[_currentState],
+            ButtonState.Pressed => _stateToPressed?[_currentState],
+            ButtonState.Disabled => _stateToDisabled?[_currentState],
+            _ => _stateToNormal?[_currentState],
+        };
+    }
+
+    private ButtonStateSettings GetSettingsFor (ButtonState state)
+    {
+        return state switch
+        {
+            ButtonState.Normal => _normal,
+            ButtonState.Highlighted => _highlighted,
+            ButtonState.Pressed => _pressed,
+            ButtonState.Disabled => _disabled,
+            _ => _normal,
+        };
+    }
+
+    private CachedSettings GetCachedSettingsFor (ButtonState state)
+    {
+        return state switch
+        {
+            ButtonState.Normal => _cachedNormal,
+            ButtonState.Highlighted => _cachedHighlighted,
+            ButtonState.Pressed => _cachedPressed,
+            ButtonState.Disabled => _cachedDisabled,
+            _ => _cachedNormal,
         };
     }
 

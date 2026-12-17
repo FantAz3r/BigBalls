@@ -82,6 +82,8 @@ public class LevelTimeline : IWinReason
         _enemyFactory.Died += CountKills;
         _enemyFactory.BossKilled += BossKillCount;
 
+        MarkLevelStarted();  
+
         if (_mainCoroutine == null)
             _mainCoroutine = _coroutineRunner.StartCoroutine(WaveRoutine());
 
@@ -277,5 +279,23 @@ public class LevelTimeline : IWinReason
 
         _enemySpawner.SpawnReinforcement(_currentWave.Enemies, count);
         _lastReinforcementTime = Time.time;
+    }
+
+    private void MarkLevelStarted ()
+    {
+        int currentLevelId = (int) _levelConfig.Level;
+        var existing = _saveService.GameProgress.Levels.Find(l => l.LevelID == currentLevelId);
+
+        if (existing == null)
+        {
+            var data = new LevelSaveData(currentLevelId, stars: 0, isStarted: true);
+            _saveService.GameProgress.Levels.Add(data);
+        }
+        else if (!existing.IsStarted)
+        {
+            existing.IsStarted = true;
+        }
+
+        _saveService.Save();
     }
 }

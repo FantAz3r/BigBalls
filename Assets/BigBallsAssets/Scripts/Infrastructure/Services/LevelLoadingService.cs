@@ -12,7 +12,7 @@ namespace BigBalls.Services
         {
             _stateMachine = stateMachine;
         }
-        public LevelID CurrentLevel { get; private set; } = LevelID.Level1;
+        public LevelID CurrentLevel { get; private set; } = LevelID.Level0;
 
         public void Load(LevelID level, bool autostart = false)
         {

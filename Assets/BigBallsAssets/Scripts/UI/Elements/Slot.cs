@@ -11,6 +11,7 @@ using VContainer;
 public class Slot : MonoBehaviour, IDropHandler
 {
     [SerializeField] private Image _image;
+    [SerializeField] private Image _highlite;
     [SerializeField] private TMP_Text _text;
 
     [SerializeField] private Image _slotImage;
@@ -44,7 +45,9 @@ public class Slot : MonoBehaviour, IDropHandler
         IsActiveSlot = isActiveSlot;
         HighliterUI = GetComponent<HighliterUI>();
         _slotImage.sprite = _sprites[Rarity.None];
+        _highlite.Disable();
         ShowTip(true);
+        SetHighlite(false);
     }
 
     public void View (ICardModel card)
@@ -58,6 +61,54 @@ public class Slot : MonoBehaviour, IDropHandler
     {
         Card = null;
         gameObject?.SetActive(false);
+    }
+
+    public bool CanAccept (UIItem item)
+    {
+        if (item == null || item.Model == null)
+            return false;
+
+        if (_slotType == CardType.None)
+            return false;
+
+        if (CurrentItem == item)
+            return false;
+
+        if (_slotType != CardType.Any && item.Model.Config.Type != _slotType)
+            return false;
+
+        if (CurrentItem == null)
+            return true;
+
+        var sourceSlot = item.SourceSlot;
+
+        if (sourceSlot == null || sourceSlot == this)
+            return false;
+
+        if (sourceSlot.SlotType != CardType.Any
+            && sourceSlot.SlotType != CardType.None
+            && CurrentItem.Model.Config.Type != sourceSlot.SlotType)
+            return false;
+
+        return true;
+    }
+
+    public void OnDragHoverEnter (UIItem item)
+    {
+        if (!CanAccept(item))
+            return;
+
+        SetHighlite(true);
+    }
+
+    public void OnDragHoverExit (UIItem item)
+    {
+        SetHighlite(false);
+    }
+
+    private void SetHighlite (bool isShow)
+    {
+        _highlite?.SetActive(isShow);
     }
 
     public void OnDrop (PointerEventData eventData)
@@ -97,12 +148,15 @@ public class Slot : MonoBehaviour, IDropHandler
             draggedItem.MarkDropHandled();
             otherItem.MarkDropHandled();
 
+            SetHighlite(false);
             return;
         }
 
         PlaceItem(draggedItem);
         draggedItem.MarkDropHandled();
         draggedItem.StatsButton.View();
+
+        SetHighlite(false);
     }
 
     public void PlaceItem (UIItem item)
@@ -110,12 +164,9 @@ public class Slot : MonoBehaviour, IDropHandler
         if (CurrentItem == item)
             return;
 
-
         var oldSlot = item.SourceSlot;
         if (oldSlot != null && oldSlot != this)
-        {
             oldSlot.RemoveItem(item);
-        }
 
         SetItem(item);
 
@@ -154,16 +205,10 @@ public class Slot : MonoBehaviour, IDropHandler
     private void ShowTip (bool isShow)
     {
         if (_slotType == CardType.Weapon)
-        {
             _weaponTip.enabled = isShow;
-        }
         else if (_slotType == CardType.Armor)
-        {
             _armorTip.enabled = isShow;
-        }
         else if (_slotType == CardType.Helmet)
-        {
             _helmetTip.enabled = isShow;
-        }
     }
 }
