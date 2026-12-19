@@ -1,9 +1,24 @@
-﻿public class PlayerAttackService
+﻿using System;
+
+public class PlayerAttackService
 {
-    public bool IsAutoAttack { get; private set; } = false;
+    private bool _isAutoAttack;
+    public event Action<bool> AutoAttackChanged;
+    public bool IsAutoAttack
+    {
+        get => _isAutoAttack;
+        set
+        {
+            if (_isAutoAttack == value)
+                return;
+
+            _isAutoAttack = value;
+            AutoAttackChanged?.Invoke(value);
+        }
+    }
 
     public void AutoAttack(bool isOn)
     {
-        IsAutoAttack = isOn;
+        _isAutoAttack = isOn;
     }
 }

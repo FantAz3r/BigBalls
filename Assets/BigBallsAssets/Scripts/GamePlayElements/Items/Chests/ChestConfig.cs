@@ -7,7 +7,6 @@ using UnityEngine;
 public class ChestConfig : ScriptableObject
 {
     [SerializeField] private SerializedDictionary<Rarity, float> _rarityChance = new();
-    [field: SerializeField] public AnimationCurve RarityChanceCurve { get; private set; }
 
     [field: SerializeField] public Rarity Rarity { get; private set; }
     [field: SerializeField] public Sprite CloseIcon { get; private set; }

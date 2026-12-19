@@ -1,7 +1,6 @@
-using BigBalls.Services;
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using BigBalls.Services;
 using UnityEngine;
 
 public class ShopService : IShopService
@@ -37,10 +36,18 @@ public class ShopService : IShopService
     {
         get
         {
-            long ticks = Shop.NextRefreshUtcTicks;
-            if (ticks <= 0) return DateTime.MinValue;
-            try { return new DateTime(ticks, DateTimeKind.Utc); }
-            catch { return DateTime.MinValue; }
+            long ticks = _save.GameProgress.NextRefreshUtcTicks;
+            if (ticks <= 0)
+                return DateTime.MinValue;
+
+            try
+            {
+                return new DateTime(ticks, DateTimeKind.Utc);
+            }
+            catch
+            {
+                return DateTime.MinValue;
+            }
         }
     }
 
@@ -55,11 +62,12 @@ public class ShopService : IShopService
 
                 offer.IsPurchased = Shop.DailyPurchasedSlots.Contains(offer.SlotIndex);
             }
+
             return Shop.DailyEquipmentOffers;
         }
     }
 
-    public void RefreshDaily(bool force = false)
+    public void RefreshDaily (bool force = false)
     {
         var now = DateTime.UtcNow;
 
@@ -68,12 +76,12 @@ public class ShopService : IShopService
 
         Shop.DailyEquipmentOffers.Clear();
         Shop.DailyPurchasedSlots.Clear();
-        Shop.NextRefreshUtcTicks = now.Date.AddDays(1).ToUniversalTime().Ticks;
+        _save.GameProgress.NextRefreshUtcTicks = now.Date.AddDays(1).ToUniversalTime().Ticks;
 
         var allCards = new List<ICardModel>();
         var seenIds = new HashSet<int>();
 
-        void TryAdd(ICardModel card)
+        void TryAdd (ICardModel card)
         {
             if (card == null)
                 return;
@@ -100,20 +108,42 @@ public class ShopService : IShopService
 
         while (slotIndex < requiredCount && allCards.Count > 0)
         {
-            int randomIndex = UnityEngine.Random.Range(0, allCards.Count);
-            var randomCard = allCards[randomIndex];
+            int price = _config.DailyOfferPrices[slotIndex];
+
+            ICardModel randomCard = null;
+            int randomIndex = -1;
+
+            for (int attempt = 0; attempt < allCards.Count; attempt++)
+            {
+                int idx = UnityEngine.Random.Range(0, allCards.Count);
+                var candidate = allCards[idx];
+                int candidatePrice = _config.UpgradePriceByRarity[candidate.Config.Rarity];
+
+                if (candidatePrice <= price)
+                {
+                    randomCard = candidate;
+                    randomIndex = idx;
+                    break;
+                }
+            }
+
+            if (randomCard == null)
+            {
+                slotIndex++;
+                continue;
+            }
 
             allCards.RemoveAt(randomIndex);
 
-            int price = _config.DailyOfferPrices[slotIndex];
-            int basePrice = _config.CostPerRarity[randomCard.Config.Rarity];
+            int basePrice = _config.UpgradePriceByRarity[randomCard.Config.Rarity];
             int amount = Mathf.Max(1, price / basePrice);
+            int finalPrice = amount * basePrice;
 
             Shop.DailyEquipmentOffers.Add(new ShopOffer
             {
                 Card = randomCard,
                 SlotIndex = slotIndex,
-                Price = price,
+                Price = finalPrice,
                 CardId = randomCard.ID,
                 Rarity = randomCard.Config.Rarity,
                 Amount = amount,
@@ -121,13 +151,6 @@ public class ShopService : IShopService
             });
 
             slotIndex++;
-        }
-
-        // 3. Предупреждение, если уникальных карт не хватило
-        if (slotIndex < requiredCount)
-        {
-            Debug.LogWarning($"[ShopService] Удалось набрать только {slotIndex} из {requiredCount} карт. " +
-                             $"Проверьте, что в репозиториях достаточно уникальных предметов (без базовой пушки).");
         }
 
         _save.Save();

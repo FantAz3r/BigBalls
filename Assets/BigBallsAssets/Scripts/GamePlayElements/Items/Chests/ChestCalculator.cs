@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using BigBalls.Services;
 using BigBalls.StaticData;
 using UnityEngine;
 
@@ -11,10 +12,11 @@ public class ChestCalculator
     private readonly ArmorRepository _armorRepository;
     private readonly WeaponRepository _weaponRepository;
     private readonly HelmetRepository _helmetRepository;
+    private readonly GameConfig _gameConfig;
     private readonly List<ICardModel> _cards = new();
     public ChestModel ChestModel { get; private set; }
 
-    public ChestCalculator (ArmorRepository armorRepository, WeaponRepository weaponRepository, HelmetRepository helmetRepository)
+    public ChestCalculator (ArmorRepository armorRepository, WeaponRepository weaponRepository, HelmetRepository helmetRepository, IResourceLoader resourceLoader)
     {
         _armorRepository = armorRepository;
         _weaponRepository = weaponRepository;
@@ -23,6 +25,7 @@ public class ChestCalculator
         _cards.AddRange(_weaponRepository.AllModels.Values);
         _cards.AddRange(_armorRepository.AllModels.Values);
         _cards.AddRange(_helmetRepository.AllModels.Values);
+        _gameConfig = resourceLoader.Load<GameConfig>();
     }
 
     public ChestOpenResult OpenChest (ChestModel model)
@@ -181,17 +184,13 @@ public class ChestCalculator
 
     private int CalculateRarityGoldCompensation (Rarity rarity, int count)
     {
-        int goldPerCard = rarity switch
-        {
-            Rarity.Common => 5,
-            Rarity.Rare => 50,
-            Rarity.Epic => 500,
-            Rarity.Legendary => 2000,
-            _ => 10
-        };
-
-        return goldPerCard * count;
+        _gameConfig.UpgradePriceByRarity.TryGetValue(rarity, out int price);
+        return price * count;
     }
 
-    private int CalculateGoldCompensation (int totalCards) => totalCards * 10;
+    private int CalculateGoldCompensation (int totalCards)
+    {
+        _gameConfig.UpgradePriceByRarity.TryGetValue(Rarity.Common, out int price);
+        return price * totalCards;
+    }
 }

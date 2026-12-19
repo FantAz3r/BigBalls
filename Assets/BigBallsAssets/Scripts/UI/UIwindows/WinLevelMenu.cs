@@ -9,17 +9,19 @@ namespace BigBalls.UI
     {
         [SerializeField] private TMP_Text _compliteText;
         [SerializeField] private TMP_Text _levelStats;
-        [SerializeField] private LevelButton _levelButton;
+        [SerializeField] private LevelButton _nextLevelButton;
 
         public void LevelComplite (LevelConfig level, int compliteWaves)
         {
-            ApplyResult(level, compliteWaves, _levelButton);
+            ApplyResult(level, compliteWaves, _nextLevelButton);
         }
 
         protected override void OnResultApplied (LevelID level, int compliteWaves, LevelButton levelButton)
         {
             base.OnResultApplied(level, compliteWaves, levelButton);
-            levelButton.Set(level + 1, true);
+
+            bool autostart = level != LevelID.Level0;
+            levelButton.Set(level + 1, autostart);
         }
     }
 }

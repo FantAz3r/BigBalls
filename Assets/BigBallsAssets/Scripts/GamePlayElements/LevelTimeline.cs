@@ -132,7 +132,7 @@ public class LevelTimeline : IWinReason
     {
         var currentLevelId = (int) _levelConfig.Level;
         int currentScore = (int) _scoreCounter.CurrentScore;
-        var newData = new LevelSaveData(currentLevelId, Stars, currentScore, _levelTimer, Kills);
+        var newData = new LevelSaveData(currentLevelId, Stars, currentScore, _levelTimer, Kills, isStarted: true);
         var existingLevelSave = _saveService.GameProgress.Levels.Find(l => l.LevelID == currentLevelId);
 
         bool isNewRecord = false;

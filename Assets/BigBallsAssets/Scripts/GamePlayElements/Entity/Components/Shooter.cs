@@ -19,6 +19,7 @@ namespace BigBalls.GameplayObjects
         private Cannon _cannon;
         private Coroutine _shootRoutine;
         private Coroutine _handleShootRoutine;
+        private WaitForSeconds _wait;
         private ICoroutineRunner _coroutineRunner;
         private IInputService _inputService;
         private SoundSpawner _soundSpawner;
@@ -45,15 +46,17 @@ namespace BigBalls.GameplayObjects
 
         [Inject]
         public void Construct (
-            ICoroutineRunner coroutineRunner,
-            PlayerAttackService playerAttackService,
-            InputServiceAdapter inputServiceAdapter,
-            SoundSpawner soundSpawner)
+             ICoroutineRunner coroutineRunner,
+             PlayerAttackService playerAttackService,
+             InputServiceAdapter inputServiceAdapter,
+             SoundSpawner soundSpawner)
         {
             _playerAttackService = playerAttackService;
             _coroutineRunner = coroutineRunner;
             _inputService = inputServiceAdapter.Get();
             _soundSpawner = soundSpawner;
+
+            _playerAttackService.AutoAttackChanged += OnAutoAttackChanged;
         }
 
         public void SetCannon (Cannon cannon)
@@ -74,17 +77,12 @@ namespace BigBalls.GameplayObjects
 
         public void Unsubscribe ()
         {
-            if (_coroutineRunner != null && _coroutineRunner is UnityEngine.Object obj && obj != null && _shootRoutine != null)
-            {
-                try
-                {
-                    _coroutineRunner.StopCoroutine(_shootRoutine);
-                }
-                catch (MissingReferenceException)
-                { }
-            }
+            if (_playerAttackService != null)
+                _playerAttackService.AutoAttackChanged -= OnAutoAttackChanged;
 
-            _shootRoutine = null;
+            StopCoroutineSafe(ref _shootRoutine);
+            StopCoroutineSafe(ref _handleShootRoutine);
+
             _canShoot = false;
             _inputService.Attack -= HandleShoot;
         }
@@ -116,10 +114,17 @@ namespace BigBalls.GameplayObjects
 
             while (_canShoot)
             {
+                Debug.Log(1);
                 if (_playerAttackService.IsAutoAttack)
                 {
-                    if (_ballContainer.TryGetNextBullet(out Ball ballForShoot))
+                    Debug.Log(2);
+
+                    float delay = _attackDelay.CurrentValue;
+
+                    if (_ballContainer.TryGetNextBullet(out Ball ballForShoot) && delay > 0)
                     {
+                        Debug.Log(3);
+
                         if (isShooting == false)
                         {
                             isShooting = true;
@@ -127,19 +132,15 @@ namespace BigBalls.GameplayObjects
                         }
 
                         Shoot(ballForShoot);
-                        yield return new WaitForSeconds(1f / _attackDelay.CurrentValue);
+                        yield return new WaitForSeconds(1f / delay);
                     }
                     else
                     {
                         if (isShooting)
                         {
-                            yield return new WaitForSeconds(1f / _attackDelay.CurrentValue);
+                            yield return null;
                             isShooting = false;
                             StopShooted?.Invoke();
-                        }
-                        else
-                        {
-                            yield return new WaitForSeconds(1f / _attackDelay.CurrentValue);
                         }
                     }
                 }
@@ -149,6 +150,23 @@ namespace BigBalls.GameplayObjects
 
             if (isShooting)
                 StopShooted?.Invoke();
+        }
+
+        private void OnAutoAttackChanged (bool isAuto)
+        {
+            if (isAuto == false)
+                return;
+
+            RestartShootRoutine();
+        }
+
+        private void RestartShootRoutine ()
+        {
+            if (_canShoot == false)
+                return;
+
+            StopCoroutineSafe(ref _shootRoutine);
+            StartShoot();
         }
 
         private void HandleShoot ()
@@ -162,6 +180,9 @@ namespace BigBalls.GameplayObjects
             if (_handleShootRoutine != null)
                 return;
 
+            if (_attackDelay.CurrentValue <= 0)
+                return;
+
             _canShoot = false;
             _handleShootRoutine = _coroutineRunner.StartCoroutine(ShootAllBalls());
         }
@@ -169,18 +190,18 @@ namespace BigBalls.GameplayObjects
         private IEnumerator ShootAllBalls ()
         {
             StartShooted?.Invoke();
-            WaitForSeconds wait = new WaitForSeconds(1f / _attackDelay.CurrentValue);
 
             for (int i = 0; i < _ballBag.MaxValue; i++)
             {
-                if (_ballContainer.TryGetNextBullet(out Ball ball))
+                float delay = _attackDelay.CurrentValue;
+
+                if (_ballContainer.TryGetNextBullet(out Ball ball) && delay > 0)
                 {
                     Shoot(ball);
-                    yield return wait;
+                    yield return new WaitForSeconds(1f / _attackDelay.CurrentValue);
                 }
                 else
                 {
-                    yield return wait;
                     StopShooted?.Invoke();
                     _canShoot = true;
                     _handleShootRoutine = null;
@@ -191,6 +212,24 @@ namespace BigBalls.GameplayObjects
             StopShooted?.Invoke();
             _canShoot = true;
             _handleShootRoutine = null;
+        }
+
+        private void StopCoroutineSafe (ref Coroutine coroutine)
+        {
+            if (coroutine == null)
+                return;
+
+            if (_coroutineRunner is UnityEngine.Object obj && obj != null)
+            {
+                try
+                {
+                    _coroutineRunner.StopCoroutine(coroutine);
+                }
+                catch (MissingReferenceException)
+                { }
+            }
+
+            coroutine = null;
         }
     }
 }

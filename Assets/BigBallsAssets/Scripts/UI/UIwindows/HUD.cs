@@ -14,5 +14,6 @@ namespace BigBalls.UI
         [field: SerializeField] public ScoreViewer ScoreViewer { get; private set; }
         [field: SerializeField] public GameTutorial GameTutorial { get; private set; }
         [field: SerializeField] public BulletViever BulletViever { get; private set; }
+        [field: SerializeField] public ReinforceViewer ReinforceViewer { get; private set; }
     }
 }

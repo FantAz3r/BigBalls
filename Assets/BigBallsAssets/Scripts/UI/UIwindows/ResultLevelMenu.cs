@@ -44,6 +44,9 @@ namespace BigBalls.UI
 
         private ChestData _chestData;
         private WaitForSecondsRealtime _delay;
+        private ChestItemDropView _chestItemDrop;
+        private LevelButton _pendingLevelButton;
+        private LevelID _pendingLevel;
 
         [Inject]
         public void ConstructBase (
@@ -69,6 +72,11 @@ namespace BigBalls.UI
 
         protected void ApplyResult (LevelConfig config, int compliteWaves, LevelButton levelButton)
         {
+            _pendingLevelButton = levelButton;
+            _pendingLevel = config.Level;
+
+            HideResultButtons(levelButton);
+
             SetupChest(config.Level, compliteWaves, levelButton);
             StartCoroutine(RenderStars(compliteWaves, config));
             PlayResultSound();
@@ -77,27 +85,53 @@ namespace BigBalls.UI
             if (_chestButton)
                 _chestButton.SetActive(compliteWaves > 0);
 
+            if (compliteWaves <= 0)
+                ShowResultButtons();
+        }
+
+        private void HideResultButtons (LevelButton levelButton)
+        {
             _menuButton?.Disable();
-            levelButton.SetActive(compliteWaves > 0 == false);
+            levelButton?.Disable();
+        }
+
+        private void ShowResultButtons ()
+        {
+            _pendingLevelButton?.Enable();
+
+            if (_pendingLevel != LevelID.Level0)
+            {
+                _menuButton?.Enable();
+            }
         }
 
         private void SetupChest (LevelID level, int compliteWaves, LevelButton levelButton)
         {
-            if (compliteWaves > 0)
+            if (compliteWaves <= 0)
+                return;
+
+            ChestConfig chestConfig = _chestData.GetChest((Rarity) compliteWaves);
+
+            if (_chestImage)
+                _chestImage.sprite = chestConfig.CloseIcon;
+
+            ChestModel chestModel = new ChestModel((int) level, chestConfig);
+            UIFactory.Get<HUD>().Close();
+
+            _chestItemDrop = UIFactory.Get<ChestItemDropView>();
+            _chestItemDrop.Init(chestModel);
+            _chestItemDrop.Opened += OnChestFinished;
+        }
+
+        private void OnChestFinished ()
+        {
+            if (_chestItemDrop != null)
             {
-                levelButton.gameObject.SetActive(true);
-                ChestConfig chestConfig = _chestData.GetChest((Rarity) compliteWaves);
-
-                if (_chestImage)
-                    _chestImage.sprite = chestConfig.CloseIcon;
-
-                ChestModel chestModel = new ChestModel((int) level, chestConfig);
-                ChestItemDropView chestItemDrop = UIFactory.Get<ChestItemDropView>();
-
-                UIFactory.Get<HUD>().Close();
-                chestItemDrop.Init(chestModel, levelButton, _menuButton);
-                chestItemDrop.Close();
+                _chestItemDrop.Opened -= OnChestFinished;
+                _chestItemDrop = null;
             }
+
+            ShowResultButtons();
         }
 
         protected virtual void OnResultApplied (LevelID level, int compliteWaves, LevelButton levelButton)
@@ -137,7 +171,6 @@ namespace BigBalls.UI
 
             for (int j = 0; j < levelConfig.GetBossCount(); j++)
                 _starsBlack[j].Enable();
-
 
             for (int i = 0; i < _stars.Count; i++)
             {

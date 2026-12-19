@@ -21,6 +21,9 @@ namespace BigBalls.Saves
 
         public List<LevelSaveData> Levels = new();
         public ShopSaveData Shop = new();
+        public long NextRefreshUtcTicks;
+        public List<BoosterSaveEntry> ActiveBoosters = new();
+
         public bool X2Unlocked;
         public bool X3Unlocked;
         public string Language = "auto";

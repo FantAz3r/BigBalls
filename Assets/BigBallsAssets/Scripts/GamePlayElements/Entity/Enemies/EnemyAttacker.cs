@@ -85,6 +85,7 @@ namespace BigBalls.GameplayObjects
             }
 
             _jumpRoutine = null;
+
             if (_entityCollision != null)
                 _entityCollision.PlayerCollision -= CollisionAttack;
         }
@@ -142,7 +143,6 @@ namespace BigBalls.GameplayObjects
 
             if (needSuiside)
                 _owner.EventHandler.Suiside(_owner);
-
         }
 
         private void PlayerKnockBack()
@@ -160,6 +160,8 @@ namespace BigBalls.GameplayObjects
                 : new Vector3(0, 0, Mathf.Sign(rawDir.z));
 
             mover.AddPush(pushDirection, PushForce);
+
+            Debug.Log("stan");
             _debuffService.Apply(
                 EffectType.Stun,
                 player,

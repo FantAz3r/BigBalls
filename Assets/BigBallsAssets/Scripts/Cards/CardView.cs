@@ -114,9 +114,11 @@ public class CardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         _nameText.text = card.Name;
         _levelText.text = hasPlayer ? (card.Level + 1).ToString() : TextLocalizator.New;
         _toggle.isOn = hasPlayer == false;
-        _descriptionPanel.SetActive(hasPlayer == false);
-        _isSelected = false;
 
+        if(_descriptionPanel)
+            _descriptionPanel.SetActive(hasPlayer == false);
+
+        _isSelected = false;
         _advButton.SetActive(_advService.CanShowRewardADV(AdRewardID.CardReward));
         _advButton.SetRewardAction(SelectCard, AdRewardID.CardReward);
 

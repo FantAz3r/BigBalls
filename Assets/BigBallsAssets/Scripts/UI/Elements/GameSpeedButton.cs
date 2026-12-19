@@ -12,6 +12,7 @@ public class GameSpeedButton : ButtonClickHandler
     [SerializeField] private int _multiplier = 3;
     [SerializeField] private Image _lockedOverlay;
     [SerializeField] private TMP_Text _timerText;
+    [SerializeField] private Image _actualSpeedView;
 
     private IBoosterService _boosterService;
     private IGameSpeedService _gameSpeedService;
@@ -24,6 +25,7 @@ public class GameSpeedButton : ButtonClickHandler
 
         _boosterService.BoosterActivated += OnBoosterChanged;
         _boosterService.BoosterExpired += OnBoosterChanged;
+        _gameSpeedService.SpeedChanged += OnSpeedChanged;
     }
 
     private void Start () => RefreshVisual();
@@ -52,12 +54,20 @@ public class GameSpeedButton : ButtonClickHandler
             _boosterService.BoosterActivated -= OnBoosterChanged;
             _boosterService.BoosterExpired -= OnBoosterChanged;
         }
+
+        if (_gameSpeedService != null)
+            _gameSpeedService.SpeedChanged -= OnSpeedChanged;
     }
 
     private void OnBoosterChanged (int multiplier)
     {
         if (multiplier == _multiplier)
             RefreshVisual();
+    }
+
+    private void OnSpeedChanged (int multiplier)
+    {
+        RefreshActualSpeedView();
     }
 
     private void RefreshVisual ()
@@ -73,6 +83,17 @@ public class GameSpeedButton : ButtonClickHandler
             if (active)
                 _timerText.text = FormatTime(_boosterService.RemainingSeconds(_multiplier));
         }
+
+        RefreshActualSpeedView();
+    }
+
+    private void RefreshActualSpeedView ()
+    {
+        if (_actualSpeedView == null)
+            return;
+
+        bool isActual = _gameSpeedService != null && _gameSpeedService.CurrentSpeed == _multiplier;
+        _actualSpeedView.SetActive(isActual);
     }
 
     protected override void OnClick ()

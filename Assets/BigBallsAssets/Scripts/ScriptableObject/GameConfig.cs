@@ -25,6 +25,9 @@ public class GameConfig : ScriptableObject
     public float LevelGrowth = 1.2f;
     public List<float> StarMyltyplyers = new();
 
+    [Header("InGameReward")]
+    public float ReinforceReward = 50;
+
     [Header("Liderboards")]
     public string MainLiderboard;
 
@@ -62,7 +65,6 @@ public class GameConfig : ScriptableObject
 public class EquipmentOfferConfig
 {
     public ItemType ItemType;
-    //public EquipmentSlot Slot;
     public int ExpReward;
     public int Price;
 }

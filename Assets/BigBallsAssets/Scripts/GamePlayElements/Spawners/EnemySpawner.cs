@@ -1,5 +1,6 @@
 using BigBalls.Configs;
 using BigBalls.Factories;
+using BigBalls.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -34,6 +35,8 @@ namespace BigBalls.GameplayObjects
             _enemyFactory = enemyFactory;
             _winService = winService;
         }
+
+        public event Action Reinforce;
 
         public int FieldWidth => _fieldWidth;
         public int RowIndex => _rowIndex;
@@ -102,6 +105,7 @@ namespace BigBalls.GameplayObjects
             _occupiedPositions.Clear();
             int minRow = _rowIndex;
             int maxRow = _rowIndex - ReinforcementRows;
+            Reinforce?.Invoke();
 
             for (int i = 0; i < count; i++)
             {

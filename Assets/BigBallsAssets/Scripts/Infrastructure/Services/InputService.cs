@@ -82,7 +82,7 @@ namespace BigBalls.Services
 
         private void SetTimescale1 (InputAction.CallbackContext context)
         {
-            _timeService.SetTimescale(1);
+            _gameSpeedService.RequestSpeedChange(1);
         }
 
         private void SetTimescale2 (InputAction.CallbackContext context)

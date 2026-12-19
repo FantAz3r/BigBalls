@@ -12,6 +12,9 @@ public class GameSpeedService : IGameSpeedService
     private int[] _group = { 2, 3 };
 
     public event Action<int> ConfirmationRequested;
+    public event Action<int> SpeedChanged;
+
+    public int CurrentSpeed { get; private set; } = 1;
 
     public GameSpeedService (
         IBoosterService boosters,
@@ -63,19 +66,19 @@ public class GameSpeedService : IGameSpeedService
     {
         if (multiplier == 1)
         {
-            _timeService.SetTimescale(1);
+            ApplySpeed(1);
             return;
         }
 
         if (_boosters.IsActive(multiplier))
         {
-            _timeService.SetTimescale(multiplier);
+            ApplySpeed(multiplier);
             return;
         }
 
         if (multiplier == 2 && _boosters.IsActive(3))
         {
-            _timeService.SetTimescale(3);
+            ApplySpeed(3);
             return;
         }
 
@@ -85,7 +88,21 @@ public class GameSpeedService : IGameSpeedService
         _adService.TryShowRewardADV(_config.TemporaryX3AdvId, () =>
         {
             bool activated = _boosters.TryActivateTemporaryGroup(_group, _config.TemporaryX3DurationSeconds);
-            _timeService.SmoothEditTimescale(multiplier, EditTimescaleDuration);
+
+            if (activated == false)
+                return;
+
+            ApplySpeed(multiplier);
         });
+    }
+
+    private void ApplySpeed (int multiplier)
+    {
+        if (CurrentSpeed == multiplier)
+            return;
+
+        CurrentSpeed = multiplier;
+        _timeService.SmoothEditTimescale(multiplier, EditTimescaleDuration);
+        SpeedChanged?.Invoke(multiplier);
     }
 }

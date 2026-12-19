@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using BigBalls.Services;
 using BigBalls.UI;
@@ -41,8 +42,10 @@ public class ChestItemDropView : WindowBase
     private ChestModel _chestModel;
     private IPoolService _poolService;
     private ITimeService _timeService;
-    private LevelButton _levelButton;
-    private LevelButton _menuButton;
+    private GlobalWallet _globalWallet;
+
+    public event Action Opened;
+    public event Action Finished;
 
     private void Awake ()
     {
@@ -59,23 +62,20 @@ public class ChestItemDropView : WindowBase
     {
         base.Open();
         _timeService.StopGame();
-        _levelButton?.Enable();
-        _menuButton?.Enable();
     }
 
     [Inject]
-    public void Construct (ChestCalculator chestCalculator, IPoolService poolService, ITimeService timeService)
+    public void Construct (ChestCalculator chestCalculator, IPoolService poolService, ITimeService timeService, GlobalWallet globalWallet)
     {
         _poolService = poolService;
         _chestCalculator = chestCalculator;
         _timeService = timeService;
+        _globalWallet = globalWallet;
     }
 
-    public void Init (ChestModel chestModel, LevelButton levelButton, LevelButton menuButton = null)
+    public void Init (ChestModel chestModel)
     {
-        _menuButton = menuButton;
         _chestModel = chestModel;
-        _levelButton = levelButton;
         _closeChestImage.sprite = _chestModel.Config.CloseIcon;
         _openChestImage.sprite = _chestModel.Config.OpenIcon;
         _openChestImage.Disable();
@@ -83,13 +83,20 @@ public class ChestItemDropView : WindowBase
         ResetChest();
 
         if (_openButton)
+        {
+            _openButton.onClick.RemoveListener(OnOpenChestClicked);
             _openButton.onClick.AddListener(OnOpenChestClicked);
+        }
     }
 
     public void ForceComplete ()
     {
         if (_currentAnimation != null)
+        {
             _currentAnimation.Complete(true);
+            _currentAnimation.Kill();
+            _currentAnimation = null;
+        }
     }
 
     private void ResetChest ()
@@ -99,7 +106,10 @@ public class ChestItemDropView : WindowBase
         _openButton.interactable = true;
 
         foreach (var card in _activeCards)
+        {
             _poolService.Release(card);
+            _cardPool.Enqueue(card);
+        }
 
         _activeCards.Clear();
     }
@@ -116,7 +126,9 @@ public class ChestItemDropView : WindowBase
 
     private ChestCardView GetCard ()
     {
-        ChestCardView card = _poolService.Get(_cardPrefab, _cardsContainer);
+        ChestCardView card = _cardPool.Count > 0
+            ? _cardPool.Dequeue()
+            : _poolService.Get(_cardPrefab, _cardsContainer);
         _activeCards.Add(card);
         return card;
     }
@@ -127,6 +139,7 @@ public class ChestItemDropView : WindowBase
 
         _openButton.interactable = false;
         AnimateChestOpening();
+        Opened?.Invoke();
     }
 
     private void AnimateChestOpening ()
@@ -161,6 +174,7 @@ public class ChestItemDropView : WindowBase
         _currentAnimation.AppendInterval(_cardDisplayDuration);
         _currentAnimation.AppendCallback(() => { _exitButton.gameObject.SetActive(true); });
         _currentAnimation.AppendCallback(() => CollectAllCards());
+        _currentAnimation.AppendCallback(() => Finished?.Invoke());
         _currentAnimation.Play();
     }
 
@@ -203,7 +217,10 @@ public class ChestItemDropView : WindowBase
         }
 
         if (goldAmount > 0)
+        {
             ShowGoldAnimation(goldAmount, cardDrop.Count);
+            _globalWallet.AddCoins(goldAmount);
+        }
     }
 
     private void ShowGoldAnimation (int amount, int cardCount)
@@ -229,7 +246,6 @@ public class ChestItemDropView : WindowBase
             _currentAnimation.AppendCallback(() =>
             {
                 _closeChestImage.sprite = _chestCalculator.ChestModel.Config.ShowIcon;
-
             });
         }
 

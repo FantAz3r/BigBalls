@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using BigBalls.GameplayObjects;
 using BigBalls.Localization;
 using BigBalls.Services;
-using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -19,29 +18,29 @@ public class UpgradePanel : MonoBehaviour
     [SerializeField] private TMP_Text _level;
     [SerializeField] private ItemUpgradeButton _upgradeButton;
     [SerializeField] private RectTransform _statsParent;
-    [SerializeField] private Slider _expSlider;
+    [SerializeField] private ExpSlider _expSlider;
     [SerializeField] private RectTransform _costPanel;
     [SerializeField] private TMP_Text _updateText;
     [SerializeField] private TMP_Text _costText;
-    [SerializeField] private TMP_Text _expProgresText;
     [SerializeField] private TMP_Text _maxLevelText;
+
+    [Header("Cost Colors")]
+    [SerializeField] private Color _enoughColor = Color.white;
+    [SerializeField] private Color _notEnoughColor = Color.red;
 
     private BallTreeNodeUI _node;
     private BallModel _cardModel;
     private StatTextHolder _statTextHolder;
     private List<StatTextHolder> _statTextHolders = new();
     private SoundSpawner _soundSpawner;
-    private Tween _notEnoughXpTween;
     private IBallUnlockService _ballUnlockService;
     private IPoolService _poolService;
+    private GlobalWallet _wallet;
     private ItemStat _noneStat = new ItemStat(None, 0);
 
     public event Action Upgraded;
 
-    private void Start ()
-    {
-        gameObject.SetActive(false);
-    }
+    private void Start () => gameObject.SetActive(false);
 
     private void OnDestroy ()
     {
@@ -49,20 +48,32 @@ public class UpgradePanel : MonoBehaviour
 
         if (_cardModel != null)
             _cardModel.Upgraded -= View;
+
+        if (_wallet != null)
+            _wallet.Changed -= OnWalletChanged;
     }
 
     [Inject]
-    public void Construct (SoundSpawner soundSpawner, IBallUnlockService ballUnlockService, IPoolService poolService)
+    public void Construct (
+        SoundSpawner soundSpawner,
+        IBallUnlockService ballUnlockService,
+        IPoolService poolService,
+        GlobalWallet wallet)
     {
         _soundSpawner = soundSpawner;
         _ballUnlockService = ballUnlockService;
         _poolService = poolService;
+        _wallet = wallet;
+        _wallet.Changed += OnWalletChanged;
     }
 
-    public void Init (StatTextHolder statTextHolder)
+    private void OnWalletChanged (float _)
     {
-        _statTextHolder = statTextHolder;
+        if (_cardModel != null)
+            UpdateCostColor();
     }
+
+    public void Init (StatTextHolder statTextHolder) => _statTextHolder = statTextHolder;
 
     public void SetNode (BallTreeNodeUI ballTreeNodeUI)
     {
@@ -95,39 +106,33 @@ public class UpgradePanel : MonoBehaviour
         bool isOpen = _cardModel.IsOpen;
         bool canUnlock = _ballUnlockService.CanUnlock(ballModel);
 
-        _expSlider.maxValue = _cardModel.EXPForNextLevel;
-        _expSlider.minValue = 0;
-        _expSlider.SetActive(isOpen);
-        _costPanel.SetActive(isOpen == false);
         _image.sprite = _cardModel.Config.Icon;
         _image.color = Color.white;
         _descriptionText.text = _cardModel.Description;
         _level.text = _cardModel.Level.ToString();
         _nameText.text = _cardModel.Name;
-        _expSlider.value = _cardModel.ItemEXP;
-        _expProgresText.text = $"{TextLocalizator.Damage}: {(int) _cardModel.ItemEXP} / {(int) _cardModel.EXPForNextLevel:0}";
+
+        string expText = $"{TextLocalizator.Damage}: {(int) _cardModel.ItemEXP} / {(int) _cardModel.EXPForNextLevel:0}";
+
+        if(_expSlider)
+            _expSlider.Render(_cardModel.ItemEXP, _cardModel.EXPForNextLevel, isOpen, expText);
+
+        _costPanel.SetActive(isOpen == false);
 
         if (isOpen)
         {
             _updateText.text = TextLocalizator.Upgrade;
             RenderStats(_cardModel, isOpen);
-
         }
         else
         {
             _updateText.text = TextLocalizator.Unlock;
             _costText.text = $"{_cardModel.Price}$";
+            UpdateCostColor();
 
             if (canUnlock == false)
             {
-                _image.color = Color.black;
-                _nameText.text = None;
-                _descriptionText.text = None;
-                _level.text = None;
-                _expSlider.value = 0;
-                _expProgresText.text = $"{None}/{None}";
-                _updateText.text = TextLocalizator.Locked;
-
+                RenderLocked();
                 InitStatTextHolder(_noneStat, false);
             }
             else
@@ -139,17 +144,22 @@ public class UpgradePanel : MonoBehaviour
         Upgraded?.Invoke();
     }
 
-    private void OnUpgradeFailed ()
+    private void RenderLocked ()
     {
-        RectTransform sliderRect = _expSlider.transform as RectTransform;
-        Vector2 originPos = sliderRect.anchoredPosition;
+        _image.color = Color.black;
+        _nameText.text = None;
+        _descriptionText.text = None;
+        _level.text = None;
 
-        _notEnoughXpTween?.Kill();
+        _expSlider.Render(0, 1, false, $"{None}/{None}");
 
-        _notEnoughXpTween = sliderRect
-            .DOPunchAnchorPos(new Vector2(10f, 0f), 0.3f, 10, 0.5f)
-            .SetUpdate(true)
-            .OnComplete(() => sliderRect.anchoredPosition = originPos);
+        _updateText.text = TextLocalizator.Locked;
+    }
+
+    private void UpdateCostColor ()
+    {
+        bool enough = _wallet != null && _wallet.CanSpendCoins(_cardModel.Price);
+        _costText.color = enough ? _enoughColor : _notEnoughColor;
     }
 
     private void RenderStats (BallModel ball, bool showNextLevel)
@@ -157,9 +167,7 @@ public class UpgradePanel : MonoBehaviour
         _statsParent.Enable();
 
         foreach (var item in ball.Config.GetEffectStats(ball.Level))
-        {
             InitStatTextHolder(item, showNextLevel);
-        }
     }
 
     private void InitStatTextHolder (ItemStat stat, bool showNextLevel)
@@ -169,20 +177,7 @@ public class UpgradePanel : MonoBehaviour
         _statTextHolders.Add(statTextHolder);
     }
 
-    private void ClearStats () => ClearCollection(_statTextHolders);
-
-    private void ClearCollection<T> (List<T> collection) where T : MonoBehaviour
-    {
-        if (collection.Count == 0)
-            return;
-
-        foreach (var item in collection)
-        {
-            Destroy(item.gameObject);
-        }
-
-        collection.Clear();
-    }
+    private void ClearStats () => Tools.ClearCollection(_statTextHolders);
 
     private void Upgrade ()
     {
@@ -200,7 +195,7 @@ public class UpgradePanel : MonoBehaviour
 
             if (isUpgradeComplite == false)
             {
-                OnUpgradeFailed();
+                _expSlider.NotEnoughExp();
                 _soundSpawner.Spawn(SoundType.Error);
                 return;
             }
@@ -212,7 +207,6 @@ public class UpgradePanel : MonoBehaviour
             if (_node.Unlock())
             {
                 _soundSpawner.Spawn(SoundType.Upgrade, _node.BallModel.NoneGameLevel - 1, _node.BallModel.MaxNoneGameLevel);
-
             }
             else
             {

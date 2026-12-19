@@ -16,9 +16,6 @@ public class BoosterService : IBoosterService
     public event Action<int> BoosterActivated;
     public event Action<int> BoosterExpired;
 
-    private ShopSaveData Shop => _save.GameProgress.Shop;
-
-
     public bool IsPermanentUnlocked (int multiplier) => multiplier switch
     {
         2 => _save.GameProgress.X2Unlocked,
@@ -104,11 +101,11 @@ public class BoosterService : IBoosterService
     }
 
     private BoosterSaveEntry FindActive (int multiplier)
-        => Shop.ActiveBoosters.FirstOrDefault(b => b.Multiplier == multiplier);
+        => _save.GameProgress.ActiveBoosters.FirstOrDefault(b => b.Multiplier == multiplier);
 
     private bool HasConflictingActiveBooster (int[] multipliers, long nowTicks)
     {
-        return Shop.ActiveBoosters.Any(b =>
+        return _save.GameProgress.ActiveBoosters.Any(b =>
             b.ExpiresAtUtcTicks > nowTicks && multipliers.Contains(b.Multiplier) == false);
     }
 
@@ -118,7 +115,7 @@ public class BoosterService : IBoosterService
 
         if (entry == null)
         {
-            Shop.ActiveBoosters.Add(new BoosterSaveEntry
+            _save.GameProgress.ActiveBoosters.Add(new BoosterSaveEntry
             {
                 Multiplier = multiplier,
                 ExpiresAtUtcTicks = nowTicks + addTicks
@@ -134,17 +131,17 @@ public class BoosterService : IBoosterService
     private void CleanupExpired ()
     {
         long nowTicks = DateTime.UtcNow.Ticks;
-        var expired = Shop.ActiveBoosters
-            .Where(b => b.ExpiresAtUtcTicks <= nowTicks)
+        var expired = _save.GameProgress.ActiveBoosters
+            .Where(boster => boster.ExpiresAtUtcTicks <= nowTicks)
             .ToList();
 
         if (expired.Count == 0)
             return;
 
-        foreach (var e in expired)
+        foreach (var item in expired)
         {
-            Shop.ActiveBoosters.Remove(e);
-            BoosterExpired?.Invoke(e.Multiplier);
+            _save.GameProgress.ActiveBoosters.Remove(item);
+            BoosterExpired?.Invoke(item.Multiplier);
         }
 
         _save.Save();
