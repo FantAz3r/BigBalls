@@ -1683,8 +1683,7 @@ MonoBehaviour:
   _upgradeButton: {fileID: 2382469101238785104}
   _statsParent: {fileID: 5643244910640783147}
   _slotsParent: {fileID: 5343325786519571916}
-  _expSlider: {fileID: 7581452192409397574}
-  _expText: {fileID: 2592390128814322340}
+  _expSlider: {fileID: 6644935509332972452}
 --- !u!1 &1322555064396129077
 GameObject:
   m_ObjectHideFlags: 0
@@ -4068,6 +4067,7 @@ GameObject:
   - component: {fileID: 4858059327926945682}
   - component: {fileID: 7581452192409397574}
   - component: {fileID: 5980931695078220565}
+  - component: {fileID: 6644935509332972452}
   m_Layer: 5
   m_Name: Slider
   m_TagString: Untagged
@@ -4169,6 +4169,24 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!114 &6644935509332972452
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2602768412522117193}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad09f0880307a6b43b0b1bee1f1ff33b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _slider: {fileID: 7581452192409397574}
+  _progressText: {fileID: 2592390128814322340}
+  _punchStrength: 10
+  _punchDuration: 0.3
+  _punchVibrato: 10
+  _punchElasticity: 0.5
 --- !u!1 &2604798566640112207
 GameObject:
   m_ObjectHideFlags: 0

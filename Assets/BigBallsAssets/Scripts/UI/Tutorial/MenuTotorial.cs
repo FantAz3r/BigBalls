@@ -207,7 +207,9 @@ public class MenuTotorial : MonoBehaviour
         _tutorialPanel.Clicked -= OnFirstPanelClicked;
 
         foreach (var highlighter in _stepHighlighters)
+        {
             highlighter?.Show();
+        }
 
         _stepHighlighters.Clear();
     }
