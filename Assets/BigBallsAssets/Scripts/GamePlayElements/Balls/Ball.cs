@@ -11,7 +11,6 @@ namespace BigBalls.GameplayObjects
     public class Ball : MonoBehaviour, IEntity
     {
         [SerializeField] private Collider _body;
-
         [field: SerializeField] public BallConfig Config { get; private set; }
         [field: SerializeField] public ParticleObject Particle { get; private set; }
         [field: SerializeField] public Collider TriggerCollider { get; private set; }

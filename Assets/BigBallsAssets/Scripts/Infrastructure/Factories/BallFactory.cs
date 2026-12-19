@@ -91,6 +91,7 @@ namespace BigBalls.Factories
             ball.EventHandler.Died -= OnReturnToPlayer;
             ball.EventHandler.Returned -= OnReturnToPlayer;
             BallModel model = ball.Model;
+            Debug.Log(ball.AppliedDamage);
             model.AddItemEXP(ball.AppliedDamage);
             BallReturned?.Invoke(model);
         }
