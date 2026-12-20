@@ -18,6 +18,9 @@ public class BallRepository : ItemRepository<BallType, BallModel, BallConfig, Ba
         Initialize();
     }
 
+    public BallModel GetModel(BallType type)
+        => Models.TryGetValue(type, out var model) ? model : null;
+
     protected override Dictionary<BallType, BallConfig> LoadConfigs ()
         => _ballsData;
 

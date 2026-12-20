@@ -43,6 +43,7 @@ namespace BigBalls.StaticData
         public int InGameLevel { get; private set; }
         public int MaxInGameLevel { get; private set; } = 5;
         public bool HasPlayer { get; private set; }
+        public ItemModel SourceModel { get; protected set; }
 
         public float Price
         {
@@ -69,6 +70,22 @@ namespace BigBalls.StaticData
             GameConfig = resourceLoader.Load<GameConfig>();
         }
 
+        public virtual ItemModel Clone(int newId)
+        {
+            var clone = (ItemModel)MemberwiseClone();
+            clone.ID = newId;
+            clone.Upgraded = null;
+            clone.Changed = null;
+            clone.SourceModel = this;
+            return clone;
+        }
+
+        public void SetInGameLevel(int level) => InGameLevel = level;
+        public void SetNoneGameLevel(int level) => NoneGameLevel = level;
+        public void SetItemEXP(float exp) => ItemEXP = exp;
+        public void SetIsOpen(bool open) => IsOpen = open;
+        public void SetHasPlayer(bool has) => HasPlayer = has;
+
 
         private int GetUnlockPrice ()
         {
@@ -78,6 +95,8 @@ namespace BigBalls.StaticData
 
             return 0;
         }
+
+
 
         protected virtual float GetUpgradePrice (int level)
         {

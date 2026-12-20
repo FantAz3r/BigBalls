@@ -7,5 +7,6 @@ namespace BigBalls.Factories
         Player Create();
         void DeathSubscribe ();
         void OnPlayerSpawned ();
+        void OnResurect();
     }
 }

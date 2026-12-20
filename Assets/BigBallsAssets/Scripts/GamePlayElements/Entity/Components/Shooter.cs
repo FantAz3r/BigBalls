@@ -1,7 +1,7 @@
-﻿using System;
-using System.Collections;
-using BigBalls.Configs;
+﻿using BigBalls.Configs;
 using BigBalls.Services;
+using System;
+using System.Collections;
 using UnityEngine;
 using VContainer;
 using Random = UnityEngine.Random;
@@ -17,16 +17,18 @@ namespace BigBalls.GameplayObjects
         private Stat _ballBag;
         private Stat _attackDelay;
         private Cannon _cannon;
-        private Coroutine _shootRoutine;
-        private Coroutine _handleShootRoutine;
-        private WaitForSeconds _wait;
+
+        private Coroutine _autoRoutine;
+        private Coroutine _manualRoutine;
+
         private ICoroutineRunner _coroutineRunner;
         private IInputService _inputService;
         private SoundSpawner _soundSpawner;
         private PlayerAttackService _playerAttackService;
-        private bool _canShoot = true;
 
-        public Shooter (
+        private bool _canShoot;
+
+        public Shooter(
             Stat ballBag,
             Stat attackSpeed,
             Stat accuracy,
@@ -45,49 +47,50 @@ namespace BigBalls.GameplayObjects
         public event Action StopShooted;
 
         [Inject]
-        public void Construct (
-             ICoroutineRunner coroutineRunner,
-             PlayerAttackService playerAttackService,
-             InputServiceAdapter inputServiceAdapter,
-             SoundSpawner soundSpawner)
+        public void Construct(
+            ICoroutineRunner coroutineRunner,
+            PlayerAttackService playerAttackService,
+            InputServiceAdapter inputServiceAdapter,
+            SoundSpawner soundSpawner)
         {
             _playerAttackService = playerAttackService;
             _coroutineRunner = coroutineRunner;
             _inputService = inputServiceAdapter.Get();
             _soundSpawner = soundSpawner;
-
-            _playerAttackService.AutoAttackChanged += OnAutoAttackChanged;
         }
 
-        public void SetCannon (Cannon cannon)
+        public void SetCannon(Cannon cannon) => _cannon = cannon;
+
+        public void Subscribe()
         {
-            _cannon = cannon;
+            if (_inputService != null)
+                _inputService.Attack += HandleShoot;
+
+            if (_playerAttackService != null)
+            {
+                _playerAttackService.AutoAttackChanged += OnAutoAttackChanged;
+            }
         }
 
-        public void Subscribe ()
+        public void Unsubscribe()
         {
-            _canShoot = true;
-            _inputService.Attack += HandleShoot;
-        }
-
-        public void StartShoot ()
-        {
-            _shootRoutine = _coroutineRunner?.StartCoroutine(ShootRoutine());
-        }
-
-        public void Unsubscribe ()
-        {
+            _canShoot = false;
             if (_playerAttackService != null)
                 _playerAttackService.AutoAttackChanged -= OnAutoAttackChanged;
 
-            StopCoroutineSafe(ref _shootRoutine);
-            StopCoroutineSafe(ref _handleShootRoutine);
+            StopAllShooting();
 
-            _canShoot = false;
-            _inputService.Attack -= HandleShoot;
+            if (_inputService != null)
+                _inputService.Attack -= HandleShoot;
         }
 
-        public void Shoot (Ball ball)
+        public void StartShoot()
+        {
+            _canShoot = true;
+            _autoRoutine = _coroutineRunner?.StartCoroutine(ShootRoutine());
+        }
+
+        public void Shoot(Ball ball)
         {
             Vector3 forward = _cannon.FirePoint.forward;
 
@@ -108,68 +111,50 @@ namespace BigBalls.GameplayObjects
                 _cannon.Particle.Play();
         }
 
-        private IEnumerator ShootRoutine (Ball @ball = null)
+        private IEnumerator ShootRoutine()
         {
-            bool isShooting = false;
-
             while (_canShoot)
             {
-                Debug.Log(1);
-                if (_playerAttackService.IsAutoAttack)
-                {
-                    Debug.Log(2);
-
-                    float delay = _attackDelay.CurrentValue;
-
-                    if (_ballContainer.TryGetNextBullet(out Ball ballForShoot) && delay > 0)
-                    {
-                        Debug.Log(3);
-
-                        if (isShooting == false)
-                        {
-                            isShooting = true;
-                            StartShooted?.Invoke();
-                        }
-
-                        Shoot(ballForShoot);
-                        yield return new WaitForSeconds(1f / delay);
-                    }
-                    else
-                    {
-                        if (isShooting)
-                        {
-                            yield return null;
-                            isShooting = false;
-                            StopShooted?.Invoke();
-                        }
-                    }
-                }
-
-                yield return null;
+                if (_playerAttackService != null && _playerAttackService.IsAutoAttack)
+                    yield return ShootCycle();
+                else
+                    yield return null;
             }
 
-            if (isShooting)
+            StopShooted?.Invoke();
+        }
+
+        private IEnumerator ShootCycle()
+        {
+            float delay = _attackDelay.CurrentValue;
+
+            if (_ballContainer.TryGetNextBullet(out Ball ball) && delay > 0)
+            {
+                StartShooted?.Invoke();
+                Shoot(ball);
+                yield return new WaitForSeconds(1f / delay);
                 StopShooted?.Invoke();
+            }
+            else
+            {
+                yield return null;
+            }
         }
 
-        private void OnAutoAttackChanged (bool isAuto)
+        private void OnAutoAttackChanged(bool isAuto)
         {
-            if (isAuto == false)
-                return;
+            StopAllShooting();
 
-            RestartShootRoutine();
+            if (isAuto && _canShoot)
+                StartAutoRoutine();
         }
 
-        private void RestartShootRoutine ()
+        private void StartAutoRoutine()
         {
-            if (_canShoot == false)
-                return;
-
-            StopCoroutineSafe(ref _shootRoutine);
-            StartShoot();
+            _autoRoutine = _coroutineRunner?.StartCoroutine(ShootRoutine());
         }
 
-        private void HandleShoot ()
+        private void HandleShoot()
         {
             if (_canShoot == false)
                 return;
@@ -177,44 +162,54 @@ namespace BigBalls.GameplayObjects
             if (_playerAttackService == null || _playerAttackService.IsAutoAttack)
                 return;
 
-            if (_handleShootRoutine != null)
+            if (_manualRoutine != null)
                 return;
 
             if (_attackDelay.CurrentValue <= 0)
                 return;
 
-            _canShoot = false;
-            _handleShootRoutine = _coroutineRunner.StartCoroutine(ShootAllBalls());
+            _manualRoutine = _coroutineRunner.StartCoroutine(ShootAllBalls());
         }
 
-        private IEnumerator ShootAllBalls ()
+        private IEnumerator ShootAllBalls()
         {
             StartShooted?.Invoke();
 
             for (int i = 0; i < _ballBag.MaxValue; i++)
             {
-                float delay = _attackDelay.CurrentValue;
+                if (!TryShootOnce(out float delay))
+                    break;
 
-                if (_ballContainer.TryGetNextBullet(out Ball ball) && delay > 0)
-                {
-                    Shoot(ball);
-                    yield return new WaitForSeconds(1f / _attackDelay.CurrentValue);
-                }
-                else
-                {
-                    StopShooted?.Invoke();
-                    _canShoot = true;
-                    _handleShootRoutine = null;
-                    yield break;
-                }
+                yield return new WaitForSeconds(delay);
             }
 
             StopShooted?.Invoke();
-            _canShoot = true;
-            _handleShootRoutine = null;
+            _manualRoutine = null;
         }
 
-        private void StopCoroutineSafe (ref Coroutine coroutine)
+        private bool TryShootOnce(out float delaySeconds)
+        {
+            delaySeconds = 0f;
+
+            if (!_ballContainer.TryGetNextBullet(out Ball ball))
+                return false;
+
+            float delay = _attackDelay.CurrentValue;
+            if (delay <= 0)
+                return false;
+
+            Shoot(ball);
+            delaySeconds = 1f / delay;
+            return true;
+        }
+
+        private void StopAllShooting()
+        {
+            StopCoroutineSafe(ref _autoRoutine);
+            StopCoroutineSafe(ref _manualRoutine);
+        }
+
+        private void StopCoroutineSafe(ref Coroutine coroutine)
         {
             if (coroutine == null)
                 return;

@@ -4,6 +4,7 @@ public class PlayerAttackService
 {
     private bool _isAutoAttack;
     public event Action<bool> AutoAttackChanged;
+
     public bool IsAutoAttack
     {
         get => _isAutoAttack;
@@ -19,6 +20,6 @@ public class PlayerAttackService
 
     public void AutoAttack(bool isOn)
     {
-        _isAutoAttack = isOn;
+        IsAutoAttack = isOn;
     }
 }

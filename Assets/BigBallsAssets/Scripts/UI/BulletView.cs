@@ -22,8 +22,15 @@ public class BulletView : MonoBehaviour
 
     private bool _wasInMagazineLastTime = false;
 
-    public void Setup (BallModel ballModel, bool isInMagazine)
+    public void Setup(BallModel ballModel, bool isInMagazine)
     {
+        if (ballModel == null)
+        {
+            _rectTransform.sizeDelta = new Vector2(_smallSize, _smallSize);
+            _background.color = _noBallColor;
+            return;
+        }
+
         bool isUnique = ballModel.BallConfig.IsUnique;
         Color targetColor = isUnique ? ballModel.BallConfig.DamageColor : _baseColor;
         float size = isInMagazine ? (isUnique ? _uniqueSize : _normalSize) : _smallSize;
@@ -59,7 +66,7 @@ public class BulletView : MonoBehaviour
         _wasInMagazineLastTime = isInMagazine;
     }
 
-    private void OnDisable ()
+    private void OnDisable()
     {
         _wasInMagazineLastTime = false;
         _rectTransform.DOKill();

@@ -161,7 +161,6 @@ namespace BigBalls.GameplayObjects
 
             mover.AddPush(pushDirection, PushForce);
 
-            Debug.Log("stan");
             _debuffService.Apply(
                 EffectType.Stun,
                 player,

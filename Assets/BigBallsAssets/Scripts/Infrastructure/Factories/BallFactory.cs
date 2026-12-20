@@ -81,7 +81,7 @@ namespace BigBalls.Factories
             return ball;
         }
 
-        private void OnReturnToPlayer (IEntity entity)
+        private void OnReturnToPlayer(IEntity entity)
         {
             if (entity is not Ball ball)
                 return;
@@ -90,10 +90,12 @@ namespace BigBalls.Factories
 
             ball.EventHandler.Died -= OnReturnToPlayer;
             ball.EventHandler.Returned -= OnReturnToPlayer;
-            BallModel model = ball.Model;
-            Debug.Log(ball.AppliedDamage);
-            model.AddItemEXP(ball.AppliedDamage);
-            BallReturned?.Invoke(model);
+
+            BallModel projectile = ball.Model;
+            var target = projectile.SourceModel as BallModel ?? projectile;
+
+            target.AddItemEXP(ball.AppliedDamage);
+            BallReturned?.Invoke(projectile);
         }
 
         private void OnReturn (IEntity entity)

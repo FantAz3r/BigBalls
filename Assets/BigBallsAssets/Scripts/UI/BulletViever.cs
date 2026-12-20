@@ -1,6 +1,6 @@
+using BigBalls.GameplayObjects;
 using System.Collections.Generic;
 using System.Linq;
-using BigBalls.GameplayObjects;
 using UnityEngine;
 
 public class BulletViever : MonoBehaviour
@@ -15,77 +15,72 @@ public class BulletViever : MonoBehaviour
 
     private Stat _ballCount;
 
-    private void OnEnable ()
+    private void OnEnable()
     {
         if (_container != null)
             _container.OnStateChanged += UpdateVisuals;
     }
 
-    private void OnDisable ()
+    private void OnDisable()
     {
         if (_container != null)
             _container.OnStateChanged -= UpdateVisuals;
     }
 
-    public void Init (PlayerBallContainer playerBallContainer, Stat ballCount)
+    public void Init(PlayerBallContainer playerBallContainer, Stat ballCount)
     {
         _container = playerBallContainer;
         _ballCount = ballCount;
         UpdateVisuals();
     }
 
-    private void UpdateVisuals ()
+    private void UpdateVisuals()
     {
         if (_container == null)
             return;
 
-        var allBalls = new List<(BallModel model, bool inMagazine)>();
-        var magazineBalls = _container.Balls.ToList();
+        var occupied = _container.MagazineBalls.ToList();
+        int capacity = _container.MagazineCapacity;
+        int occupiedCount = occupied.Count;
 
-        for (int i = magazineBalls.Count - 1; i >= 0; i--)
-        {
-            allBalls.Add((magazineBalls[i], true));
-        }
-
-        foreach (var active in _container.ActiveBalls)
-        {
-            allBalls.Add((active, false));
-        }
-
-        int total = allBalls.Count;
-
-        if (total == 0)
+        if (capacity <= 0)
         {
             ClearViews();
             return;
         }
 
-        EnsureViews(total);
+        EnsureViews(capacity);
 
-        float step = 360f / _ballCount.MaxValue;
+        float step = 360f / capacity;
         float startAngle = 90f;
 
-        for (int i = 0; i < total; i++)
+        for (int i = 0; i < capacity; i++)
         {
-            var (model, inMagazine) = allBalls[i];
-            PlaceView(_views[i], model, inMagazine, startAngle + i * step);
-            _views[i].gameObject.SetActive(true);
-        }
+            if (i < occupiedCount)
+            {
+                var model = occupied[i];
+                bool inMagazine = _container.Balls.Contains(model);
+                PlaceView(_views[i], model, inMagazine, startAngle + i * step);
+            }
+            else
+            {
+                PlaceView(_views[i], null, true, startAngle + i * step);
+            }
 
-        for (int i = total; i < _views.Count; i++)
-            _views[i].gameObject.SetActive(false);
+            _views[i].SetActive(i < occupiedCount);
+        }
     }
 
-    private void PlaceView (BulletView view, BallModel model, bool inMagazine, float angleDeg)
+    private void PlaceView(BulletView view, BallModel model, bool inMagazine, float angleDeg)
     {
-        RectTransform rectTransform = (RectTransform) view.transform;
+        RectTransform rectTransform = (RectTransform)view.transform;
         float rad = angleDeg * Mathf.Deg2Rad;
         rectTransform.anchoredPosition = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad)) * _radius;
         rectTransform.anchoredPosition += _offset;
         view.Setup(model, inMagazine);
     }
 
-    private void EnsureViews (int count)
+    private void EnsureViews(int count)
     {
         while (_views.Count < count)
         {
@@ -94,7 +89,7 @@ public class BulletViever : MonoBehaviour
         }
     }
 
-    private void ClearViews ()
+    private void ClearViews()
     {
         foreach (var view in _views)
             view.Disable();

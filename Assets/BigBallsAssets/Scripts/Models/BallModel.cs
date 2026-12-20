@@ -8,7 +8,9 @@ using UnityEngine;
 public class BallModel : ItemModel
 {
     public List<EffectBehaviour> _effects = new List<EffectBehaviour>();
-    public BallModel (int id, BallConfig config, int level = 1, float exp = 0) : base(id, config, level, exp)
+
+    public BallModel(int id, BallConfig config, int level = 1, float exp = 0)
+        : base(id, config, level, exp)
     {
         BallConfig = config;
     }
@@ -16,8 +18,19 @@ public class BallModel : ItemModel
     public BallConfig BallConfig { get; private set; }
     public float InGameDamage { get; private set; }
 
+    public override ItemModel Clone(int newId)
+    {
+        var clone = (BallModel)base.Clone(newId);
+        clone._effects = new List<EffectBehaviour>(_effects);
+        clone.BallConfig = BallConfig;
+        clone.InGameDamage = InGameDamage;
+        return clone;
+    }
+
+    public BallModel CloneBall(int newId) => (BallModel)Clone(newId);
 
     public override CardSaveData CreateSaveData() => new BallSaveData((int)BallConfig.BallType, ItemEXP, IsOpen, NoneGameLevel);
+
     protected override List<ItemStat> GetStats() => BallConfig.GetEffectStats(Level);
 
     protected override float GetUpgradePrice (int level)

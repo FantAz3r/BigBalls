@@ -24,5 +24,6 @@
         Phantom,
         Snow,
         Poison,
+        Spliting,
     }
 }

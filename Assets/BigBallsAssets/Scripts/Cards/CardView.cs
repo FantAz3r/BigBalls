@@ -131,6 +131,10 @@ public class CardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         if (Model.HasPlayer == false)
         {
             _playerCardHolder.Add(Model);
+
+            if(Model is BallModel)
+                Model.OpenItem();
+
             Model.AddToPlayer();
         }
         else

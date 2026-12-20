@@ -126,6 +126,11 @@ public class CardSelector
             return false;
         }
 
+        if (ball.BallConfig.Rarity >= Rarity.Rare && ball.IsOpen == false)
+        {
+            return false;
+        }
+
         if (ball.BallConfig.IsRoot)
         {
             return true;

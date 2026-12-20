@@ -8,8 +8,8 @@ namespace BigBalls.GameplayObjects
         Stat BallCount { get; }
 
         bool AddUniqueBall(BallModel uniqueBall);
+        void InitMagazine();
         bool RemoveUniqueBall (BallModel ball);
-        //void SetWeapon(WeaponModel weapon);
         void Subscribe();
         bool TryGetNextBullet(out Ball ball);
         void Unsubscribe();

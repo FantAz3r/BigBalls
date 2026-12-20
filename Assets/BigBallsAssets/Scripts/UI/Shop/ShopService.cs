@@ -81,9 +81,14 @@ public class ShopService : IShopService
         var allCards = new List<ICardModel>();
         var seenIds = new HashSet<int>();
 
-        void TryAdd (ICardModel card)
+        var seen = new HashSet<(Type, int)>();
+
+        void TryAdd(ICardModel card)
         {
             if (card == null)
+                return;
+
+            if (!seen.Add((card.GetType(), card.ID)))
                 return;
 
             allCards.Add(card);

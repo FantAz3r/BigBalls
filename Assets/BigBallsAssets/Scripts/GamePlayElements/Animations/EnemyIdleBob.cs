@@ -48,7 +48,14 @@ public class EnemyIdleBob : MonoBehaviour
 
     public void Play()
     {
+        if (this == null || gameObject == null)
+            return;
+
         Stop();
+
+        if (_tween != null && _tween.IsActive())
+            _tween.Kill();
+
         float targetValue = 0;
 
         switch (_axis)
