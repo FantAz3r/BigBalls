@@ -1,9 +1,9 @@
-using System;
-using System.Collections.Generic;
-using BigBalls.Configs;
 using BigBalls.Factories;
 using BigBalls.Services;
 using BigBalls.StaticData;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using VContainer;
 
@@ -20,13 +20,12 @@ namespace BigBalls.GameplayObjects
         private IBallFactory _ballFactory;
         private IIdentifierService _identifierService;
         private IPlayerProvider _playerProvider;
-        private CardsData _cardsData;
-        private BallConfig _baseBallConfig;
+        private BallRepository _ballRepository;
         private SoundSpawner _soundSpawner;
         private int _currentBallCount = 0;
         private int _createdBallsCount = 0;
 
-        public PlayerBallContainer (Stat ballCount)
+        public PlayerBallContainer(Stat ballCount)
         {
             BallCount = ballCount;
         }
@@ -38,65 +37,100 @@ namespace BigBalls.GameplayObjects
         public IEnumerable<BallModel> Balls => _balls;
 
         public Stat BallCount { get; private set; }
+        public int MagazineCapacity => Mathf.RoundToInt(BallCount.MaxValue);
 
+        public IEnumerable<BallModel> MagazineBalls
+        {
+            get
+            {
+                foreach (var active in _activeBalls.Keys)
+                    yield return active;
+
+                for (int i = _balls.Count - 1; i >= 0; i--)
+                    yield return _balls[i];
+            }
+        }
 
         [Inject]
-        public void Construct (
-            IResourceLoader resourceLoader,
+        public void Construct(
             IBallFactory ballFactory,
             IIdentifierService identifierService,
             IPlayerProvider playerProvider,
+            BallRepository ballRepository,
             SoundSpawner soundSpawner)
         {
+            _ballRepository = ballRepository;
             _ballFactory = ballFactory;
             _identifierService = identifierService;
             _playerProvider = playerProvider;
-            _cardsData = resourceLoader.Load<CardsData>();
-            _baseBallConfig = _cardsData.Balls[BallType.Base];
             _soundSpawner = soundSpawner;
         }
 
-        public void Subscribe () => _ballFactory.BallReturned += OnReturnBullet;
+        public void Subscribe() => _ballFactory.BallReturned += OnReturnBullet;
 
-        public void Unsubscribe () => _ballFactory.BallReturned -= OnReturnBullet;
+        public void Unsubscribe() => _ballFactory.BallReturned -= OnReturnBullet;
 
-        public void AddEffects (ArtefactModel artefactModel) => _artefacts.Add(artefactModel);
+        public void AddEffects(ArtefactModel artefactModel) => _artefacts.Add(artefactModel);
 
-        public void RemoveEffects (ArtefactModel artefactModel) => _artefacts.Remove(artefactModel);
+        public void RemoveEffects(ArtefactModel artefactModel) => _artefacts.Remove(artefactModel);
 
-        public bool TryGetNextBullet (out Ball ball)
+        public void InitMagazine()
+        {
+            int target = Mathf.RoundToInt(BallCount.CurrentValue);
+
+            while (_balls.Count + _activeBalls.Count < target)
+            {
+                BallModel template = _ballRepository.GetModel(BallType.Base);
+
+                if (template == null)
+                    break;
+
+                BallModel slot = template.CloneBall(_identifierService.ID);
+                _balls.Add(slot);
+            }
+
+            _currentBallCount = _balls.Count;
+            _createdBallsCount = _balls.Count + _activeBalls.Count;
+            OnStateChanged?.Invoke();
+        }
+
+        public bool TryGetNextBullet(out Ball ball)
         {
             ball = null;
-            BallModel model;
 
             if (_playerProvider.Player == null)
                 return false;
 
-            if (_createdBallsCount < BallCount.CurrentValue)
+            if (_currentBallCount > 0 && _balls.Count > 0)
             {
-                model = new BallModel(_identifierService.ID, _baseBallConfig);
-                ball = CreateNewBall(model);
-                _createdBallsCount++;
+                int last = _balls.Count - 1;
+                BallModel source = _balls[last];
+                _balls.RemoveAt(last);
+                _currentBallCount--;
+
+                BallModel projectile = source.CloneBall(_identifierService.ID);
+                ball = CreateNewBall(projectile);
                 OnStateChanged?.Invoke();
                 return true;
             }
 
-            if (_currentBallCount > 0 && _balls.Count > 0)
+            if (_createdBallsCount < BallCount.CurrentValue)
             {
-                int last = _balls.Count - 1;
-                model = _balls[last];
-                _balls.RemoveAt(last);
-                _currentBallCount--;
-                ball = CreateNewBall(model);
-                OnStateChanged?.Invoke();
+                BallModel template = _ballRepository.GetModel(BallType.Base);
+                if (template == null)
+                    return false;
 
+                BallModel projectile = template.CloneBall(_identifierService.ID);
+                ball = CreateNewBall(projectile);
+                _createdBallsCount++;
+                OnStateChanged?.Invoke();
                 return true;
             }
 
             return false;
         }
 
-        public bool AddUniqueBall (BallModel uniqueBall)
+        public bool AddUniqueBall(BallModel uniqueBall)
         {
             if (uniqueBall?.Config == null)
                 return false;
@@ -108,45 +142,49 @@ namespace BigBalls.GameplayObjects
             return true;
         }
 
-        public bool RemoveUniqueBall (BallModel ball)
+        public bool RemoveUniqueBall(BallModel ball)
         {
-            if (ball == null)
-                return false;
+            if (ball == null) return false;
 
             if (_balls.Remove(ball))
             {
                 _currentBallCount = Mathf.Max(0, _currentBallCount - 1);
                 OnStateChanged?.Invoke();
-
                 return true;
             }
 
-            if (_activeBalls.Remove(ball))
+            var activeClone = _activeBalls.Keys.FirstOrDefault(model =>
+                ReferenceEquals(model, ball) || ReferenceEquals(model.SourceModel, ball));
+
+            if (activeClone != null)
             {
+                _activeBalls.Remove(activeClone);
+                _pendingRemoval.Add(activeClone);
                 _pendingRemoval.Add(ball);
                 OnStateChanged?.Invoke();
-
                 return true;
             }
 
             return false;
         }
 
-        private void OnReturnBullet (BallModel ballModel)
+        private void OnReturnBullet(BallModel projectile)
         {
-            if (ballModel == null)
+            if (projectile == null)
                 return;
 
-            if (_pendingRemoval.Remove(ballModel))
+            BallModel source = projectile.SourceModel as BallModel ?? projectile;
+
+            if (_pendingRemoval.Remove(projectile) || _pendingRemoval.Remove(source))
                 return;
 
-            _activeBalls.Remove(ballModel);
-            _balls.Add(ballModel);
+            _activeBalls.Remove(projectile);
+            _balls.Add(source);
             _currentBallCount++;
             OnStateChanged?.Invoke();
         }
 
-        private Ball CreateNewBall (BallModel ballModel)
+        private Ball CreateNewBall(BallModel ballModel)
         {
             if (ballModel == null)
                 throw new ArgumentNullException(nameof(ballModel));
@@ -167,7 +205,7 @@ namespace BigBalls.GameplayObjects
             return ball;
         }
 
-        private List<ICollisionStrategy> CreateCollisionStrategies ()
+        private List<ICollisionStrategy> CreateCollisionStrategies()
         {
             return new List<ICollisionStrategy>()
             {

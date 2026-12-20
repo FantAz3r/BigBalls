@@ -20,6 +20,14 @@ public class ResourceCollector : MonoBehaviour
         {
             StartCoroutine(RelocateCoroutine(loot));
         }
+
+        if(other.TryGetComponent(out Ball ball))
+        {
+            if(ball.Config.IsPlayerBall && ball.CanReturnToBag)
+            {
+                ball.Mover.SetTarget(transform);
+            }
+        }
     }
 
     private void OnDestroy ()

@@ -352,14 +352,14 @@ namespace BigBalls.Localization
 
         private static readonly Dictionary<string, string> BallSlotsDict = new Dictionary<string, string>
         {
-            { Russian, "+ Слот для шара" },
+            { Russian, "+ Слот для шаров" },
             { English, "+ Ball Slot" },
             { Turkish, "+ Top yuvası" },
         };
 
         private static readonly Dictionary<string, string> ArtefactSlotsDict = new Dictionary<string, string>
         {
-            { Russian, "+ Слот для артефакта" },
+            { Russian, "+ Слот для артефактов" },
             { English, "+ Artefact Slot" },
             { Turkish, "+ Eser yuvası" },
         };
@@ -617,9 +617,9 @@ namespace BigBalls.Localization
 
         private static readonly Dictionary<string, string> UnlockDict = new Dictionary<string, string>
         {
-            { Russian, "Разблокировать" },
-            { English, "Unlock" },
-            { Turkish, "Kilidi Aç" },
+            { Russian, "Для разблокировки получи шар в игре" },
+            { English, "To unlock, obtain a ball in the game" },
+            { Turkish, "Kilidi açmak için oyunda bir top alın" },
         };
 
         private static readonly Dictionary<string, string> UpgradeDict = new Dictionary<string, string>

@@ -197,7 +197,6 @@ namespace BigBalls.Infrastructure
             CreateGameUI();
             IsGameStarted = true;
             _backgroundSounds.StopLevel();
-
         }
 
         private void OnCameraReplaced()

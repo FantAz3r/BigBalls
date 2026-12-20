@@ -23,13 +23,14 @@ public class BackgroundAudioPlayer : MonoBehaviour
     private bool _isPaused;
     private float _currentVolume = 1f;
     private float _currentPitch = 1f;
-
     private List<SoundStruct> _activePlaylist;
 
     public event Action<int, SoundStruct> TrackChanged;
 
+    private bool IsPausedNow => _isPaused || (_soundService != null && _soundService.IsPaused);
+
     [Inject]
-    public void Construct (
+    public void Construct(
         ISoundService soundService,
         ICoroutineRunner coroutineRunner,
         SoundSpawner soundSpawner,
@@ -44,11 +45,11 @@ public class BackgroundAudioPlayer : MonoBehaviour
         _gamePlaylist = config.BackgroundSounds;
     }
 
-    public void PlayMenu () => PlayPlaylist(_menuPlaylist);
+    public void PlayMenu() => PlayPlaylist(_menuPlaylist);
 
-    public void PlayGame () => PlayPlaylist(_gamePlaylist);
+    public void PlayGame() => PlayPlaylist(_gamePlaylist);
 
-    private void PlayPlaylist (List<SoundStruct> playlist)
+    private void PlayPlaylist(List<SoundStruct> playlist)
     {
         if (playlist == null || playlist.Count == 0)
             return;
@@ -70,7 +71,7 @@ public class BackgroundAudioPlayer : MonoBehaviour
         _playbackCoroutine = _coroutineRunner.StartCoroutine(PlayLoop());
     }
 
-    public void StopLevel ()
+    public void StopLevel()
     {
         _isRunning = false;
         _isPaused = false;
@@ -84,40 +85,21 @@ public class BackgroundAudioPlayer : MonoBehaviour
         ReleaseCurrent();
     }
 
-    public void Pause ()
-    {
-        if (!_isRunning || _isPaused)
-            return;
-
-        _isPaused = true;
-        _current?.PauseSound();
-    }
-
-    public void Resume ()
-    {
-        if (!_isRunning || !_isPaused)
-            return;
-
-        _isPaused = false;
-        _current?.ContinueSound();
-    }
-
-    public void Next ()
-    {
-        if (!_isRunning)
-            return;
-
-        _current?.RemoveSound();
-    }
-
-    private IEnumerator PlayLoop ()
+    private IEnumerator PlayLoop()
     {
         while (_isRunning)
         {
+            while (_isRunning && IsPausedNow)
+                yield return null;
+
+            if (!_isRunning)
+                break;
+
             if (_levelOrder.Count == 0)
             {
                 _levelOrder.AddRange(_activePlaylist);
                 Shuffle(_levelOrder);
+                _currentIndex = 0;
             }
 
             SoundStruct track = _levelOrder[_currentIndex % _levelOrder.Count];
@@ -135,7 +117,12 @@ public class BackgroundAudioPlayer : MonoBehaviour
             _current.AudioSource.pitch = _currentPitch;
             TrackChanged?.Invoke(_currentIndex, track);
 
+            if (IsPausedNow)
+                _current.PauseSound();
+
             yield return WaitForEnd();
+
+            ReleaseCurrent();
 
             if (!_isRunning)
                 break;
@@ -144,18 +131,29 @@ public class BackgroundAudioPlayer : MonoBehaviour
         }
     }
 
-    private IEnumerator WaitForEnd ()
+    private IEnumerator WaitForEnd()
     {
+        var audioSource = _current?.AudioSource;
+
+        if (audioSource == null)
+            yield break;
+
         while (_current != null && _isRunning)
         {
-            if (!_isPaused && !_current.AudioSource.isPlaying)
+            if (IsPausedNow)
+            {
+                yield return null;
+                continue;
+            }
+
+            if (!audioSource.isPlaying)
                 yield break;
 
             yield return null;
         }
     }
 
-    private void Advance ()
+    private void Advance()
     {
         _currentIndex++;
 
@@ -163,16 +161,17 @@ public class BackgroundAudioPlayer : MonoBehaviour
             _currentIndex = 0;
     }
 
-    private void ReleaseCurrent ()
+    private void ReleaseCurrent()
     {
-        if (_current != null)
-        {
-            _current.RemoveSound();
-            _current = null;
-        }
+        if (_current == null)
+            return;
+
+        _soundService.Remove(_current);
+        _current.RemoveSound();
+        _current = null;
     }
 
-    private static void Shuffle (List<SoundStruct> list)
+    private static void Shuffle(List<SoundStruct> list)
     {
         for (int i = list.Count - 1; i > 0; i--)
         {

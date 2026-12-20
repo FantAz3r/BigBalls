@@ -58,6 +58,7 @@ public class Resurecter
         _louseService.SetLouseReason(Player.DeathHandler);
         _inputService.EnablePlayer();
         _playerFactory.DeathSubscribe();
+        _playerFactory.OnResurect();
         _windowService.Open<HUD>();
         _timeService.SmoothEditTimescale(1, 0.2f);
     }

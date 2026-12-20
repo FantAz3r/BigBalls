@@ -1,16 +1,16 @@
 {
-  "IdSave": 34,
+  "IdSave": 107,
   "GameProgress": {
-    "Coins": 0.0,
+    "Coins": 176.0,
     "Score": 0,
     "Level": 4,
     "Weapons": [
       {
         "Id": 1,
         "NoneGameLevel": 1,
-        "IsOpen": false,
+        "IsOpen": true,
         "HasPlayer": false,
-        "ItemExp": 0.0
+        "ItemExp": 6.0
       },
       {
         "Id": 2,
@@ -21,17 +21,17 @@
       },
       {
         "Id": 3,
-        "NoneGameLevel": 2,
+        "NoneGameLevel": 1,
         "IsOpen": true,
-        "HasPlayer": true,
+        "HasPlayer": false,
         "ItemExp": 0.0
       },
       {
         "Id": 9,
-        "NoneGameLevel": 1,
-        "IsOpen": false,
-        "HasPlayer": false,
-        "ItemExp": 0.0
+        "NoneGameLevel": 2,
+        "IsOpen": true,
+        "HasPlayer": true,
+        "ItemExp": 1.0
       },
       {
         "Id": 10,
@@ -57,9 +57,9 @@
       {
         "Id": 11,
         "NoneGameLevel": 1,
-        "IsOpen": false,
+        "IsOpen": true,
         "HasPlayer": false,
-        "ItemExp": 0.0
+        "ItemExp": 6.0
       },
       {
         "Id": 7,
@@ -126,9 +126,9 @@
       {
         "Id": 13,
         "NoneGameLevel": 1,
-        "IsOpen": false,
+        "IsOpen": true,
         "HasPlayer": false,
-        "ItemExp": 0.0
+        "ItemExp": 191.0
       },
       {
         "Id": 8,
@@ -154,9 +154,9 @@
       {
         "Id": 9,
         "NoneGameLevel": 1,
-        "IsOpen": false,
+        "IsOpen": true,
         "HasPlayer": false,
-        "ItemExp": 0.0
+        "ItemExp": 153.5
       },
       {
         "Id": 10,
@@ -177,14 +177,14 @@
         "NoneGameLevel": 1,
         "IsOpen": false,
         "HasPlayer": false,
-        "ItemExp": 0.0
+        "ItemExp": 985.1539
       },
       {
         "Id": 5,
         "NoneGameLevel": 1,
-        "IsOpen": false,
+        "IsOpen": true,
         "HasPlayer": false,
-        "ItemExp": 0.0
+        "ItemExp": 131.384613
       },
       {
         "Id": 17,
@@ -194,7 +194,7 @@
         "ItemExp": 0.0
       },
       {
-        "Id": 0,
+        "Id": 22,
         "NoneGameLevel": 1,
         "IsOpen": true,
         "HasPlayer": false,
@@ -224,9 +224,9 @@
       {
         "Id": 21,
         "NoneGameLevel": 1,
-        "IsOpen": false,
+        "IsOpen": true,
         "HasPlayer": false,
-        "ItemExp": 0.0
+        "ItemExp": 79.0
       }
     ],
     "Artefacts": [
@@ -311,89 +311,53 @@
     "Sounds": [
       {
         "Name": "Effects",
-        "Volume": 0.5
+        "Volume": 0.187644944
       },
       {
         "Name": "Background",
-        "Volume": 0.5
+        "Volume": 0.157250777
       }
     ],
     "Levels": [
       {
         "IsStarted": true,
         "LevelID": 4,
-        "Score": 0,
-        "Stars": 0,
-        "Kills": 0,
+        "Score": 2924,
+        "Stars": 1,
+        "Kills": 56,
         "BestDamage": 0.0,
-        "Time": 0.0,
-        "IsComplite": false
+        "Time": 91.0,
+        "IsComplite": true
+      },
+      {
+        "IsStarted": true,
+        "LevelID": 5,
+        "Score": 1435,
+        "Stars": 1,
+        "Kills": 37,
+        "BestDamage": 0.0,
+        "Time": 105.5,
+        "IsComplite": true
       }
     ],
     "Shop": {
       "ExtraBallSlots": 0,
       "ExtraArtefactSlots": 0,
       "DailyAdRefreshUsed": 0,
-      "DailyEquipmentOffers": [
-        {
-          "SlotIndex": 0,
-          "Price": 50,
-          "CardId": 2,
-          "Rarity": 1,
-          "Amount": 2,
-          "XpReward": 2,
-          "IsPurchased": false
-        },
-        {
-          "SlotIndex": 1,
-          "Price": 225,
-          "CardId": 12,
-          "Rarity": 2,
-          "Amount": 3,
-          "XpReward": 3,
-          "IsPurchased": false
-        },
-        {
-          "SlotIndex": 2,
-          "Price": 500,
-          "CardId": 11,
-          "Rarity": 1,
-          "Amount": 20,
-          "XpReward": 20,
-          "IsPurchased": false
-        },
-        {
-          "SlotIndex": 3,
-          "Price": 1000,
-          "CardId": 10,
-          "Rarity": 3,
-          "Amount": 8,
-          "XpReward": 8,
-          "IsPurchased": false
-        },
-        {
-          "SlotIndex": 4,
-          "Price": 3000,
-          "CardId": 9,
-          "Rarity": 2,
-          "Amount": 40,
-          "XpReward": 40,
-          "IsPurchased": false
-        },
-        {
-          "SlotIndex": 5,
-          "Price": 6000,
-          "CardId": 2,
-          "Rarity": 2,
-          "Amount": 80,
-          "XpReward": 80,
-          "IsPurchased": false
-        }
-      ],
+      "DailyEquipmentOffers": [],
       "DailyPurchasedSlots": []
     },
-    "NextRefreshUtcTicks": 639332352000000000,
-    "ActiveBoosters": [],
+    "NextRefreshUtcTicks": 0,
+    "ActiveBoosters": [
+      {
+        "Multiplier": 2,
+        "ExpiresAtUtcTicks": 639333653745690647
+      },
+      {
+        "Multiplier": 3,
+        "ExpiresAtUtcTicks": 639333653745690647
+      }
+    ],
     "X2Unlocked": false,
     "X3Unlocked": false,
     "Language": "auto",

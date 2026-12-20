@@ -9,65 +9,58 @@ namespace BigBalls.Services
     public class YGADVService : IADVServise
     {
         private const float CooldownSeconds = 60f;
-        private Dictionary<string, float> _lastRunTimes = new Dictionary<string, float>();
-        private ISoundService _soundService;
-        private readonly ITimeService _timeService;
+        private readonly Dictionary<string, float> _lastRunTimes = new();
+        private readonly ISoundService _soundService;
 
-        public YGADVService (ISoundService soundService, ITimeService timeService)
+        public YGADVService(ISoundService soundService)
         {
             _soundService = soundService;
-            _timeService = timeService;
         }
 
-        public void TryShowRewardADV (string rewardID, Action callback)
+        public bool CanShowRewardADV(string rewardID)
         {
-            float currentTime = Time.time;
+            if (!_lastRunTimes.TryGetValue(rewardID, out float lastRunTime))
+                return true;
 
-            if (_lastRunTimes.TryGetValue(rewardID, out float lastRunTime))
-            {
-                if (currentTime - lastRunTime < CooldownSeconds)
-                {
-                    return;
-                }
-            }
+            return Time.time - lastRunTime >= CooldownSeconds;
+        }
+        public void TryShowRewardADV(string rewardID, Action callback)
+        {
+            if (!CanShowRewardADV(rewardID))
+                return;
+            _lastRunTimes[rewardID] = Time.time;
 
-            _lastRunTimes[rewardID] = currentTime;
-            _soundService.StopAll();
-
-            YG2.onCloseAnyAdv += OnCloseADV;
+            BeginAd();
             YG2.RewardedAdvShow(rewardID, callback);
         }
 
-        public bool CanShowRewardADV (string rewardID)
+        public void TryShowInterstitialADV(string nextLevel)
         {
-            float currentTime = Time.time;
-
-            if (_lastRunTimes.TryGetValue(rewardID, out float lastRunTime))
-            {
-                if (currentTime - lastRunTime < CooldownSeconds)
-                {
-                    return false;
-                }
-            }
-
-            return true;
+            if (!CanShowInterstitialADV(nextLevel)) return;
+            BeginAd();
+            YG2.InterstitialAdvShow();
         }
 
-        public void TryShowInterstitialADV (string nextLevel)
+        private static bool CanShowInterstitialADV(string nextLevel)
         {
-            if (nextLevel != LevelID.MainMenu.ToString() &&
-                nextLevel != LevelID.None.ToString() &&
-                nextLevel != LevelID.LoadScene.ToString())
-            {
-                YG2.InterstitialAdvShow();
-                YG2.onCloseAnyAdv += OnCloseADV;
-                _soundService.StopAll();
-            }
+            return nextLevel != LevelID.MainMenu.ToString()
+                && nextLevel != LevelID.None.ToString()
+                && nextLevel != LevelID.LoadScene.ToString();
         }
 
-        private void OnCloseADV ()
+        private void BeginAd()
+        {
+            _soundService.PauseAll();
+            _soundService.Mute();
+            YG2.onCloseAnyAdv -= OnCloseADV;
+            YG2.onCloseAnyAdv += OnCloseADV;
+        }
+
+        private void OnCloseADV()
         {
             _soundService.ContinueAll();
+            _soundService.Unmute();
+
             YG2.onCloseAnyAdv -= OnCloseADV;
         }
     }

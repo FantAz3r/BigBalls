@@ -16,7 +16,6 @@ public class BallTreeNodeUI : MonoBehaviour, IPointerClickHandler
     [SerializeField] private Image _icon;
     [SerializeField] private Image _background;
     [SerializeField] private TMP_Text _levelText;
-    [SerializeField] private TMP_Text _priceText;
     [SerializeField] private GameObject _lockIcon;
     [SerializeField] private Slider _slider;
 
@@ -83,26 +82,21 @@ public class BallTreeNodeUI : MonoBehaviour, IPointerClickHandler
 
             if (canUnlock)
             {
-                _priceText.text = $"{TextLocalizator.Cost}: {BallModel.Price}";
                 _background.color = _colors[BallModel.Config.Rarity];
                 _icon.color = Color.white;
             }
             else
             {
-                _priceText.text = string.Empty;
                 _background.color = Color.black;
                 _icon.color = Color.black;
             }
 
-            _priceText.gameObject.SetActive(true);
             DisableConnections();
             TryUpgradeConnaction();
             UpdateConnections();
         }
         else
         {
-            _priceText.gameObject.SetActive(false);
-
             foreach (var connection in _parentConnections)
             {
                 connection.UpgradeConnaction();

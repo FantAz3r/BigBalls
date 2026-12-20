@@ -30,11 +30,12 @@ namespace BigBalls.Factories
         private readonly ICameraProvider _cameraProvider;
         private readonly IMergeService _mergeService;
         private readonly ISlotService _slotService;
+
         private PlayerConfig _playerConfig;
         private PlayerCardHolder _cardHolder;
         private Shooter _shooter;
         private Player _player;
-
+        private PlayerBallContainer _playerBallContainer;
         public PlayerFactory (
             IObjectResolverProvider objectResolver,
             ISceneContainerProvider sceneContainerProvider,
@@ -152,14 +153,14 @@ namespace BigBalls.Factories
             EntityRotator rotator = new EntityRotator(statHolder[StatType.RotationSpeed], player.transform);
             _objectResolver.CurrentResolver.Inject(rotator);
 
-            PlayerBallContainer playerBallContainer = new PlayerBallContainer(statHolder[StatType.BallBag]);
-            _objectResolver.CurrentResolver.Inject(playerBallContainer);
-            _uIFactory.Get<HUD>().BulletViever.Init(playerBallContainer, statHolder[StatType.BallBag]);
-            _uIFactory.UIRoot.BulletViever.Init(playerBallContainer, statHolder[StatType.BallBag]);
+            _playerBallContainer = new PlayerBallContainer(statHolder[StatType.BallBag]);
+            _objectResolver.CurrentResolver.Inject(_playerBallContainer);
+            _uIFactory.Get<HUD>().BulletViever.Init(_playerBallContainer, statHolder[StatType.BallBag]);
+            _uIFactory.UIRoot.BulletViever.Init(_playerBallContainer, statHolder[StatType.BallBag]);
 
-            ArtefactContainer artefactContainer = new ArtefactContainer(_effectFactory, _enemySpawner, playerBallContainer, statHolder, _artefactsRepository);
+            ArtefactContainer artefactContainer = new ArtefactContainer(_effectFactory, _enemySpawner, _playerBallContainer, statHolder, _artefactsRepository);
 
-            _cardHolder = new PlayerCardHolder(playerBallContainer, artefactContainer, _itemConainerProvider, _slotService);
+            _cardHolder = new PlayerCardHolder(_playerBallContainer, artefactContainer, _itemConainerProvider, _slotService);
             _mergeService.Init(_cardHolder);
 
             if (statHolder.TryGetStat(out Stat collectRange, StatType.CollectRange))
@@ -176,7 +177,7 @@ namespace BigBalls.Factories
                 statHolder[StatType.AttackSpeed],
                 statHolder[StatType.Accuracy],
                 player.WeaponViewer.CurrentCannon,
-                playerBallContainer);
+                _playerBallContainer);
 
             _objectResolver.CurrentResolver.Inject(_shooter);
 
@@ -199,7 +200,7 @@ namespace BigBalls.Factories
                 rotator,
                 playerMover,
                 healthRegenerator,
-                playerBallContainer,
+                _playerBallContainer,
             };
 
             return subscribables;
@@ -207,8 +208,14 @@ namespace BigBalls.Factories
 
         public void OnPlayerSpawned ()
         {
+            _playerBallContainer.InitMagazine();
             _shooter.StartShoot();
             _cardHolder.Init();
+        }
+
+        public void OnResurect()
+        {
+            _shooter.StartShoot();
         }
     }
 }
