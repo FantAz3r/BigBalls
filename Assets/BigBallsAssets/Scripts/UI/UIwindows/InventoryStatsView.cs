@@ -87,7 +87,14 @@ public class InventoryStatsView : MonoBehaviour
             foreach (var item in weaponModel.UniqueBallModels())
             {
                 StatsSlot slot = Instantiate(_slotPrefab, _slotsParent);
-                slot.RenderSlots(item, weaponModel);
+                slot.RenderSlots(item, weaponModel, unlocked: true, unlockLevel: 0);
+                _statsSlots.Add(slot);
+            }
+
+            foreach (var (item, lvl) in weaponModel.NextBallModels())
+            {
+                StatsSlot slot = Instantiate(_slotPrefab, _slotsParent);
+                slot.RenderSlots(item, weaponModel, unlocked: false, unlockLevel: lvl);
                 _statsSlots.Add(slot);
             }
         }
@@ -99,7 +106,7 @@ public class InventoryStatsView : MonoBehaviour
             foreach (var item in helmetModel.GetArtefacts())
             {
                 StatsSlot slot = Instantiate(_slotPrefab, _slotsParent);
-                slot.RenderSlots(item, helmetModel);
+                slot.RenderSlots(item, helmetModel, true, helmetModel.Level);
                 _statsSlots.Add(slot);
             }
         }

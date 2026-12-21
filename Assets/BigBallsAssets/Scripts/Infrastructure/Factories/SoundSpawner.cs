@@ -49,7 +49,7 @@ public class SoundSpawner
 
     public SoundObject Spawn (SoundStruct sound, bool isBackgroundSound = false)
     {
-        if (!_canSpawn)
+        if (_canSpawn == false)
             return null;
 
         if (sound.Clip == null)
@@ -68,8 +68,8 @@ public class SoundSpawner
         float pitch = sound.Pitch == 0 ? 1f : sound.Pitch;
 
         soundObject.PlayAndDisable(sound.Clip, volume, pitch, sound.NeedRandomPitch);
-
         _soundService.Add(soundObject);
+
         Block(sound.Clip);
         return soundObject;
     }
@@ -88,6 +88,7 @@ public class SoundSpawner
     private void OnClipEnded (SoundObject soundObject)
     {
         soundObject.Ended -= OnClipEnded;
+        _soundService.Remove(soundObject);
         _poolService.Release(soundObject);
     }
 

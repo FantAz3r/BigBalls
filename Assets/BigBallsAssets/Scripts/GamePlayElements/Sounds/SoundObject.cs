@@ -13,51 +13,55 @@ public class SoundObject : MonoBehaviour
 
     private AudioClip _audioClip;
     private Coroutine _coroutine;
-    private ISoundService _soundService;
     private ICoroutineRunner _coroutineRunner;
+    private bool _isPaused;
 
     public event Action<SoundObject> Ended;
 
     [Inject]
-    public void Construct (ISoundService soundService, ICoroutineRunner coroutineRunner)
+    public void Construct (ICoroutineRunner coroutineRunner)
     {
-        _soundService = soundService;
         _coroutineRunner = coroutineRunner;
     }
 
     public void PlayAndDisable (AudioClip clip, float volume, float pitch, bool isNeedRandomPitch = false)
     {
         _audioClip = clip;
+        AudioSource.mute = false;
         AudioSource.clip = _audioClip;
-        AudioSource.Play();
         AudioSource.volume = volume;
         float randomPitch = UnityEngine.Random.Range(pitch * MinDeviation, pitch * MaxDeviation);
         AudioSource.pitch = isNeedRandomPitch ? randomPitch : pitch;
+        _isPaused = false;
+        AudioSource.Play();
         _coroutine = _coroutineRunner.StartCoroutine(DisableOnEnd());
     }
 
     private void OnDestroy ()
     {
-        _soundService.Remove(this);
+        RemoveSound();
     }
 
     private IEnumerator DisableOnEnd ()
     {
-        while (AudioSource.isPlaying)
+        while (AudioSource.isPlaying || _isPaused || AudioSource.time > 0.001f)
+        {
             yield return null;
+        }
 
         RemoveSound();
     }
 
     public void PauseSound ()
     {
-        if (_coroutine != null)
-        {
-            _coroutineRunner.StopCoroutine(_coroutine);
-            _coroutine = null;
-        }
-
+        _isPaused = true;
         AudioSource.Pause();
+    }
+
+    public void ContinueSound ()
+    {
+        _isPaused = false;
+        AudioSource.UnPause();
     }
 
     public void StopSound()
@@ -68,19 +72,13 @@ public class SoundObject : MonoBehaviour
             _coroutine = null;
         }
 
+        _isPaused = false;
         AudioSource.Stop();
-    }
-
-    public void ContinueSound ()
-    {
-        AudioSource.UnPause();
-        _coroutine = _coroutineRunner.StartCoroutine(DisableOnEnd());
     }
 
     public void RemoveSound()
     {
-        AudioSource.Stop();
-        _soundService.Remove(this);
+        _coroutine = null;
         Ended?.Invoke(this);
     }
 }

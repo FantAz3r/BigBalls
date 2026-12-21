@@ -29,21 +29,42 @@ public class WeaponModel : ItemModel
 
     public List<BallModel> UniqueBallModels ()
     {
-        List<BallModel> balls = new List<BallModel>();
-
-        if (WeaponConfig.GetBalls(Level).Count == 0)
-            return balls;
-
+        var balls = new List<BallModel>();
         foreach (var config in WeaponConfig.GetBalls(Level))
         {
-            BallModel ballModel = _ballRepository.AllModels[config.BallType];
-            balls.Add(ballModel);
+            if (_ballRepository.AllModels.TryGetValue(config.BallType, out var ballModel))
+                balls.Add(ballModel);
         }
-
         return balls;
     }
 
-    public void AddEquipmentLevel()
+    public List<(BallModel model, int unlockLevel)> NextBallModels ()
+    {
+        var result = new List<(BallModel, int)>();
+        var shown = new HashSet<BallType>();
+
+        foreach (var config in WeaponConfig.GetBalls(Level))
+            shown.Add(config.BallType);
+
+        foreach (var (nextLevel, configs) in WeaponConfig.GetNextBallSets(Level))
+        {
+            foreach (var config in configs)
+            {
+                if (shown.Contains(config.BallType))
+                    continue;
+
+                if (_ballRepository.AllModels.TryGetValue(config.BallType, out var ballModel) == false)
+                    continue;
+
+                shown.Add(config.BallType);
+                result.Add((ballModel, nextLevel));
+            }
+        }
+
+        return result;
+    }
+
+    public void AddEquipmentLevel ()
     {
         foreach (var config in WeaponConfig.GetBalls(Level))
         {

@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using BigBalls.Services;
 using UnityEngine;
@@ -12,32 +11,18 @@ public class BackgroundAudioPlayer : MonoBehaviour
     private List<SoundStruct> _menuPlaylist = new();
     private List<SoundStruct> _gamePlaylist = new();
 
-    private ISoundService _soundService;
-    private ICoroutineRunner _coroutineRunner;
     private SoundSpawner _soundSpawner;
 
     private SoundObject _current;
-    private Coroutine _playbackCoroutine;
     private int _currentIndex;
-    private bool _isRunning;
-    private bool _isPaused;
-    private float _currentVolume = 1f;
-    private float _currentPitch = 1f;
-    private List<SoundStruct> _activePlaylist;
 
     public event Action<int, SoundStruct> TrackChanged;
 
-    private bool IsPausedNow => _isPaused || (_soundService != null && _soundService.IsPaused);
-
     [Inject]
-    public void Construct(
-        ISoundService soundService,
-        ICoroutineRunner coroutineRunner,
+    public void Construct (
         SoundSpawner soundSpawner,
         IResourceLoader resourceLoader)
     {
-        _soundService = soundService;
-        _coroutineRunner = coroutineRunner;
         _soundSpawner = soundSpawner;
 
         GameConfig config = resourceLoader.Load<GameConfig>();
@@ -45,115 +30,60 @@ public class BackgroundAudioPlayer : MonoBehaviour
         _gamePlaylist = config.BackgroundSounds;
     }
 
-    public void PlayMenu() => PlayPlaylist(_menuPlaylist);
+    public void PlayMenu () => PlayPlaylist(_menuPlaylist);
 
-    public void PlayGame() => PlayPlaylist(_gamePlaylist);
+    public void PlayGame () => PlayPlaylist(_gamePlaylist);
 
-    private void PlayPlaylist(List<SoundStruct> playlist)
+    private void PlayPlaylist (List<SoundStruct> playlist)
     {
         if (playlist == null || playlist.Count == 0)
             return;
 
-        StopLevel();
-
-        _activePlaylist = playlist;
-
         _levelOrder.Clear();
         _levelOrder.AddRange(playlist);
         Shuffle(_levelOrder);
-
-        _currentVolume = _levelOrder[0].Volume == 0 ? 1f : _levelOrder[0].Volume;
-        _currentPitch = _levelOrder[0].Pitch == 0 ? 1f : _levelOrder[0].Pitch;
         _currentIndex = 0;
-        _isRunning = true;
-        _isPaused = false;
-
-        _playbackCoroutine = _coroutineRunner.StartCoroutine(PlayLoop());
+        PlayCurrent();
     }
 
-    public void StopLevel()
+    private void PlayCurrent ()
     {
-        _isRunning = false;
-        _isPaused = false;
+        if (_levelOrder.Count == 0)
+            return;
 
-        if (_playbackCoroutine != null)
-        {
-            _coroutineRunner.StopCoroutine(_playbackCoroutine);
-            _playbackCoroutine = null;
-        }
+        SoundStruct track = _levelOrder[_currentIndex % _levelOrder.Count];
+        _current = _soundSpawner.Spawn(track, isBackgroundSound: true);
+        _current.Ended += OnTrackEnded;
 
-        ReleaseCurrent();
+        TrackChanged?.Invoke(_currentIndex, track);
     }
 
-    private IEnumerator PlayLoop()
+    private void OnTrackEnded (SoundObject soundObject)
     {
-        while (_isRunning)
-        {
-            while (_isRunning && IsPausedNow)
-                yield return null;
+        soundObject.Ended -= OnTrackEnded;
 
-            if (!_isRunning)
-                break;
+        if (_current == soundObject)
+            _current = null;
 
-            if (_levelOrder.Count == 0)
-            {
-                _levelOrder.AddRange(_activePlaylist);
-                Shuffle(_levelOrder);
-                _currentIndex = 0;
-            }
+        if (_levelOrder.Count == 0)
+            return;
 
-            SoundStruct track = _levelOrder[_currentIndex % _levelOrder.Count];
-            _current = _soundSpawner.Spawn(track, isBackgroundSound: true);
-
-            if (_current == null)
-            {
-                Advance();
-                yield return null;
-                continue;
-            }
-
-            _soundService.Add(_current);
-            _current.AudioSource.volume = _currentVolume;
-            _current.AudioSource.pitch = _currentPitch;
-            TrackChanged?.Invoke(_currentIndex, track);
-
-            if (IsPausedNow)
-                _current.PauseSound();
-
-            yield return WaitForEnd();
-
-            ReleaseCurrent();
-
-            if (!_isRunning)
-                break;
-
-            Advance();
-        }
+        Advance();
+        PlayCurrent();
     }
 
-    private IEnumerator WaitForEnd()
+    public void StopSound ()
     {
-        var audioSource = _current?.AudioSource;
+        if (_current == null)
+            return;
 
-        if (audioSource == null)
-            yield break;
-
-        while (_current != null && _isRunning)
-        {
-            if (IsPausedNow)
-            {
-                yield return null;
-                continue;
-            }
-
-            if (!audioSource.isPlaying)
-                yield break;
-
-            yield return null;
-        }
+        SoundObject soundObject = _current;
+        _current = null;
+        soundObject.Ended -= OnTrackEnded;
+        soundObject.RemoveSound();
     }
 
-    private void Advance()
+    private void Advance ()
     {
         _currentIndex++;
 
@@ -161,17 +91,7 @@ public class BackgroundAudioPlayer : MonoBehaviour
             _currentIndex = 0;
     }
 
-    private void ReleaseCurrent()
-    {
-        if (_current == null)
-            return;
-
-        _soundService.Remove(_current);
-        _current.RemoveSound();
-        _current = null;
-    }
-
-    private static void Shuffle(List<SoundStruct> list)
+    private static void Shuffle (List<SoundStruct> list)
     {
         for (int i = list.Count - 1; i > 0; i--)
         {

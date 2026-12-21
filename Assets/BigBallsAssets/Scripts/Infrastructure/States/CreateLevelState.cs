@@ -180,6 +180,7 @@ namespace BigBalls.Infrastructure
 
         private void OnPlayButtonClick()
         {
+            _backgroundSounds.StopSound();
             CameraOrbit cameraOrbit = _cameraProvider.Camera.GetComponent<CameraOrbit>();
             cameraOrbit.StopOrbit();
             CameraSmoothTransition cameraTransition = _cameraProvider.Camera.GetComponent<CameraSmoothTransition>();
@@ -196,7 +197,6 @@ namespace BigBalls.Infrastructure
             _scoreCounter.Start(CurrentLevel);
             CreateGameUI();
             IsGameStarted = true;
-            _backgroundSounds.StopLevel();
         }
 
         private void OnCameraReplaced()
@@ -268,7 +268,7 @@ namespace BigBalls.Infrastructure
             {
                 _mainMenu.ShopButton.Subscribe(OpenWindow<Shop>);
                 _mainMenu.PlayButton.Unsubscribe(OnPlayButtonClick);
-                _mainMenu.PlayButton.Unsubscribe(OpenWindow<BallTreeUI>);
+                _mainMenu.BallTreeButton.Unsubscribe(OpenWindow<BallTreeUI>);
                 _mainMenu.InventoryButton.Subscribe(OpenWindow<CardInventory>);
                 _mainMenu.SettingsButton.Unsubscribe(OpenWindow<SettingsView>);
                 _mainMenu.LeaderboardButton.Unsubscribe(OpenWindow<LeaderBoard>);

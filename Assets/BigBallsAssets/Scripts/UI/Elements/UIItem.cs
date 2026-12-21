@@ -35,10 +35,25 @@ public class UIItem : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDragHa
     public HighliterUI HighliterUI { get; private set; }
     public ICardModel Model { get; private set; }
 
+    private void OnEnable ()
+    {
+        if (Model != null)
+        {
+            Model.Upgraded -= Render;
+            Model.Changed -= Render;
+            Model.Upgraded += Render;
+            Model.Changed += Render;
+            Render(Model);
+        }
+    }
+
     private void OnDisable ()
     {
         if (Model != null)
             Model.Upgraded -= Render;
+
+        if (Model != null)
+            Model.Changed -= Render;
 
         ClearHoveredSlot();
     }
@@ -57,11 +72,16 @@ public class UIItem : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDragHa
         if (Model != null)
             Model.Upgraded -= Render;
 
+        if (Model != null)
+            Model.Changed -= Render;
+
         Model = card;
         Model.Upgraded += Render;
+        Model.Changed += Render;
 
+        Debug.Log("Render");
         SlotImag.sprite = Model.Config.Icon;
-        ItemLevelText.text = $"{TextLocalizator.LVL} {Model.Level}";
+        ItemLevelText.text = $"{TextLocalizator.LVL} {Model.NoneGameLevel}";
     }
 
     public void OnPointerClick (PointerEventData eventData)

@@ -86,7 +86,6 @@ namespace BigBalls.StaticData
         public void SetIsOpen(bool open) => IsOpen = open;
         public void SetHasPlayer(bool has) => HasPlayer = has;
 
-
         private int GetUnlockPrice ()
         {
             if (GameConfig != null &&
@@ -95,8 +94,6 @@ namespace BigBalls.StaticData
 
             return 0;
         }
-
-
 
         protected virtual float GetUpgradePrice (int level)
         {
@@ -126,8 +123,8 @@ namespace BigBalls.StaticData
             if (InGameLevel < MaxInGameLevel)
             {
                 InGameLevel++;
-                Upgraded?.Invoke(this);
                 BindStats();
+                Upgraded?.Invoke(this);
             }
         }
 
@@ -139,8 +136,8 @@ namespace BigBalls.StaticData
                 {
                     ItemEXP -= EXPForNextLevel;
                     NoneGameLevel++;
-                    Upgraded?.Invoke(this);
                     BindStats();
+                    Upgraded?.Invoke(this);
                     return true;
                 }
 
@@ -214,6 +211,7 @@ namespace BigBalls.StaticData
                 return stats;
 
             var result = new List<ItemStat>(stats.Count);
+
             foreach (var stat in stats)
                 result.Add(new ItemStat(stat.Name, stat.Value, 0f, stat.IsPercent));
 

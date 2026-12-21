@@ -11,7 +11,11 @@ using VContainer;
 public class Slot : MonoBehaviour, IDropHandler
 {
     [SerializeField] private Image _image;
+    [SerializeField] private Sprite _lockImage;
     [SerializeField] private Image _highlite;
+
+    [SerializeField] private Image _background;
+
     [SerializeField] private TMP_Text _text;
 
     [SerializeField] private Image _slotImage;
@@ -50,11 +54,18 @@ public class Slot : MonoBehaviour, IDropHandler
         SetHighlite(false);
     }
 
-    public void View (ICardModel card)
+    public void View (ICardModel card = null, bool locked = false)
     {
         Card = card;
-        _image.sprite = card.Config.Icon;
-        _text.text = card.Level.ToString();
+
+        _image.SetActive(card != null || locked);
+        _image.sprite = card == null ? _lockImage : card.Config.Icon;
+        _text.text = card == null ? string.Empty : card.Level.ToString();
+
+        if (card != null)
+            _background.sprite = _sprites[card.Config.Rarity];
+        else
+            _background.sprite = _sprites[Rarity.None];
     }
 
     public void Clear ()

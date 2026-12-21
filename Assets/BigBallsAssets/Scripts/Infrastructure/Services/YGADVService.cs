@@ -51,7 +51,6 @@ namespace BigBalls.Services
         private void BeginAd()
         {
             _soundService.PauseAll();
-            _soundService.Mute();
             YG2.onCloseAnyAdv -= OnCloseADV;
             YG2.onCloseAnyAdv += OnCloseADV;
         }
@@ -59,8 +58,6 @@ namespace BigBalls.Services
         private void OnCloseADV()
         {
             _soundService.ContinueAll();
-            _soundService.Unmute();
-
             YG2.onCloseAnyAdv -= OnCloseADV;
         }
     }

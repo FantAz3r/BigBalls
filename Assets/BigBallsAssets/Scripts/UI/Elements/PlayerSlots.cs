@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using BigBalls.Services;
 using UnityEngine;
 using VContainer;
 
@@ -17,6 +18,7 @@ public class PlayerSlots : MonoBehaviour
 
     private PlayerCardHolder _cardHolder;
     private ISlotService _slotService;
+    private IPoolService _poolService;
 
     private void OnDestroy ()
     {
@@ -32,9 +34,10 @@ public class PlayerSlots : MonoBehaviour
     }
 
     [Inject]
-    public void Construct (ISlotService slotService)
+    public void Construct (ISlotService slotService, IPoolService poolService)
     {
         _slotService = slotService;
+        _poolService = poolService;
     }
 
     public void Init (PlayerCardHolder holder)
@@ -90,22 +93,29 @@ public class PlayerSlots : MonoBehaviour
 
         for (int i = 0; i < slots.Count; i++)
         {
-            bool active = i < max;
+            var slot = slots[i];
 
-            if (slots[i] == null)
+            if (slot == null)
                 continue;
 
-            slots[i].SetActive(active);
+            bool isUnlocked = i < max;
+            bool hasItem = isUnlocked && i < list.Count;
 
-            if (active && i < list.Count)
+            slot.SetActive(true);
+
+            if (isUnlocked == false)
             {
-                slots[i].Enable();
-                slots[i].View(list[i]);
+                slot.View(locked: true);
+                continue;
+            }
+
+            if (hasItem)
+            {
+                slot.View(list[i]);
             }
             else
             {
-                slots[i].Disable();
-                slots[i].Clear();
+                slot.View();
             }
         }
     }
