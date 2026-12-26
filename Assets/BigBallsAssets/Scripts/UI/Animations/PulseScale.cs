@@ -23,5 +23,6 @@ public class PulseScale : MonoBehaviour
     private void OnDisable()
     {
         transform.DOKill();
+        transform.localScale = _originalScale;
     }
 }

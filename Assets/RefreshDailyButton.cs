@@ -32,10 +32,10 @@ public class RefreshDailyButton : ButtonClickHandler
         if (_shopService.CanRefreshForAd() == false)
             return;
 
-        if (_aDVServise.CanShowRewardADV(_gameConfig.DailyRefreshID) == false)
+        if (_aDVServise.CanShowRewardADV(AdvId.DailyRefresh) == false)
             return;
 
-        _aDVServise.TryShowRewardADV(_gameConfig.DailyRefreshID, () =>
+        _aDVServise.TryShowRewardADV(AdvId.DailyRefresh, () =>
         {
             if (_shopService.TryRefreshForAd())
                 RefreshUI();

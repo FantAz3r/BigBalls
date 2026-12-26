@@ -1,9 +1,9 @@
+using System;
+using System.Collections.Generic;
 using AYellowpaper.SerializedCollections;
 using BigBalls.Localization;
 using BigBalls.Services;
 using DG.Tweening;
-using System;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -20,6 +20,7 @@ public class ShopCard : MonoBehaviour
     [SerializeField] private TMP_Text _description;
     [SerializeField] private TMP_Text _price;
     [SerializeField] private Button _buyButton;
+    [SerializeField] private RectTransform _arrow;
     [SerializeField] private RectTransform _statsParent;
 
     [Header("panels & states ")]
@@ -82,7 +83,7 @@ public class ShopCard : MonoBehaviour
         RenderStats(card);
 
         if (_buyText)
-            _buyText.text = _card.IsOpen? TextLocalizator.Upgrade : TextLocalizator.Buy;
+            _buyText.text = _card.IsOpen ? TextLocalizator.Upgrade : TextLocalizator.Buy;
 
         if (card.NoneGameLevel >= card.MaxNoneGameLevel)
             MarkAsBought();
@@ -144,7 +145,7 @@ public class ShopCard : MonoBehaviour
         ResrtStats();
     }
 
-    public Tween PlayAppear(float delay = 0f)
+    public Tween PlayAppear (float delay = 0f)
     {
         _appearTween?.Kill();
 
@@ -167,7 +168,7 @@ public class ShopCard : MonoBehaviour
         return seq;
     }
 
-    public void KillAppear()
+    public void KillAppear ()
     {
         _appearTween?.Kill();
         _appearTween = null;
@@ -195,7 +196,7 @@ public class ShopCard : MonoBehaviour
             return;
 
         _price.Enable();
-        _price.text = $"{(int)price}$";
+        _price.text = $"{(int) price}$";
         UpdatePriceColor();
     }
 
@@ -246,10 +247,11 @@ public class ShopCard : MonoBehaviour
 
     private void MarkAsBought ()
     {
-        if (_buyedPanel)
-            _buyedPanel.SetActive(true);
         if (_buyButton)
             _buyButton.interactable = false;
+
+        _buyedPanel?.Enable();
+        _arrow?.Disable();
         _isPurchased = true;
     }
 
@@ -274,6 +276,7 @@ public class ShopCard : MonoBehaviour
             return;
 
         _price.color = _globalWallet.Coins >= price ? Color.white : Color.red;
+        _arrow?.SetActive(_globalWallet.Coins >= price);
     }
 
     private int GetCurrentPrice ()
@@ -281,7 +284,7 @@ public class ShopCard : MonoBehaviour
         if (_offer != null)
             return _offer.Price;
         if (_card != null)
-            return (int)_card.Price;
+            return (int) _card.Price;
         return 0;
     }
 }

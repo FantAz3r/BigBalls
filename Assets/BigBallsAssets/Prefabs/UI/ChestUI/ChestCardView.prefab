@@ -70,7 +70,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0.24839783, y: -1.2236}
+  m_AnchoredPosition: {x: 0.24841309, y: -1.2236004}
   m_SizeDelta: {x: 14.4113, y: 4.5101}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6712291117364854576
@@ -145,8 +145,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -0.39499664, y: 3.159958}
-  m_SizeDelta: {x: -12.810014, y: -17.22008}
+  m_AnchoredPosition: {x: -0.394989, y: 3.159958}
+  m_SizeDelta: {x: 0, y: -17.2201}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9197708579529340174
 CanvasRenderer:
@@ -431,7 +431,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -0.000022888184, y: 0}
+  m_AnchoredPosition: {x: -0.000030517578, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7467480804378555531
@@ -676,10 +676,10 @@ RectTransform:
   - {fileID: 3149601325226419559}
   m_Father: {fileID: 5992817608071155632}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0.35}
   m_AnchorMax: {x: 1, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -20}
-  m_SizeDelta: {x: 0, y: 27.850006}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7082999659891388951
 CanvasRenderer:
@@ -753,10 +753,10 @@ RectTransform:
   - {fileID: 260194974651509988}
   m_Father: {fileID: 5992817608071155632}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -106.000015}
-  m_SizeDelta: {x: 165, y: 35}
+  m_AnchorMin: {x: 0, y: 0.0887963}
+  m_AnchorMax: {x: 1, y: 0.21000001}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: -35, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &4586779734851373791
 MonoBehaviour:
@@ -821,6 +821,7 @@ GameObject:
   - component: {fileID: 8210471674439413187}
   - component: {fileID: 7404837257194724718}
   - component: {fileID: 7739939790091128026}
+  - component: {fileID: 1363235062263461871}
   m_Layer: 5
   m_Name: ChestCardView
   m_TagString: Untagged
@@ -885,6 +886,7 @@ MonoBehaviour:
   _epicColor: {r: 1, g: 0, b: 1, a: 1}
   _legendaryColor: {r: 1, g: 0.51790744, b: 0.015686274, a: 1}
   _goldColor: {r: 1, g: 0.889254, b: 0.015686274, a: 1}
+  _expFillDuration: 0.5
 --- !u!225 &7739939790091128026
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -897,6 +899,26 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!114 &1363235062263461871
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7367168828669831329}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_IgnoreLayout: 0
+  m_MinWidth: 100
+  m_MinHeight: -1
+  m_PreferredWidth: 200
+  m_PreferredHeight: 300
+  m_FlexibleWidth: -1
+  m_FlexibleHeight: -1
+  m_LayoutPriority: 1
 --- !u!1 &9075351145055047629
 GameObject:
   m_ObjectHideFlags: 0
@@ -1007,7 +1029,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0.0000038146973, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &439124592019299206
 CanvasRenderer:
@@ -1069,8 +1091,8 @@ MonoBehaviour:
   m_fontSizeBase: 40
   m_fontWeight: 400
   m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMin: 35
+  m_fontSizeMax: 45
   m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512

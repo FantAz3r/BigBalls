@@ -11,26 +11,29 @@ public class SwitchEffector : MonoBehaviour
     [SerializeField] private RectTransform _switchOff;
 
     private Vector2 _handleStartPosition;
-    private bool _isInitialized = false;
+    private bool _isInitialized;
 
-    private void Awake()
+    private void Awake ()
     {
-        _switch.OnValueChanged += UpdateUI;
         _handleStartPosition = _handle.anchoredPosition;
 
-        _isInitialized = true;
-        UpdateUI(_switch != null ? _switch.IsOn : false);
+        if (_switch != null)
+            _switch.OnValueChanged += UpdateUI;
     }
 
-    private void OnDestroy()
+    private void OnEnable ()
+    {
+        _isInitialized = true;
+        UpdateUI(_switch != null && _switch.IsOn);
+    }
+
+    private void OnDestroy ()
     {
         if (_switch != null)
-        {
             _switch.OnValueChanged -= UpdateUI;
-        }
     }
 
-    private void UpdateUI(bool isOn)
+    private void UpdateUI (bool isOn)
     {
         if (_isInitialized == false)
             return;
@@ -42,23 +45,16 @@ public class SwitchEffector : MonoBehaviour
             _handle.anchoredPosition = targetPosition;
         }
 
-        if (isOn)
-        {
-            _switchOn.gameObject.SetActive(true);
-            _switchOff.gameObject.SetActive(false);
-        }
-        else
-        {
-            _switchOff.gameObject.SetActive(true);
-            _switchOn.gameObject.SetActive(false);
-        }
+        if (_switchOn != null)
+            _switchOn.gameObject.SetActive(isOn);
+
+        if (_switchOff != null)
+            _switchOff.gameObject.SetActive(isOn == false);
     }
 
-    public void SetSwitchState(bool isOn)
+    public void SetSwitchState (bool isOn)
     {
         if (_switch != null)
-        {
             _switch.IsOn = isOn;
-        }
     }
 }

@@ -74,12 +74,12 @@ public sealed class DebuffService
     }
 
     public void ApplyDamageOverTime (
-        EffectType type,
-        IEntity entity,
-        float dps,
-        float duration,
-        Color color,
-        Action<DebuffResult> onFinished = null)
+    EffectType type,
+    IEntity entity,
+    float dps,
+    float duration,
+    Color color,
+    Action<DebuffResult> onFinished = null)
     {
         if (entity == null || duration <= 0f || dps <= 0f)
             return;
@@ -90,15 +90,23 @@ public sealed class DebuffService
 
         if (_registry.TryGet(entity, type, out var handle))
         {
-            handle.AddContribution(new DotContribution(dps, color, duration, entity, type, onFinished));
-            return;
+            if (handle.Finished || handle.Cancelled)
+            {
+                _registry.RemoveSame(handle);
+            }
+            else
+            {
+                handle.AddContribution(new DotContribution(dps, color, duration, entity, type, onFinished));
+                return;
+            }
         }
 
         handle = new DebuffHandle(entity, type);
         _registry.Add(handle);
         handle.AddContribution(new DotContribution(dps, color, duration, entity, type, onFinished));
 
-        _coroutineRunner.StartCoroutine(_dotTicker.Run(handle));
+        _coroutineRunner.StartCoroutine(
+            _dotTicker.Run(handle, (h, cancelled) => FinishHandle(h, cancelled)));
     }
 
     public void Cancel (IEntity entity, EffectType type)

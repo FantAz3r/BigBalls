@@ -17,6 +17,8 @@ public class GameSpeedButton : ButtonClickHandler
     private IBoosterService _boosterService;
     private IGameSpeedService _gameSpeedService;
 
+    private bool _wasActive;
+
     [Inject]
     public void Construct (IBoosterService boosterService, IGameSpeedService gameSpeedService)
     {
@@ -24,7 +26,7 @@ public class GameSpeedButton : ButtonClickHandler
         _gameSpeedService = gameSpeedService;
 
         _boosterService.BoosterActivated += OnBoosterChanged;
-        _boosterService.BoosterExpired += OnBoosterChanged;
+        _boosterService.BoosterExpired += OnBoosterExpired;
         _gameSpeedService.SpeedChanged += OnSpeedChanged;
     }
 
@@ -35,13 +37,28 @@ public class GameSpeedButton : ButtonClickHandler
         if (_boosterService == null)
             return;
 
-        if (!_boosterService.IsActive(_multiplier))
+        bool active = _boosterService.IsActive(_multiplier);
+
+        // Если бустер только что истёк — принудительно обновляем визуал
+        if (_wasActive && !active)
+        {
+            _wasActive = false;
+            RefreshVisual();
+            return;
+        }
+
+        _wasActive = active;
+
+        if (!active)
             return;
 
         float remaining = _boosterService.RemainingSeconds(_multiplier);
 
         if (remaining <= 0f)
+        {
+            RefreshVisual();
             return;
+        }
 
         if (_timerText)
             _timerText.text = FormatTime(remaining);
@@ -52,7 +69,7 @@ public class GameSpeedButton : ButtonClickHandler
         if (_boosterService != null)
         {
             _boosterService.BoosterActivated -= OnBoosterChanged;
-            _boosterService.BoosterExpired -= OnBoosterChanged;
+            _boosterService.BoosterExpired -= OnBoosterExpired;
         }
 
         if (_gameSpeedService != null)
@@ -65,6 +82,15 @@ public class GameSpeedButton : ButtonClickHandler
             RefreshVisual();
     }
 
+    private void OnBoosterExpired (int multiplier)
+    {
+        if (multiplier == _multiplier || multiplier == 3)
+        {
+            _wasActive = false;
+            RefreshVisual();
+        }
+    }
+
     private void OnSpeedChanged (int multiplier)
     {
         RefreshActualSpeedView();
@@ -72,7 +98,8 @@ public class GameSpeedButton : ButtonClickHandler
 
     private void RefreshVisual ()
     {
-        bool active = _boosterService.IsActive(_multiplier);
+        bool active = _boosterService != null && _boosterService.IsActive(_multiplier);
+        _wasActive = active;
 
         if (_lockedOverlay)
             _lockedOverlay.SetActive(active == false);
@@ -80,8 +107,11 @@ public class GameSpeedButton : ButtonClickHandler
         if (_timerText)
         {
             _timerText.gameObject.SetActive(active);
+
             if (active)
                 _timerText.text = FormatTime(_boosterService.RemainingSeconds(_multiplier));
+            else
+                _timerText.text = string.Empty;
         }
 
         RefreshActualSpeedView();

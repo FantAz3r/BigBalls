@@ -237,6 +237,8 @@ MonoBehaviour:
   _normal:
     _sprite: {fileID: 21300000, guid: 68b35d2059b8c46e0a98e53628e9b3af, type: 3}
     _color: {r: 1, g: 1, b: 1, a: 1}
+    _overrideSprite: 0
+    _overrideColor: 0
     _animationSettings:
       _useScale: 0
       _targetScale: {x: 0, y: 0, z: 0}
@@ -245,8 +247,8 @@ MonoBehaviour:
       _anchoredOffset: {x: 0, y: 0}
       _useRotation: 0
       _targetRotation: {x: 0, y: 0, z: 0}
-      _enableCanvasGroupChange: 0
       _useFade: 0
+      _enableCanvasGroupChange: 0
       _targetAlpha: 0
       _interactableWhenPlay: 0
       _blockRaycastWhenPlay: 0
@@ -257,6 +259,8 @@ MonoBehaviour:
   _highlighted:
     _sprite: {fileID: 21300000, guid: 68b35d2059b8c46e0a98e53628e9b3af, type: 3}
     _color: {r: 1, g: 1, b: 1, a: 1}
+    _overrideSprite: 0
+    _overrideColor: 0
     _animationSettings:
       _useScale: 1
       _targetScale: {x: 1.1, y: 1.1, z: 0}
@@ -265,8 +269,8 @@ MonoBehaviour:
       _anchoredOffset: {x: 0, y: 0}
       _useRotation: 0
       _targetRotation: {x: 0, y: 0, z: 0}
-      _enableCanvasGroupChange: 0
       _useFade: 0
+      _enableCanvasGroupChange: 0
       _targetAlpha: 0
       _interactableWhenPlay: 0
       _blockRaycastWhenPlay: 0
@@ -277,6 +281,8 @@ MonoBehaviour:
   _pressed:
     _sprite: {fileID: 21300000, guid: 68b35d2059b8c46e0a98e53628e9b3af, type: 3}
     _color: {r: 0.53726417, g: 1, b: 0.48584908, a: 1}
+    _overrideSprite: 0
+    _overrideColor: 0
     _animationSettings:
       _useScale: 0
       _targetScale: {x: 0.75, y: 0.75, z: 0}
@@ -285,14 +291,36 @@ MonoBehaviour:
       _anchoredOffset: {x: 0, y: 0}
       _useRotation: 0
       _targetRotation: {x: 0, y: 0, z: 0}
-      _enableCanvasGroupChange: 0
       _useFade: 0
+      _enableCanvasGroupChange: 0
       _targetAlpha: 0
       _interactableWhenPlay: 0
       _blockRaycastWhenPlay: 0
       _ignoreParentGroupWhenPlay: 0
       _duration: 0
       _ease: 0
+      _delay: 0
+  _disabled:
+    _sprite: {fileID: 0}
+    _color: {r: 1, g: 1, b: 1, a: 1}
+    _overrideSprite: 0
+    _overrideColor: 0
+    _animationSettings:
+      _useScale: 0
+      _targetScale: {x: 0, y: 0, z: 0}
+      _usePosition: 0
+      _enabledPositionChange: 0
+      _anchoredOffset: {x: 0, y: 0}
+      _useRotation: 0
+      _targetRotation: {x: 0, y: 0, z: 0}
+      _useFade: 0
+      _enableCanvasGroupChange: 0
+      _targetAlpha: 0
+      _interactableWhenPlay: 0
+      _blockRaycastWhenPlay: 0
+      _ignoreParentGroupWhenPlay: 0
+      _duration: 0.15
+      _ease: 10
       _delay: 0
 --- !u!114 &8710587151825103374
 MonoBehaviour:
@@ -996,8 +1024,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0baf734de0f99784fb72ea477019ef8d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _buttonsParent: {fileID: 6258455051104142161}
+  <Container>k__BackingField: 1
+  _animationMode: 0
+  _riseOffset: 100
+  _useUnscaledTime: 1
+  _canvasGroup: {fileID: 0}
   _levelText: {fileID: 1413206160023208439}
+  _buttonsParent: {fileID: 6258455051104142161}
+  _rollButton: {fileID: 8710587151825103374}
   _appearStagger: 0.2
 --- !u!1 &7874283415391150888
 GameObject:

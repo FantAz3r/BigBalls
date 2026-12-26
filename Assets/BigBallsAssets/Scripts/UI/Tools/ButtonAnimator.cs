@@ -230,11 +230,13 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
     private void OnEnable ()
     {
+        _isPointerOver = false;
         TrySetState(ResolveBaseState(), instant: true);
     }
 
     private void OnDisable ()
     {
+        _isPointerOver = false;
         TrySetState(ButtonState.Normal, instant: true);
     }
 

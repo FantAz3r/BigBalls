@@ -23,6 +23,7 @@ public class LevelTimeline : IWinReason
     private readonly ILiderboardService _liderboardService;
     private readonly IWinService _winService;
     private readonly IUIFactory _uIFactory;
+
     private GameConfig _gameConfig;
     private WaitForSeconds _updateInterval = new WaitForSeconds(UpdateIntervalSeconds);
     private WaitForSeconds _lineSpawnDelay;
@@ -34,10 +35,10 @@ public class LevelTimeline : IWinReason
     private bool _canReinforce;
     private bool _hasLevelBoss = false;
     private bool _isLevelStarted = false;
-    private float _levelTimer = 0f;
-    private Wave _currentWave;
     private int _currentLine;
+    private float _levelTimer = 0f;
     private float _lastReinforcementTime = -999f;
+    private Wave _currentWave;
 
     public LevelTimeline (
         ICoroutineRunner coroutineRunner,
@@ -82,7 +83,7 @@ public class LevelTimeline : IWinReason
         _enemyFactory.Died += CountKills;
         _enemyFactory.BossKilled += BossKillCount;
 
-        MarkLevelStarted();  
+        MarkLevelStarted();
 
         if (_mainCoroutine == null)
             _mainCoroutine = _coroutineRunner.StartCoroutine(WaveRoutine());

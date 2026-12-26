@@ -34,13 +34,25 @@ namespace Assets.BigBallsAssets.Scripts.Services
             _tweens[card] = sequence;
         }
 
-        public void PlayDisappear(Transform card, Action onComplete = null)
+        public void PlayDisappear (Transform card, Action onComplete = null)
         {
             KillTween(card);
 
+            bool invoked = false;
+
+            void Fire ()
+            {
+                if (invoked)
+                    return;
+
+                invoked = true;
+                onComplete?.Invoke();
+            }
+
             Sequence sequence = DOTween.Sequence().SetUpdate(true)
-            .Join(card.DOScale(0f, _settings.DisappearDuration).SetEase(Ease.InBack))
-            .OnComplete(() => onComplete?.Invoke());
+                .Join(card.DOScale(0f, _settings.DisappearDuration).SetEase(Ease.InBack))
+                .OnComplete(Fire)
+                .OnKill(Fire);
 
             _tweens[card] = sequence;
         }

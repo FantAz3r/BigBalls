@@ -187,6 +187,7 @@ public class ShopService : IShopService
 
         offer.IsPurchased = true;
         Shop.DailyPurchasedSlots.Add(offer.SlotIndex);
+        offer.Card.OpenItem();
         offer.Card.AddItemEXP(offer.Amount);
         _save.Save();
 

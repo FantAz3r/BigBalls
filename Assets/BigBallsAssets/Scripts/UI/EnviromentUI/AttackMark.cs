@@ -40,6 +40,12 @@ public class AttackMark : MonoBehaviour
             .OnComplete(() => StartPulse(baseScale));
     }
 
+    public void Show (Vector3 worldPosition, float radius)
+    {
+        transform.localScale = Vector3.one * (radius * 2f);
+        Show(worldPosition);
+    }
+
     private void StartPulse (Vector3 baseScale)
     {
         _pulseTween = _rectTransform

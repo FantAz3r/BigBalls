@@ -12,20 +12,30 @@ public class LevelButtonView : MonoBehaviour
     [SerializeField] private Image _lockImage;
     [SerializeField] private List<Image> _stars;
     [SerializeField] private LevelButton _levelButton;
+    [SerializeField] private Image _currentLevelImage;
 
     private Button _button;
     private ISaveService _saveService;
+    private CreateLevelState _createLevelState;
 
     [Inject]
-    public void Construct (ISaveService saveService)
+    public void Construct (ISaveService saveService, CreateLevelState createLevelState)
     {
         _button = _levelButton.GetComponent<Button>();
         _saveService = saveService;
+        _createLevelState = createLevelState;
+    }
+
+    private void OnEnable ()
+    {
+        if (_saveService == null)
+            return;
 
         var levels = _saveService.GameProgress.Levels;
         LevelID myId = _levelButton.LevelID;
 
         LevelSaveData currentLevel = levels.Find(l => l.LevelID == (int) myId);
+        _currentLevelImage.SetActive(_createLevelState.CurrentLevel == myId);
 
         if (myId == LevelID.Level1 || myId == LevelID.Level0)
         {
@@ -43,7 +53,7 @@ public class LevelButtonView : MonoBehaviour
 
     private void SetUnlocked (bool unlocked)
     {
-        //_button.interactable = unlocked;
+        _button.interactable = unlocked;
         _lockImage.SetActive(!unlocked);
     }
 

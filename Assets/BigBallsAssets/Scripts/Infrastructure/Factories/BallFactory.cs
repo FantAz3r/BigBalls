@@ -92,9 +92,10 @@ namespace BigBalls.Factories
             ball.EventHandler.Returned -= OnReturnToPlayer;
 
             BallModel projectile = ball.Model;
-            var target = projectile.SourceModel as BallModel ?? projectile;
+            BallModel ballModel = _ballRepository.AllModels[ball.Config.BallType];
 
-            target.AddItemEXP(ball.AppliedDamage);
+            ballModel.AddItemEXP(ball.AppliedDamage);
+            ball.ResetApplyedDamage();
             BallReturned?.Invoke(projectile);
         }
 

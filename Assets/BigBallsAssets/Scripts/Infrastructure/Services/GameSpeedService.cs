@@ -1,5 +1,7 @@
 using System;
+using System.Collections;
 using BigBalls.Services;
+using UnityEngine;
 
 public class GameSpeedService : IGameSpeedService
 {
@@ -9,12 +11,15 @@ public class GameSpeedService : IGameSpeedService
     private readonly ITimeService _timeService;
     private readonly IADVServise _adService;
     private readonly GameConfig _config;
-    private int[] _group = { 2, 3 };
+    private readonly int[] _group = { 2, 3 };
 
     public event Action<int> ConfirmationRequested;
     public event Action<int> SpeedChanged;
 
     public int CurrentSpeed { get; private set; } = 1;
+
+    private int _requestedSpeed = 1;
+    private MonoBehaviour _coroutineHost;
 
     public GameSpeedService (
         IBoosterService boosters,
@@ -26,6 +31,14 @@ public class GameSpeedService : IGameSpeedService
         _timeService = time;
         _adService = ads;
         _config = loader.Load<GameConfig>();
+
+        _boosters.BoosterActivated += OnBoosterChanged;
+        _boosters.BoosterExpired += OnBoosterExpired;
+    }
+
+    public void SetCoroutineHost (MonoBehaviour host)
+    {
+        _coroutineHost = host;
     }
 
     public bool IsSpeedAvailable (int multiplier)
@@ -33,13 +46,10 @@ public class GameSpeedService : IGameSpeedService
         if (multiplier == 1)
             return true;
 
-        if (_boosters.IsActive(multiplier))
+        if (IsBoosterCovered(multiplier))
             return true;
 
-        if (multiplier == 2 && _boosters.IsActive(3))
-            return true;
-
-        return _adService.CanShowRewardADV(_config.TemporaryX3AdvId);
+        return _adService.CanShowRewardADV(AdvId.TemporaryX3);
     }
 
     public void RequestSpeedChange (int multiplier)
@@ -47,15 +57,9 @@ public class GameSpeedService : IGameSpeedService
         if (IsSpeedAvailable(multiplier) == false)
             return;
 
-        if (multiplier == 1)
+        if (multiplier == 1 || IsBoosterCovered(multiplier))
         {
-            TryActivateSpeed(1);
-            return;
-        }
-
-        if (_boosters.IsActive(multiplier) || (multiplier == 2 && _boosters.IsActive(3)))
-        {
-            TryActivateSpeed(multiplier);
+            SetRequestedSpeed(multiplier);
             return;
         }
 
@@ -64,45 +68,87 @@ public class GameSpeedService : IGameSpeedService
 
     public void TryActivateSpeed (int multiplier)
     {
-        if (multiplier == 1)
+        if (multiplier == 1 || IsBoosterCovered(multiplier))
         {
-            ApplySpeed(1);
+            SetRequestedSpeed(multiplier);
             return;
         }
 
-        if (_boosters.IsActive(multiplier))
-        {
-            ApplySpeed(multiplier);
-            return;
-        }
-
-        if (multiplier == 2 && _boosters.IsActive(3))
-        {
-            ApplySpeed(3);
-            return;
-        }
-
-        if (_adService.CanShowRewardADV(_config.TemporaryX3AdvId) == false)
+        if (_adService.CanShowRewardADV(AdvId.TemporaryX3) == false)
             return;
 
-        _adService.TryShowRewardADV(_config.TemporaryX3AdvId, () =>
+        _adService.TryShowRewardADV(AdvId.TemporaryX3, () =>
         {
             bool activated = _boosters.TryActivateTemporaryGroup(_group, _config.TemporaryX3DurationSeconds);
 
             if (activated == false)
                 return;
 
-            ApplySpeed(multiplier);
+            _requestedSpeed = multiplier;
+            RecalculateSpeed();
         });
     }
 
-    private void ApplySpeed (int multiplier)
+    private void OnBoosterChanged (int multiplier)
     {
-        if (CurrentSpeed == multiplier)
+        RecalculateSpeed(force: true);
+    }
+
+    private void OnBoosterExpired (int multiplier)
+    {
+        if (_coroutineHost != null)
+        {
+            _coroutineHost.StartCoroutine(RecalculateNextFrame());
+        }
+        else
+        {
+            RecalculateSpeed(force: true);
+        }
+    }
+
+    private IEnumerator RecalculateNextFrame ()
+    {
+        yield return null;
+        RecalculateSpeed(force: true);
+    }
+
+    private void SetRequestedSpeed (int multiplier)
+    {
+        _requestedSpeed = multiplier;
+        RecalculateSpeed();
+    }
+
+    private void RecalculateSpeed (bool force = false)
+    {
+        int maxAvailable = GetMaxAvailableSpeed();
+        int effective = Math.Min(_requestedSpeed, maxAvailable);
+
+        if (effective == CurrentSpeed && force == false)
             return;
 
-        CurrentSpeed = multiplier;
-        _timeService.SmoothEditTimescale(multiplier, EditTimescaleDuration);
-        SpeedChanged?.Invoke(multiplier);
+        if (effective != CurrentSpeed)
+            CurrentSpeed = effective;
+
+        _timeService.SmoothEditTimescale(effective, EditTimescaleDuration);
+        SpeedChanged?.Invoke(effective);
+    }
+
+    private int GetMaxAvailableSpeed ()
+    {
+        if (_boosters.IsActive(3))
+            return 3;
+
+        if (_boosters.IsActive(2))
+            return 2;
+
+        return 1;
+    }
+
+    private bool IsBoosterCovered (int multiplier)
+    {
+        if (_boosters.IsActive(multiplier))
+            return true;
+
+        return multiplier == 2 && _boosters.IsActive(3);
     }
 }

@@ -26,7 +26,7 @@ public class Poison : EffectBehaviour
             _config.Color,
             result =>
             {
-                Ball.CalculateDamage(result.Damage);
+                ball.CalculateDamage(result.Damage);
             });
     }
 

@@ -8,10 +8,11 @@ public class ParticleObject : MonoBehaviour
 {
     private ICoroutineRunner _coroutineRunner;
     private Coroutine _watcherCoroutine;
-
+    private bool _stopped;
     [field: SerializeField] public ParticleSystem ParticleSystem { get; private set; }
 
     public event Action<ParticleObject> Returned;
+    private void OnDisable () => Stop();
 
     [Inject]
     public void Construct (ICoroutineRunner coroutineRunner)
@@ -30,6 +31,7 @@ public class ParticleObject : MonoBehaviour
             _watcherCoroutine = null;
         }
 
+        _stopped = false;
         this.Enable();
         ParticleSystem.Clear(true);
         ParticleSystem.Play();
@@ -38,8 +40,10 @@ public class ParticleObject : MonoBehaviour
 
     public void Stop ()
     {
-        if (ParticleSystem == null)
+        if (_stopped)
             return;
+
+        _stopped = true;
 
         if (_watcherCoroutine != null && _coroutineRunner != null)
         {
@@ -47,9 +51,13 @@ public class ParticleObject : MonoBehaviour
             _watcherCoroutine = null;
         }
 
+        if (ParticleSystem != null)
+            ParticleSystem.Stop();
+
+        if (gameObject.activeSelf)
+            gameObject.SetActive(false);
+
         Returned?.Invoke(this);
-        ParticleSystem.Stop();
-        gameObject.SetActive(false);
     }
 
     private IEnumerator WatchForEnd (float duration = 0)
@@ -69,8 +77,4 @@ public class ParticleObject : MonoBehaviour
         Stop();
     }
 
-    private void OnDisable ()
-    {
-        Stop();
-    }
 }

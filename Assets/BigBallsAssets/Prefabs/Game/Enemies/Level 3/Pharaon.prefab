@@ -46,7 +46,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _sphereCollider: {fileID: 1472952844418669167}
-  _playerDetectionDelay: 2
 --- !u!135 &1472952844418669167
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -119,6 +118,7 @@ MonoBehaviour:
   _scaleMultiplier: 1.1
   _duration: 0.4
   _ease: 4
+  _speedPercent: 1
 --- !u!114 &6333428424844524987
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -326,13 +326,14 @@ MonoBehaviour:
   <RotationPart>k__BackingField: {fileID: 0}
   <DieAnimation>k__BackingField: {fileID: 8790175517267902801}
   <ShieldView>k__BackingField: {fileID: 0}
+  <FirePoint>k__BackingField: {fileID: 0}
   _cloneZoneWidth: 7
   _cloneZoneDepth: 5
   _cloneCount: 4
   _jumpDuration: 1.1
   _jumpHeight: 3
   _renderer: {fileID: 8502133482993925098}
-  _cloneHitColor: {r: 0, g: 0.78541684, b: 1, a: 0.5019608}
+  _cloneHitColor: {r: 1, g: 0, b: 0.056943893, a: 0.5019608}
 --- !u!114 &4883708149355198163
 MonoBehaviour:
   m_ObjectHideFlags: 0

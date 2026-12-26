@@ -131,7 +131,8 @@ public class Catapult : Enemy
         projectile.Initialize(_damageStat.CurrentValue, _damageRange);
 
         Vector3 startPos = _launcherPivot.position;
-        Vector3 targetPos = _playerProvider.Player.transform.position;
+        Vector3 playerPosition = _playerProvider.Player.transform.position;
+        Vector3 targetPos = new Vector3(playerPosition.x, -0.6f, playerPosition.z);
         Vector3[] path = Math.CalculateParabolaPath(startPos, targetPos, _arcHeight);
 
         float distance = Vector3.Distance(startPos, targetPos);
@@ -157,7 +158,7 @@ public class Catapult : Enemy
         HideMark();
 
         _currentMark = _poolService.Get(_attackMarkPrefab, worldPosition, Quaternion.identity);
-        _currentMark.Show(worldPosition);
+        _currentMark.Show(worldPosition, _damageRange);
     }
 
     private void HideMark ()

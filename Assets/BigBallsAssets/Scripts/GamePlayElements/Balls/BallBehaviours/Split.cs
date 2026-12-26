@@ -37,12 +37,13 @@ public class Split : EffectBehaviour
     {
         _reflectCount++;
 
-        int hitsPerSplit = (int)_config.GetHitsPerSplit(Level);
+        int hitsPerSplit = _config.GetHitsPerSplit(Level);
 
-        if (_reflectCount < hitsPerSplit) return;
+        if (_reflectCount < hitsPerSplit)
+            return;
 
         _reflectCount = 0;
-        OnSplit((int) _config.GetBallsPerSplit(Level), entity);
+        OnSplit(_config.GetBallsPerSplit(Level), entity);
     }
 
     private void OnSplit (int count, IEntity host)
@@ -85,7 +86,21 @@ public class Split : EffectBehaviour
             ball.transform.position = pos;
             ball.transform.rotation = rot;
             ball.Mover.SetDirection(dir);
+            ball.EventHandler.Returned += OnChildBallReturn;
         }
+    }
+
+    private void OnChildBallReturn (IEntity entity)
+    {
+        entity.EventHandler.Returned -= OnChildBallReturn;
+
+        if (entity is not Ball ball)
+            return;
+
+        if (Host is not Ball origin)
+            return;
+
+        origin.CalculateDamage(ball.AppliedDamage);
     }
 
     private List<ICollisionStrategy> CreateCollisionStrategies ()

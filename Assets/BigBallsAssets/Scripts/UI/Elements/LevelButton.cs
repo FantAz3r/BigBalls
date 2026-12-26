@@ -33,7 +33,7 @@ namespace BigBalls.UI
         {
             if (LevelID == LevelID.None)
             {
-                _loadingService.Load(_loadingService.CurrentLevel, _autostart);
+                _loadingService.Load(_createLevelState.CurrentLevel, _autostart);
             }
             else if (_createLevelState.CurrentLevel == LevelID)
             {

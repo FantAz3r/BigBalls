@@ -1,18 +1,21 @@
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using BigBalls.Infrastructure.DI;
+using Assets.BigBallsAssets.Scripts.ScriptableObject.Datas;
 using BigBalls.Localization;
 using BigBalls.Services;
 using BigBalls.UI;
 using TMPro;
 using UnityEngine;
 using VContainer;
-using VContainer.Unity;
 
 public class CardSelectionMenu : PauseWindow
 {
+    private CardSelectorSettings _settings;
+
     [SerializeField] private TMP_Text _levelText;
     [SerializeField] private RectTransform _buttonsParent;
+    [SerializeField] private RerollButton _rollButton;
 
     [Header("Appear Stagger")]
     [SerializeField] private float _appearStagger = 0.08f;
@@ -20,15 +23,15 @@ public class CardSelectionMenu : PauseWindow
     private CardView _cardPrefab;
     private CardSelector _selector;
     private List<CardView> _cardsButtons;
-    private List<ICardModel> _currentCards;
+    private List<CardSelectionEntry> _currentEntries;
 
     private IUIFactory _uIFactory;
-    private IObjectResolverProvider _objectResolverProvider;
+    private IPoolService _poolService;
     private IPlayerExperience _playerExperience;
     private PlayerCardHolder _playerCardHolder;
     private bool _isTransitioning;
 
-    private void Awake()
+    private void Awake ()
     {
         if (_playerExperience != null)
         {
@@ -36,27 +39,25 @@ public class CardSelectionMenu : PauseWindow
         }
     }
 
-    private void OnDisable()
+    private void OnDisable ()
     {
         if (_cardsButtons == null)
-        {
             return;
-        }
 
         foreach (CardView button in _cardsButtons)
         {
             if (button == null)
-            {
                 continue;
-            }
 
             button.Selected -= CloseMenu;
+            button.Rewarded -= Rerender;
         }
 
         _cardsButtons.Clear();
+        _currentEntries = null;
     }
 
-    private void OnDestroy()
+    private void OnDestroy ()
     {
         if (_playerExperience != null)
         {
@@ -65,71 +66,82 @@ public class CardSelectionMenu : PauseWindow
     }
 
     [Inject]
-    public void Construct(
+    public void Construct (
         IUIFactory uIFactory,
         IResourceLoader resourceLoader,
         CardSelector cardSelector,
-        IObjectResolverProvider objectResolverProvider,
-        IPlayerExperience playerExperienceModel)
+        IPlayerExperience playerExperienceModel,
+        IPoolService poolService)
     {
         _uIFactory = uIFactory;
-        _objectResolverProvider = objectResolverProvider;
         _selector = cardSelector;
+        _poolService = poolService;
         _playerExperience = playerExperienceModel;
         _cardPrefab = resourceLoader.Load<CardView>();
+        _settings = resourceLoader.Load<GameConfig>().CardSelectorSettings;
     }
 
-    public void Init(PlayerCardHolder playerCardHolder)
+    public void Init (PlayerCardHolder playerCardHolder)
     {
         _playerCardHolder = playerCardHolder;
         _selector.Init(_playerCardHolder);
     }
 
-    public void OpenMenu()
+    public void OpenMenu ()
     {
         _uIFactory.Get<HUD>().Close();
         base.Open();
+
         _levelText.text = $"{TextLocalizator.LevelUP} {_playerExperience.Level + 1}";
 
-        _currentCards ??= _selector.GetCardsForSelection().ToList();
+        if (_currentEntries == null)
+        {
+            _currentEntries = _selector.GetSelectionForMenu();
+        }
 
-        if (_currentCards.Count == 0)
+        if (_currentEntries.Count == 0)
         {
             return;
         }
 
         _cardsButtons = CreateCards();
-        ShowCards(_currentCards);
+        ShowEntries(_currentEntries);
+        UpdateRerollButton();
     }
 
-    public void CloseMenu(CardView _)
+    public void CloseMenu (CardView _)
     {
-        foreach (CardView button in _cardsButtons)
+        if (_cardsButtons != null)
         {
-            if (button == null)
+            foreach (CardView button in _cardsButtons)
             {
-                continue;
-            }
+                if (button == null)
+                    continue;
 
-            button.LockCard();
+                button.LockCard();
+            }
         }
 
         _selector.SaveCurrentCards(null);
-        DestroyCards();
+        ReleaseCards();
         CloseCardMenu();
     }
 
-    public void Reroll()
+    public void Reroll ()
     {
         if (_isTransitioning)
         {
             return;
         }
 
-        _selector.SaveCurrentCards(null);
-        _currentCards = _selector.GetCardsForSelection().ToList();
+        if (!CanReroll())
+        {
+            return;
+        }
 
-        if (_currentCards.Count == 0)
+        _currentEntries = _selector.GetSelectionForReroll();
+
+        if (_currentEntries.Count == 0)
         {
             return;
         }
@@ -137,8 +149,8 @@ public class CardSelectionMenu : PauseWindow
         if (_cardsButtons == null || _cardsButtons.Count == 0)
         {
             _cardsButtons = CreateCards();
-            ShowCards(_currentCards);
-
+            ShowEntries(_currentEntries);
+            UpdateRerollButton();
             return;
         }
 
@@ -146,56 +158,56 @@ public class CardSelectionMenu : PauseWindow
 
         HideCards(() =>
         {
-            ShowCards(_currentCards);
             _isTransitioning = false;
+            _cardsButtons = CreateCards();
+            ShowEntries(_currentEntries);
+            UpdateRerollButton();
         });
     }
 
-    private void HideCards(System.Action onComplete)
+    private void HideCards (Action onComplete)
     {
-        int remaining = _cardsButtons.Count;
-
-        if (remaining == 0)
+        if (_cardsButtons == null || _cardsButtons.Count == 0)
         {
             onComplete?.Invoke();
-
             return;
         }
 
+        CardView[] snapshot = _cardsButtons.ToArray();
+
+        int remaining = snapshot.Length;
         bool completed = false;
 
-        foreach (CardView card in _cardsButtons)
+        void FinishOne ()
+        {
+            if (completed)
+                return;
+
+            remaining--;
+
+            if (remaining <= 0)
+            {
+                completed = true;
+                ReleaseCards();
+                onComplete?.Invoke();
+            }
+        }
+
+        foreach (CardView card in snapshot)
         {
             if (card == null)
             {
-                remaining--;
-
-                if (remaining <= 0 && !completed)
-                {
-                    completed = true;
-                    _cardsButtons.Clear();
-                    onComplete?.Invoke();
-                }
-
+                FinishOne();
                 continue;
             }
 
             card.Selected -= CloseMenu;
-            card.PlayDisappear(() =>
-            {
-                remaining--;
-
-                if (remaining <= 0 && !completed)
-                {
-                    completed = true;
-                    _cardsButtons.Clear();
-                    onComplete?.Invoke();
-                }
-            });
+            card.Rewarded -= Rerender;
+            card.PlayDisappear(FinishOne);
         }
     }
 
-    private void ShowCards(List<ICardModel> cards)
+    private void ShowEntries (List<CardSelectionEntry> entries)
     {
         if (_cardsButtons == null || _cardsButtons.Count == 0)
         {
@@ -204,29 +216,46 @@ public class CardSelectionMenu : PauseWindow
 
         for (int i = 0; i < _cardsButtons.Count; i++)
         {
-            if (i < cards.Count)
+            bool active = i < entries.Count;
+            _cardsButtons[i].SetActive(active);
+
+            if (!active)
             {
-                _cardsButtons[i].gameObject.SetActive(true);
-                _cardsButtons[i].Render(cards[i]);
-                _cardsButtons[i].PlayAppear(delay: i * _appearStagger);
-                _cardsButtons[i].Selected += CloseMenu;
-                _cardsButtons[i].Rewarded += Rerender;
+                continue;
             }
-            else
-            {
-                _cardsButtons[i].gameObject.SetActive(false);
-            }
+
+            RenderEntry(_cardsButtons[i], entries[i]);
+
+            _cardsButtons[i].PlayAppear(delay: i * _appearStagger);
+            _cardsButtons[i].Selected += CloseMenu;
+            _cardsButtons[i].Rewarded += Rerender;
         }
     }
 
-    private List<CardView> CreateCards()
+    private void RenderEntry (CardView card, CardSelectionEntry entry)
     {
-        int maxCardCount = 3;
+        if (entry.IsGold)
+        {
+            card.RenderGold(entry.GoldAmount);
+        }
+        else if (entry.IsEquipment)
+        {
+            card.RenderEquipment(entry.Model, entry.Amount);
+        }
+        else
+        {
+            card.Render(entry.Model);
+        }
+    }
+
+    private List<CardView> CreateCards ()
+    {
+        int maxCardCount = _settings != null ? _settings.CardsPerSelect : 3;
         List<CardView> cards = new();
 
         for (int i = 0; i < maxCardCount; i++)
         {
-            CardView card = _objectResolverProvider.CurrentResolver.Instantiate(_cardPrefab, _buttonsParent);
+            CardView card = _poolService.Get(_cardPrefab, _buttonsParent);
             card.Init(_playerCardHolder);
             cards.Add(card);
         }
@@ -234,40 +263,60 @@ public class CardSelectionMenu : PauseWindow
         return cards;
     }
 
-    private void Rerender()
+    private void Rerender ()
     {
-        foreach (CardView card in _cardsButtons)
+        if (_cardsButtons == null || _currentEntries == null)
+            return;
+
+        for (int i = 0; i < _cardsButtons.Count && i < _currentEntries.Count; i++)
         {
-            card.Render(card.Model);
+            CardView card = _cardsButtons[i];
+
+            if (card == null)
+                continue;
+
+            RenderEntry(card, _currentEntries[i]);
         }
     }
 
-    private void DestroyCards()
+    private void ReleaseCards ()
     {
         if (_cardsButtons == null)
-        {
             return;
-        }
 
         foreach (CardView cardButton in _cardsButtons)
         {
             if (cardButton == null)
-            {
                 continue;
-            }
 
             cardButton.Selected -= CloseMenu;
             cardButton.Rewarded -= Rerender;
-            Destroy(cardButton.gameObject);
+
+            _poolService.Release(cardButton);
         }
 
         _cardsButtons.Clear();
-        _currentCards = null;
     }
 
-    private void CloseCardMenu()
+    private void CloseCardMenu ()
     {
         Close();
         _uIFactory.Get<HUD>().Open();
+    }
+
+    private bool CanReroll ()
+    {
+        if (_selector.AvailableCount > _settings.CardsPerSelect)
+            return true;
+
+        return _selector.HasEquipmentFallback();
+    }
+
+    private void UpdateRerollButton ()
+    {
+        if (_rollButton == null)
+            return;
+
+        _rollButton.SetActive(CanReroll());
     }
 }

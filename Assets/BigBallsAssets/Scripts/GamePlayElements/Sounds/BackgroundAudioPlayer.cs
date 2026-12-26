@@ -53,8 +53,11 @@ public class BackgroundAudioPlayer : MonoBehaviour
 
         SoundStruct track = _levelOrder[_currentIndex % _levelOrder.Count];
         _current = _soundSpawner.Spawn(track, isBackgroundSound: true);
-        _current.Ended += OnTrackEnded;
 
+        if (_current == null)
+            return;
+
+        _current.Ended += OnTrackEnded;
         TrackChanged?.Invoke(_currentIndex, track);
     }
 

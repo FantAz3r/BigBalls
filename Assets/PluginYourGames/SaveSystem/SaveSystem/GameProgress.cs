@@ -29,11 +29,15 @@ namespace BigBalls.Saves
         public string Language = "auto";
         public bool ShowDamageNumbers = true;
         public bool ShowFPS = false;
-        public bool AutoAttack = true;
+        public bool AutoAttack = false;
 
         public bool InventoryTutotialComplite;
         public bool BallTreeTutotialComplite;
         public MenuTutorialStage MenuTutorialStage = MenuTutorialStage.None;
+        public bool ShopOpened;
+        public bool LevelSelectOpened;
+        public bool EquipmentOpened;
+
         public void ClearProgress ()
         {
             Coins = 0;

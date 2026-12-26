@@ -1,8 +1,8 @@
+using System;
+using System.Collections.Generic;
 using AYellowpaper.SerializedCollections;
 using BigBalls.Localization;
 using BigBalls.StaticData;
-using System;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -18,6 +18,7 @@ public class BallTreeNodeUI : MonoBehaviour, IPointerClickHandler
     [SerializeField] private TMP_Text _levelText;
     [SerializeField] private GameObject _lockIcon;
     [SerializeField] private Slider _slider;
+    [SerializeField] private RectTransform _arrow;
 
     [SerializeField] private SerializedDictionary<Rarity, Color> _colors = new();
     [field: SerializeField] public HighliterUI HighliterUI { get; private set; }
@@ -63,6 +64,10 @@ public class BallTreeNodeUI : MonoBehaviour, IPointerClickHandler
     {
         if (node != null)
             BallModel = node;
+
+        bool isMaxLevel = BallModel.NoneGameLevel >= BallModel.MaxNoneGameLevel;
+        _slider.SetActive(isMaxLevel == false);
+        _arrow.SetActive(BallModel.ItemEXP >= BallModel.EXPForNextLevel && isMaxLevel == false && _isOpen);
 
         _slider.maxValue = BallModel.EXPForNextLevel;
         _slider.minValue = 0;
@@ -153,10 +158,6 @@ public class BallTreeNodeUI : MonoBehaviour, IPointerClickHandler
             {
                 count++;
             }
-        }
-
-        if (count >= _parentConnections.Count)
-        {
         }
     }
 }

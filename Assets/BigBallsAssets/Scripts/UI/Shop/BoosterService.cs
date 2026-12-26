@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using UnityEngine;
 
 public class BoosterService : IBoosterService
 {
@@ -47,7 +46,6 @@ public class BoosterService : IBoosterService
         return true;
     }
 
-
     public bool TryActivateTemporary (int multiplier, float durationSeconds)
         => TryActivateTemporaryGroup(new[] { multiplier }, durationSeconds);
 
@@ -55,6 +53,8 @@ public class BoosterService : IBoosterService
     {
         if (multipliers == null || multipliers.Length == 0)
             return false;
+
+        CleanupExpired();
 
         long nowTicks = DateTime.UtcNow.Ticks;
 
@@ -80,7 +80,14 @@ public class BoosterService : IBoosterService
     }
 
     public bool IsActive (int multiplier)
-        => IsPermanentUnlocked(multiplier) || GetTempRemaining(multiplier) > 0f;
+    {
+        if (IsPermanentUnlocked(multiplier))
+            return true;
+
+        // Чистим протухшие, чтобы IsActive и события были согласованы.
+        CleanupExpired();
+        return GetTempRemaining(multiplier) > 0f;
+    }
 
     public float RemainingSeconds (int multiplier)
     {
@@ -132,18 +139,18 @@ public class BoosterService : IBoosterService
     {
         long nowTicks = DateTime.UtcNow.Ticks;
         var expired = _save.GameProgress.ActiveBoosters
-            .Where(boster => boster.ExpiresAtUtcTicks <= nowTicks)
+            .Where(booster => booster.ExpiresAtUtcTicks <= nowTicks)
             .ToList();
 
         if (expired.Count == 0)
             return;
 
         foreach (var item in expired)
-        {
             _save.GameProgress.ActiveBoosters.Remove(item);
-            BoosterExpired?.Invoke(item.Multiplier);
-        }
 
         _save.Save();
+
+        foreach (var item in expired)
+            BoosterExpired?.Invoke(item.Multiplier);
     }
 }

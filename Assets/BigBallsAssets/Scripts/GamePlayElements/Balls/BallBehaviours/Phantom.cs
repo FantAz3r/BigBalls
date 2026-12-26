@@ -61,6 +61,9 @@ public class Phantom : EffectBehaviour
         if (entity is not Enemy enemy)
             return;
 
+        if (HasResist(enemy, EffectType.Curce))
+            return;
+
         bool firstApplication = _curseRegistry.EnsureCurse(
             enemy,
             died =>
@@ -82,8 +85,21 @@ public class Phantom : EffectBehaviour
         statHolder.TryGetStat(out Stat damage, StatType.Damage);
         float curseDamage = damage.CurrentValue * _config.CurseDamageMultiplier;
 
-        _damageService.ApplyDamage(Host, entity, curseDamage, _config.CurseColor);
+        _damageService.ApplyDamage(Host, enemy, curseDamage, _config.CurseColor);
         _curseRegistry.RemoveCurse(enemy);
         enemy.EffectViewer.DisableEffect(EffectType.Curce);
+    }
+
+    private static bool HasResist (Enemy enemy, EffectType type)
+    {
+        var resists = enemy.Config?.DebuffResists;
+        if (resists == null)
+            return false;
+
+        for (int i = 0; i < resists.Count; i++)
+            if (resists[i] == type)
+                return true;
+
+        return false;
     }
 }

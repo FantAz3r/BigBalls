@@ -1,6 +1,5 @@
 using System;
 using System.Collections;
-using System.Collections.Generic;
 using BigBalls.GameplayObjects;
 using BigBalls.Services;
 using UnityEngine;
@@ -16,9 +15,7 @@ public class Metronome : EffectBehaviour
     private Shooter _shooter;
     private Stat _attackSpeed;
 
-    private readonly HashSet<Ball> _subscribedBalls = new();
     private float _stackTimer;
-    private float _baseDelay;
     private int _stacks;
     private float _appliedBonus;
     private bool _canStack = true;
@@ -50,12 +47,13 @@ public class Metronome : EffectBehaviour
 
     private void ResetStacks ()
     {
+        _stackTimer = 0f;
+
         if (_stacks == 0)
             return;
 
         _stacks = 0;
         RemoveBonus();
-        _stackTimer = 0f;
     }
 
     private void ApplyBonus ()
@@ -79,27 +77,7 @@ public class Metronome : EffectBehaviour
         _appliedBonus = 0f;
     }
 
-    private void OnShooted (Ball ball)
-    {
-        if (ball == null || _subscribedBalls.Add(ball) == false)
-            return;
-
-        ball.EventHandler.HitedEntity += OnAnyBallHit;
-        ball.EventHandler.Returned += UnsubscribeBall;
-    }
-
-    private void UnsubscribeBall (IEntity entity)
-    {
-        if (entity is not Ball ball)
-            return;
-
-        if (ball == null || !_subscribedBalls.Remove(ball))
-            return;
-
-        ball.EventHandler.HitedEntity -= OnAnyBallHit;
-    }
-
-    private void OnAnyBallHit (IEntity _)
+    private void OnShooted (Ball _)
     {
         ResetStacks();
     }
@@ -138,7 +116,6 @@ public class Metronome : EffectBehaviour
         if (statHolder != null && statHolder.TryGetStat(out Stat attackSpeed, StatType.AttackSpeed))
         {
             _attackSpeed = attackSpeed;
-            _baseDelay = attackSpeed.CurrentValue;
         }
 
         _stacks = 0;
@@ -155,6 +132,7 @@ public class Metronome : EffectBehaviour
             if (_coroutine != null)
                 _coroutineRunner.StopCoroutine(_coroutine);
 
+            RemoveBonus();
         });
     }
 }

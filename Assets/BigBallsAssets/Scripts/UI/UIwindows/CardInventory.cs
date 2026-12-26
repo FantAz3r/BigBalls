@@ -34,8 +34,8 @@ public class CardInventory : PopupWindow
     private Func<ICardModel, bool> _currentFilter = _ => true;
     private SortMode _currentSort = SortMode.ByRarity;
 
-    public IReadOnlyList<Slot> Slots => _slots;
     public event Action Inited;
+    public IReadOnlyList<Slot> Slots => _slots;
 
     [Inject]
     public void Construct (
@@ -170,5 +170,11 @@ public class CardInventory : PopupWindow
         {
             Destroy(child.gameObject);
         }
+    }
+
+    public override void Close (bool foreClose = false)
+    {
+        base.Close(foreClose);
+        StatsView.Disable();
     }
 }

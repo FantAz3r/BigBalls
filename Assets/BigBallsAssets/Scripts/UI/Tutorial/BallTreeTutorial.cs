@@ -88,7 +88,7 @@ public class BallTreeTutorial : MonoBehaviour
         nodeUI.HighliterUI.Hide();
 
         _addedEXP = nodeUI.BallModel.EXPForNextLevel;
-        nodeUI.BallModel.AddItemEXP(_addedEXP);
+        nodeUI.BallModel.AddItemEXP(nodeUI.BallModel.EXPForNextLevel);
         nodeUI.UpdateState();
 
         RectTransform button = _upgradeButton.transform as RectTransform;

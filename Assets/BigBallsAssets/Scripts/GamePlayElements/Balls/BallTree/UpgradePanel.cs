@@ -87,10 +87,9 @@ public class UpgradePanel : MonoBehaviour
         ClearStats();
 
         bool isOpen = _cardModel.IsOpen;
-        bool isMaxLevel = _cardModel.NoneGameLevel == _cardModel.MaxNoneGameLevel;
         bool canUnlock = _ballUnlockService.CanUnlock(ballModel);
+        bool showSlider = _cardModel.NoneGameLevel < _cardModel.MaxNoneGameLevel && isOpen;
 
-        _expSlider.SetActive(isMaxLevel == false);
         _image.sprite = _cardModel.Config.Icon;
         _image.color = Color.white;
         _descriptionText.text = _cardModel.Description;
@@ -100,11 +99,11 @@ public class UpgradePanel : MonoBehaviour
         string expText = $"{TextLocalizator.Damage}: {(int)_cardModel.ItemEXP} / {(int)_cardModel.EXPForNextLevel:0}";
 
         if (_expSlider)
-            _expSlider.Render(_cardModel.ItemEXP, _cardModel.EXPForNextLevel, isOpen, expText);
+            _expSlider.Render(_cardModel.ItemEXP, _cardModel.EXPForNextLevel, showSlider, expText);
 
         if (isOpen)
         {
-            _updateText.text = TextLocalizator.Upgrade;
+            _updateText.text = TextLocalizator.Upgrade; 
             RenderStats(_cardModel, isOpen);
         }
         else

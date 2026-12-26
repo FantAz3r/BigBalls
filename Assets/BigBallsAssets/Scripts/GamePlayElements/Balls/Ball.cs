@@ -33,6 +33,7 @@ namespace BigBalls.GameplayObjects
         public EntityEventHandler EventHandler { get; private set; }
         public float AppliedDamage { get; private set; }
         public float TotalDamage { get; private set; }
+        public bool LockLocalPosition { get; private set; }
 
 
         private void Awake ()
@@ -85,7 +86,9 @@ namespace BigBalls.GameplayObjects
         {
             IsMaterial = Config.IsMaterial;
             MakeGhost(IsMaterial == false);
-            transform.position = new Vector3(transform.position.x, 0.5f, transform.position.y);
+
+            if (LockLocalPosition == false)
+                transform.localPosition = new Vector3(transform.position.x, 0.5f, transform.position.y);
 
             if (EffectBehaviours != null && EffectBehaviours.Count > 0)
             {
@@ -116,7 +119,6 @@ namespace BigBalls.GameplayObjects
             List<ICollisionStrategy> collisionStrategies,
             HealthHandler<Ball> deathHandler)
         {
-            AppliedDamage = 0;
             DeathHandler = deathHandler;
             Id = id;
             Model = model;
@@ -184,5 +186,9 @@ namespace BigBalls.GameplayObjects
             AppliedDamage += damage;
             TotalDamage += damage;
         }
+
+        public void ResetApplyedDamage() => AppliedDamage = 0;
+        public void LockPosition() => LockLocalPosition = true;
+
     }
 }

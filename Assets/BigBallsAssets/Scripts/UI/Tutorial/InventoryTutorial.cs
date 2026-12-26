@@ -119,7 +119,7 @@ public class InventoryTutorial : MonoBehaviour
 
         _clickHand.PlayClick((RectTransform) _ugradebutton.transform, _canvasRect);
 
-        _weaponSlot.CurrentItem.Model.AddItemEXP(50);
+        _weaponSlot.CurrentItem.Model.AddItemEXP(_weaponSlot.CurrentItem.Model.EXPForNextLevel);
         _weaponSlot.CurrentItem.Render(_weaponSlot.CurrentItem.Model);
 
         var upgradeButton = _ugradebutton.GetComponent<ItemUpgradeButton>();

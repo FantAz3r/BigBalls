@@ -11,12 +11,9 @@ public class SplitingCard : MonoBehaviour
     {
         _image.sprite = icon;
 
+        _count.SetActive(amount > 0);
+
         if (amount > 0)
-        {
-            _count.gameObject.SetActive(true);
-            _count.text = amount.ToString();
-        }
-        else
-            _count.gameObject.SetActive(false);
+            _count.text = $"{amount}$";
     }
 }

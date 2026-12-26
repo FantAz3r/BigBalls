@@ -1,4 +1,4 @@
-using Assets.BigBallsAssets.Scripts.Data.Constant;
+using BigBalls.Services;
 using VContainer;
 
 public class ResurectButton : AddButton
@@ -13,6 +13,6 @@ public class ResurectButton : AddButton
 
     private void OnEnable()
     {
-        SetRewardAction(() => _resurecter.Resurect(), AdRewardID.Resurrect);
+        SetRewardAction(() => _resurecter.Resurect(), AdvId.Resurrect);
     }
 }

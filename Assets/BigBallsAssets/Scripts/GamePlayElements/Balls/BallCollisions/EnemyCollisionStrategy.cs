@@ -62,7 +62,6 @@ public class EnemyCollisionStrategy : ICollisionStrategy
         if (statHolder.TryGetStat(out Stat stat, StatType.Damage))
         {
             float finalDamage = _damageService.ApplyDamage(ball, entity, stat.CurrentValue, ball.Config.DamageColor);
-            //Debug.Log($"{entity} {finalDamage}");
             ball.CalculateDamage(finalDamage);
         }
 

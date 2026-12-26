@@ -5,8 +5,6 @@ using UnityEngine.UI;
 using YG.Insides;
 using YG.Utils.LB;
 using System.Collections.Generic;
-using YG.Translations;
-
 
 #if Localization_yg
 using YG.Utils.Lang;
@@ -16,60 +14,39 @@ namespace YG
 {
     public class LeaderboardYG : MonoBehaviour
     {
-#if UNITY_EDITOR
-        [Tooltip(LeaderboardsTranslations.NameLBTooltip)]
-#endif
         public string nameLB;
+        public int maxQuantityPlayers = 20;
 #if UNITY_EDITOR
-        [Tooltip(LeaderboardsTranslations.MaxQuantityPlayersTooltip)]
-#endif
-        public int maxQuantityPlayers = 14;
-#if UNITY_EDITOR
-        [Range(1, 20), Tooltip(LeaderboardsTranslations.QuantityTopTooltip)]
+        [Range(1, 20)]
 #endif
         public int quantityTop = 3;
 #if UNITY_EDITOR
-        [Range(1, 10), Tooltip(LeaderboardsTranslations.QuantityAroundTooltip)]
+        [Range(1, 10)]
 #endif
-        public int quantityAround = 5;
+        public int quantityAround = 6;
 
         public enum UpdateLBMethod { Start, OnEnable, DoNotUpdate };
-#if UNITY_EDITOR
-        [Tooltip(LeaderboardsTranslations.UpdateLBMethodTooltip)]
-#endif
         public UpdateLBMethod updateLBMethod = UpdateLBMethod.OnEnable;
-#if UNITY_EDITOR
-        [Tooltip(LeaderboardsTranslations.EntriesTextTooltip)]
-#endif
         public Text entriesText;
-#if UNITY_EDITOR
-        [Tooltip(LeaderboardsTranslations.AdvancedTooltip)]
-#endif
         public bool advanced;
-#if UNITY_EDITOR
-        [NestedYG(nameof(advanced)), Tooltip(LeaderboardsTranslations.RootSpawnPlayersDataTooltip)]
-#endif
         public Transform rootSpawnPlayersData;
-#if UNITY_EDITOR
-        [NestedYG(nameof(advanced)), Tooltip(LeaderboardsTranslations.PlayerDataPrefabTooltip)]
-#endif
         public GameObject playerDataPrefab;
 
         public enum PlayerPhoto { NonePhoto, Small, Medium, Large };
 #if UNITY_EDITOR
-        [NestedYG(nameof(advanced)), Tooltip(LeaderboardsTranslations.PlayerPhotoTooltip)]
+        [NestedYG(nameof(advanced))]
 #endif
         public PlayerPhoto playerPhoto = PlayerPhoto.Small;
 #if UNITY_EDITOR
-        [NestedYG(nameof(advanced)), Tooltip(LeaderboardsTranslations.IsHiddenPlayerPhotoTooltip)]
+        [NestedYG(nameof(advanced))]
 #endif
         public Sprite isHiddenPlayerPhoto;
 #if UNITY_EDITOR
-        [NestedYG(nameof(advanced)), Tooltip(LeaderboardsTranslations.TimeTypeConvertTooltip)]
+        [NestedYG(nameof(advanced))]
 #endif
         public bool timeTypeConvert;
 #if UNITY_EDITOR
-        [NestedYG("timeTypeConvert"), Range(0, 3), Tooltip(LeaderboardsTranslations.DecimalSizeTooltip)]
+        [NestedYG("timeTypeConvert"), Range(0, 3)]
 #endif
         public int decimalSize = 1;
 
@@ -77,25 +54,25 @@ namespace YG
 
         private LBPlayerDataYG[] players = new LBPlayerDataYG[0];
 
-        private void OnEnable()
+        private void OnEnable ()
         {
             YG2.onGetLeaderboard += OnUpdateLB;
 
             if (updateLBMethod == UpdateLBMethod.OnEnable)
                 UpdateLB();
         }
-        private void OnDisable()
+        private void OnDisable ()
         {
             YG2.onGetLeaderboard -= OnUpdateLB;
         }
 
-        private void Start()
+        private void Start ()
         {
             if (updateLBMethod == UpdateLBMethod.Start)
                 UpdateLB();
         }
 
-        private void OnUpdateLB(LBData lbData)
+        private void OnUpdateLB (LBData lbData)
         {
             if (lbData.technoName != nameLB)
                 return;
@@ -134,7 +111,7 @@ namespace YG
                     players[0] = playerObj.GetComponent<LBPlayerDataYG>();
                     players[0].data.name = noData;
                     players[0].data.photoUrl = null;
-                    players[0].data.rank = null;
+                    players[0].data.rank = default;
                     players[0].data.score = null;
                     players[0].data.inTop = false;
                     players[0].data.currentPlayer = false;
@@ -189,7 +166,7 @@ namespace YG
             onUpdateData?.Invoke();
         }
 
-        private void DestroyLBList()
+        private void DestroyLBList ()
         {
             int childCount = rootSpawnPlayersData.childCount;
             for (int i = childCount - 1; i >= 0; i--)
@@ -198,7 +175,7 @@ namespace YG
             }
         }
 
-        private void SpawnPlayersList(LBData lb)
+        private void SpawnPlayersList (LBData lb)
         {
             players = new LBPlayerDataYG[lb.players.Length];
 
@@ -211,7 +188,7 @@ namespace YG
                 int rank = lb.players[i].rank;
 
                 players[i].data.name = LBMethods.AnonymousName(lb.players[i].name);
-                players[i].data.rank = rank.ToString();
+                players[i].data.rank = rank;
 
                 if (rank <= quantityTop)
                 {
@@ -257,7 +234,7 @@ namespace YG
             }
         }
 
-        public void UpdateLB()
+        public void UpdateLB ()
         {
             string photoSize = "nonePhoto";
 
@@ -277,14 +254,13 @@ namespace YG
             YG2.GetLeaderboard(nameLB, quantityTop, quantityAround, photoSize);
         }
 
-        public void SetLeaderboard(int score) => YG2.SetLeaderboard(nameLB, score);
+        public void SetLeaderboard (int score) => YG2.SetLeaderboard(nameLB, score);
 
-        public void SetLBTimeConvert(float score) => YG2.SetLBTimeConvert(nameLB, score);
+        public void SetLBTimeConvert (float score) => YG2.SetLBTimeConvert(nameLB, score);
 
-        public string TimeTypeConvert(int score)
+        public string TimeTypeConvert (int score)
         {
             return LBMethods.TimeTypeConvertStatic(score, decimalSize);
         }
     }
 }
-

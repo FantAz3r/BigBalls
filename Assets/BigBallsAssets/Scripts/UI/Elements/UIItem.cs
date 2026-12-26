@@ -11,6 +11,7 @@ public class UIItem : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDragHa
 {
     [SerializeField] private RectTransform _selfRectTransform;
     [SerializeField] private int _sortingIndex;
+    [SerializeField] private Image _upgradeArrow;
     [field: SerializeField] public CanvasGroup CanvasGroup { get; private set; }
     [field: SerializeField] public Image SlotImag { get; private set; }
     [field: SerializeField] public TMP_Text ItemLevelText { get; private set; }
@@ -79,7 +80,7 @@ public class UIItem : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDragHa
         Model.Upgraded += Render;
         Model.Changed += Render;
 
-        Debug.Log("Render");
+        _upgradeArrow.SetActive(Model.ItemEXP >= Model.EXPForNextLevel);
         SlotImag.sprite = Model.Config.Icon;
         ItemLevelText.text = $"{TextLocalizator.LVL} {Model.NoneGameLevel}";
     }

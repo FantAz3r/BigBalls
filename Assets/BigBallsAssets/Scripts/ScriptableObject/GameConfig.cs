@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Assets.BigBallsAssets.Scripts.Data.Settings;
 using Assets.BigBallsAssets.Scripts.ScriptableObject.Datas;
 using AYellowpaper.SerializedCollections;
+using BigBalls.Services;
 using UnityEngine;
 using UnityEngine.Audio;
 
@@ -50,8 +51,7 @@ public class GameConfig : ScriptableObject
     public float TemporaryX3DurationSeconds = 20 * 60;
 
     [Header("RewardID")]
-    public string DailyRefreshID;
-    public string TemporaryX3AdvId = "temp_x3_20min";
+    public SerializedDictionary<AdvId, int> ADVCooldowns = new();
 
     [field: SerializeField]
     public CardSelectorSettings CardSelectorSettings { get; private set; }

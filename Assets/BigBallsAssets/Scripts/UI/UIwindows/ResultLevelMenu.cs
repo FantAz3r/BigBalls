@@ -149,7 +149,10 @@ namespace BigBalls.UI
         protected void RefreshStats ()
         {
             if (_damage)
-                _damage.text = ((int) DamageCalculator.GetDamage()).ToString();
+            {
+                float damage =DamageCalculator.GetDamage();
+                _damage.text = ((int)damage).ToString();
+            }
 
             if (_kills)
                 _kills.text = (EnemyFactory.DiedCount - EnemyFactory.SuisidedCount).ToString();

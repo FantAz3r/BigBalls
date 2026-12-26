@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using BigBalls.GameplayObjects;
 using BigBalls.Services;
@@ -13,9 +14,9 @@ public sealed class DotTicker
         _damageService = damageService;
     }
 
-    public IEnumerator Run (DebuffHandle handle)
+    public IEnumerator Run (DebuffHandle handle, Action<DebuffHandle, bool> onComplete)
     {
-        while (handle.HasContributions && !handle.Cancelled)
+        while (handle.HasContributions && !handle.Cancelled && !handle.Finished)
         {
             if (handle.Entity == null || IsEntityAlive(handle.Entity) == false)
                 break;
@@ -25,7 +26,7 @@ public sealed class DotTicker
             yield return null;
         }
 
-        handle.Cancel();
+        onComplete?.Invoke(handle, false);
     }
 
     private void TickAll (DebuffHandle handle, float dt)
@@ -41,7 +42,7 @@ public sealed class DotTicker
             {
                 c.TickAccumulator -= DamageTickInterval;
                 _damageService.ApplyDamage(handle.Entity, c.Dps, c.Color);
-                c.AccumulatedDamage += c.Dps;
+                c.AccumulatedDamage += c.Dps * DamageTickInterval;
 
                 if (c.Remaining <= 0f)
                 {

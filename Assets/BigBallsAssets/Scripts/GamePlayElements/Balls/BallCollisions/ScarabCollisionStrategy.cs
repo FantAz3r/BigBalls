@@ -5,7 +5,11 @@ public class ScarabCollisionStrategy : ICollisionStrategy
 {
     public bool HandleCollision (Ball ball, Collision collision)
     {
-        ball.EventHandler.Reflect(ball);
+        if(collision.gameObject.TryGetComponent<Wall>(out _))
+        {
+            ball.EventHandler.Reflect(ball);
+        }
+
         return false;
     }
 

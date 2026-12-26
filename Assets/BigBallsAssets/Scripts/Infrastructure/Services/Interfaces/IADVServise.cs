@@ -2,10 +2,10 @@ using System;
 
 namespace BigBalls.Services
 {
-    public interface IADVServise : IService
+    public interface IADVServise
     {
-        void TryShowRewardADV(string rewardID, Action callback);
-        bool CanShowRewardADV(string rewardID);
-        void TryShowInterstitialADV(string nextLevel);
+        bool CanShowRewardADV (AdvId rewardID);
+        void TryShowRewardADV (AdvId rewardID, Action callback);
+        void TryShowInterstitialADV (string nextLevel);
     }
 }

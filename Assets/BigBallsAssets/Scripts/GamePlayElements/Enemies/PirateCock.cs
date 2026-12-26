@@ -16,47 +16,40 @@ public class PirateCock : Enemy
     [SerializeField] private float _throwRange = 4f;
     [SerializeField] private float _healDuration = 1f;
     [SerializeField] private Transform _handTransform;
+    [SerializeField] private float _healRadius = 2f;
 
     private IPoolService _poolService;
     private ICoroutineRunner _coroutineRunner;
     private IDamageService _damageService;
+    private ISpatialService _spatialService;
+
     private Stat _healStat;
     private Stat _attackSpeed;
-    private WaitForSeconds _attackDelay;
     private Coroutine _attackRoutine;
     private bool _canAttack = true;
     private FoodProjectile _currentProjectile;
     private Enemy _currentTarget;
-
-    private void OnEnable ()
-    {
-        if (_attackSpeed != null)
-            _attackSpeed.ValueChanged += OnAttackSpeedChange;
-    }
 
     private void OnDisable ()
     {
         if (_attackRoutine != null)
             _coroutineRunner.StopCoroutine(_attackRoutine);
 
-        if (_attackSpeed != null)
-            _attackSpeed.ValueChanged -= OnAttackSpeedChange;
     }
 
     [Inject]
-    public void Construct (IPoolService poolService, ICoroutineRunner coroutineRunner, IDamageService damageService)
+    public void Construct (IPoolService poolService, ICoroutineRunner coroutineRunner, IDamageService damageService, ISpatialService spatialService)
     {
         _poolService = poolService;
         _coroutineRunner = coroutineRunner;
-        _damageService = damageService; 
+        _damageService = damageService;
+        _spatialService = spatialService;
     }
 
     protected override void ChildInit ()
     {
         _healStat = StatHolder[StatType.Damage];
         _attackSpeed = StatHolder[StatType.AttackSpeed];
-        _attackSpeed.ValueChanged += OnAttackSpeedChange;
-        OnAttackSpeedChange(_attackSpeed);
 
         _attackRoutine = _coroutineRunner.StartCoroutine(AttackRoutine());
     }
@@ -78,7 +71,7 @@ public class PirateCock : Enemy
 
             while (elapsed < attackCooldown)
             {
-                if (enemy == null || !enemy.gameObject.activeInHierarchy)
+                if (enemy == null || enemy.gameObject.activeInHierarchy == false || enemy.transform == null)
                 {
                     enemy = null;
                     break;
@@ -90,13 +83,12 @@ public class PirateCock : Enemy
                 yield return null;
             }
 
-            if (enemy == null || !enemy.gameObject.activeInHierarchy)
+            if (enemy == null || !enemy.gameObject.activeInHierarchy || enemy.transform == null)
                 continue;
 
             Reload(enemy);
         }
     }
-
 
     private void RotateToTarget (Transform targetTransform)
     {
@@ -139,8 +131,7 @@ public class PirateCock : Enemy
            .SetEase(Ease.Linear)
            .OnComplete(() =>
            {
-               _damageService.ApplyHeal(_currentTarget, _healStat.CurrentValue, Color.green);
-               _currentTarget.EffectViewer.EnableEffect(EffectType.Heal, _healDuration);
+               HealEnemiesInRadius(_currentTarget.Transform.position);
                OnProjectileReturn(_currentProjectile);
            });
     }
@@ -150,30 +141,33 @@ public class PirateCock : Enemy
         _poolService.Release(projectile);
     }
 
-    private void OnAttackSpeedChange (IReadonlyStat stat)
+    private void HealEnemiesInRadius (Vector3 center)
     {
-        _attackDelay = new WaitForSeconds(1 / stat.CurrentValue);
+        float healValue = _healStat.CurrentValue;
+
+        foreach (IEntity entity in _spatialService.GetEntitiesInRadius(center, _healRadius))
+        {
+            if (entity is not Enemy enemy || enemy == this)
+                continue;
+
+            _damageService.ApplyHeal(enemy, healValue, Color.green);
+            enemy.EffectViewer.EnableEffect(EffectType.Heal, _healDuration);
+        }
     }
 
     private Enemy GetTargetPoint ()
     {
         List<Enemy> enemies = new List<Enemy>();
-        Collider[] hitColliders = Physics.OverlapSphere(transform.position, _throwRange);
 
-        foreach (var hit in hitColliders)
+        foreach (IEntity entity in _spatialService.GetEntitiesInRadius(transform.position, _throwRange))
         {
-            if (hit.TryGetComponent(out Enemy entity))
-            {
-                if (entity == this)
-                    continue;
-
-                enemies.Add(entity);
-            }
+            if (entity is Enemy enemy && enemy != this)
+                enemies.Add(enemy);
         }
 
         if (enemies.Count == 0)
             return this;
 
-        return enemies[Random.Range(0, enemies.Count - 1)];
+        return enemies[Random.Range(0, enemies.Count)];
     }
 }
