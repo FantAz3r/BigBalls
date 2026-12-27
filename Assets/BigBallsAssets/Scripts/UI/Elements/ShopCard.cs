@@ -13,14 +13,17 @@ public class ShopCard : MonoBehaviour
 {
     [SerializeField] private Image _image;
     [SerializeField] private Image _slotImage;
-    [SerializeField] private SerializedDictionary<Rarity, Sprite> _sprites = new SerializedDictionary<Rarity, Sprite>();
+    [SerializeField] private Image _glow;
+
+    [SerializeField] private SerializedDictionary<Rarity, Color> _rarityColors = new SerializedDictionary<Rarity, Color>();
+    [SerializeField] private float _glowAlpha = 0.6f;
+
     [SerializeField] private TMP_Text _nameText;
     [SerializeField] private TMP_Text _buyText;
     [SerializeField] private TMP_Text _levelText;
     [SerializeField] private TMP_Text _description;
     [SerializeField] private TMP_Text _price;
     [SerializeField] private Button _buyButton;
-    [SerializeField] private RectTransform _arrow;
     [SerializeField] private RectTransform _statsParent;
 
     [Header("panels & states ")]
@@ -50,28 +53,28 @@ public class ShopCard : MonoBehaviour
     private Action<ShopOffer, ShopCard> _equipmentAction;
 
     [Inject]
-    public void Construct (IPoolService poolService, IResourceLoader resourceLoader, GlobalWallet globalWallet)
+    public void Construct(IPoolService poolService, IResourceLoader resourceLoader, GlobalWallet globalWallet)
     {
         _poolService = poolService;
         _globalWallet = globalWallet;
         _statTextHolderPrefab = resourceLoader.Load<StatTextHolder>();
     }
 
-    private void OnEnable ()
+    private void OnEnable()
     {
         _buyButton.onClick.AddListener(OnClick);
         if (_globalWallet != null)
             _globalWallet.OnValueChange += UpdatePriceColor;
     }
 
-    private void OnDisable ()
+    private void OnDisable()
     {
         _buyButton.onClick.RemoveListener(OnClick);
         if (_globalWallet != null)
             _globalWallet.OnValueChange -= UpdatePriceColor;
     }
 
-    public void Render (ICardModel card, Action<ICardModel, ShopCard> action)
+    public void Render(ICardModel card, Action<ICardModel, ShopCard> action)
     {
         ResetState();
         _card = card;
@@ -89,7 +92,7 @@ public class ShopCard : MonoBehaviour
             MarkAsBought();
     }
 
-    public void Render (ShopOffer offer, Action<ShopOffer, ShopCard> action)
+    public void Render(ShopOffer offer, Action<ShopOffer, ShopCard> action)
     {
         ResetState();
         _offer = offer;
@@ -105,7 +108,7 @@ public class ShopCard : MonoBehaviour
             MarkAsBought();
     }
 
-    public void OnPurchaseComplete (ICardModel card)
+    public void OnPurchaseComplete(ICardModel card)
     {
         if (card is not ArtefactModel)
         {
@@ -123,7 +126,7 @@ public class ShopCard : MonoBehaviour
             MarkAsBought();
     }
 
-    public void ResetState ()
+    public void ResetState()
     {
         _card = null;
         _offer = null;
@@ -145,7 +148,7 @@ public class ShopCard : MonoBehaviour
         ResrtStats();
     }
 
-    public Tween PlayAppear (float delay = 0f)
+    public Tween PlayAppear(float delay = 0f)
     {
         _appearTween?.Kill();
 
@@ -168,18 +171,16 @@ public class ShopCard : MonoBehaviour
         return seq;
     }
 
-    public void KillAppear ()
+    public void KillAppear()
     {
         _appearTween?.Kill();
         _appearTween = null;
     }
 
-    private void RenderCardData (ICardModel card)
+    private void RenderCardData(ICardModel card)
     {
         transform.localScale = Vector3.one;
 
-        if (_slotImage)
-            _slotImage.sprite = _sprites[card.Config.Rarity];
         if (_image)
             _image.sprite = card.Config.Icon;
         if (_levelText)
@@ -188,19 +189,33 @@ public class ShopCard : MonoBehaviour
             _description.text = card.Description;
         if (_nameText)
             _nameText.text = card.Name;
+
+        ApplyRarityGlow(card.Config.Rarity);
     }
 
-    private void RenderPrice (float price)
+    private void ApplyRarityGlow(Rarity rarity)
+    {
+        if (_glow == null || _rarityColors == null)
+            return;
+
+        if (!_rarityColors.TryGetValue(rarity, out var color))
+            return;
+
+        color.a = _glowAlpha;
+        _glow.color = color;
+    }
+
+    private void RenderPrice(float price)
     {
         if (!_price)
             return;
 
         _price.Enable();
-        _price.text = $"{(int) price}$";
+        _price.text = $"{(int)price}$";
         UpdatePriceColor();
     }
 
-    private void RenderExp (float current, float max)
+    private void RenderExp(float current, float max)
     {
         if (!_expSlider || !_expText)
             return;
@@ -210,7 +225,7 @@ public class ShopCard : MonoBehaviour
         _expText.text = $"{current}/{max}";
     }
 
-    private void RenderAmount (int amount)
+    private void RenderAmount(int amount)
     {
         if (!_amountText)
             return;
@@ -219,7 +234,7 @@ public class ShopCard : MonoBehaviour
         _amountText.text = $"x{amount}";
     }
 
-    private void RenderStats (ICardModel card)
+    private void RenderStats(ICardModel card)
     {
         if (!_statsParent)
             return;
@@ -234,7 +249,7 @@ public class ShopCard : MonoBehaviour
         }
     }
 
-    private void ResrtStats ()
+    private void ResrtStats()
     {
         foreach (var holder in _statTextHolders)
         {
@@ -245,17 +260,16 @@ public class ShopCard : MonoBehaviour
         _statTextHolders.Clear();
     }
 
-    private void MarkAsBought ()
+    private void MarkAsBought()
     {
         if (_buyButton)
             _buyButton.interactable = false;
 
         _buyedPanel?.Enable();
-        _arrow?.Disable();
         _isPurchased = true;
     }
 
-    private void OnClick ()
+    private void OnClick()
     {
         if (_isPurchased)
             return;
@@ -266,7 +280,7 @@ public class ShopCard : MonoBehaviour
             _artefactAction?.Invoke(_card, this);
     }
 
-    private void UpdatePriceColor ()
+    private void UpdatePriceColor()
     {
         if (_price == null || _globalWallet == null)
             return;
@@ -276,15 +290,14 @@ public class ShopCard : MonoBehaviour
             return;
 
         _price.color = _globalWallet.Coins >= price ? Color.white : Color.red;
-        _arrow?.SetActive(_globalWallet.Coins >= price);
     }
 
-    private int GetCurrentPrice ()
+    private int GetCurrentPrice()
     {
         if (_offer != null)
             return _offer.Price;
         if (_card != null)
-            return (int) _card.Price;
+            return (int)_card.Price;
         return 0;
     }
 }

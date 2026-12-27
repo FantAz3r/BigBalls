@@ -1,12 +1,12 @@
+using DG.Tweening;
 using System;
 using System.Collections.Generic;
-using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using VContainer;
 
-[RequireComponent(typeof(Image), typeof(CanvasGroup))]
+[RequireComponent(typeof(Image), typeof(CanvasGroup), typeof(Button))]
 public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
     [SerializeField] private bool _useSound = true;
@@ -15,6 +15,7 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     [SerializeField] private ButtonStateSettings _pressed;
     [SerializeField] private ButtonStateSettings _disabled;
 
+    private Button _button;
     private Image _targetImage;
     private CanvasGroup _canvasGroup;
     private RectTransform _rectTransform;
@@ -63,7 +64,7 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         public bool UseFade;
         public float TargetAlpha;
 
-        public CachedSettings (ButtonStateSettings settings)
+        public CachedSettings(ButtonStateSettings settings)
         {
             Sprite = settings.Sprite;
             Color = settings.Color;
@@ -93,7 +94,7 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             TargetAlpha = alpha;
         }
 
-        public bool IsEqual (ButtonStateSettings settings)
+        public bool IsEqual(ButtonStateSettings settings)
         {
             if (settings == null)
                 return false;
@@ -147,7 +148,7 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             return true;
         }
 
-        public void Update (ButtonStateSettings settings)
+        public void Update(ButtonStateSettings settings)
         {
             Sprite = settings.Sprite;
             Color = settings.Color;
@@ -179,9 +180,10 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     }
 
     [Inject]
-    public void Construct (SoundSpawner soundSpawner)
+    public void Construct(SoundSpawner soundSpawner)
     {
         _soundSpawner = soundSpawner;
+        _button = GetComponent<Button>();
         _targetImage = GetComponent<Image>();
         _canvasGroup = GetComponent<CanvasGroup>();
         _rectTransform = GetComponent<RectTransform>();
@@ -191,18 +193,18 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         _originColor = _targetImage.color;
     }
 
-    private void Start ()
+    private void Start()
     {
         InitializeAnimations();
         _isInitialized = true;
     }
 
-    private void OnValidate ()
+    private void OnValidate()
     {
         _dirty = true;
     }
 
-    private void Update ()
+    private void Update()
     {
         if (!Application.isPlaying || !_isInitialized)
             return;
@@ -220,7 +222,7 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         CheckAndUpdateAnimations();
     }
 
-    private bool HasAnyChanged ()
+    private bool HasAnyChanged()
     {
         return !_cachedNormal.IsEqual(_normal)
             || !_cachedHighlighted.IsEqual(_highlighted)
@@ -228,19 +230,27 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             || !_cachedDisabled.IsEqual(_disabled);
     }
 
-    private void OnEnable ()
+    private void OnEnable()
     {
         _isPointerOver = false;
-        TrySetState(ResolveBaseState(), instant: true);
+
+        if (_button.interactable == false)
+        {
+            TrySetState(ButtonState.Disabled, instant: true);
+        }
+        else
+        {
+            TrySetState(ResolveBaseState(), instant: true);
+        }
     }
 
-    private void OnDisable ()
+    private void OnDisable()
     {
         _isPointerOver = false;
         TrySetState(ButtonState.Normal, instant: true);
     }
 
-    private void OnDestroy ()
+    private void OnDestroy()
     {
         KillTwinsMap(_stateToNormal);
         KillTwinsMap(_stateToHighlighted);
@@ -253,7 +263,7 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         _stateToDisabled?.Clear();
     }
 
-    public void OnPointerEnter (PointerEventData eventData)
+    public void OnPointerEnter(PointerEventData eventData)
     {
         _isPointerOver = true;
 
@@ -269,7 +279,7 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             _soundSpawner.Spawn(SoundType.ButtonSelected);
     }
 
-    public void OnPointerExit (PointerEventData eventData)
+    public void OnPointerExit(PointerEventData eventData)
     {
         _isPointerOver = false;
 
@@ -281,7 +291,7 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         TrySetState(ButtonState.Normal);
     }
 
-    public void OnPointerClick (PointerEventData eventData)
+    public void OnPointerClick(PointerEventData eventData)
     {
         if (!IsInteractable())
         {
@@ -295,7 +305,7 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             _soundSpawner.Spawn(SoundType.ButtonClick);
     }
 
-    private void InitializeAnimations ()
+    private void InitializeAnimations()
     {
         _stateToNormal = ConstructTweenMap(ButtonState.Normal);
         _stateToHighlighted = ConstructTweenMap(ButtonState.Highlighted);
@@ -310,7 +320,7 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         _cachedDisabled = new CachedSettings(_disabled);
     }
 
-    private void CheckAndUpdateAnimations ()
+    private void CheckAndUpdateAnimations()
     {
         bool needUpdate = false;
         ButtonState changedState = ButtonState.None;
@@ -356,7 +366,7 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         }
     }
 
-    private bool UpdateCachedSettings (ButtonState state)
+    private bool UpdateCachedSettings(ButtonState state)
     {
         ButtonStateSettings to = GetSettingsFor(state);
         CachedSettings cachedSettings = GetCachedSettingsFor(state);
@@ -376,7 +386,7 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         return true;
     }
 
-    private void RebuildAnimation (ButtonState from, ButtonState to)
+    private void RebuildAnimation(ButtonState from, ButtonState to)
     {
         Dictionary<ButtonState, Tween> map = to switch
         {
@@ -401,7 +411,7 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         map[from] = tween;
     }
 
-    private void TrySetState (ButtonState newState, bool instant = false)
+    private void TrySetState(ButtonState newState, bool instant = false)
     {
         if (newState == _currentState)
             return;
@@ -416,7 +426,7 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         SetState(newState, instant);
     }
 
-    private void SetState (ButtonState newState, bool instant = false)
+    private void SetState(ButtonState newState, bool instant = false)
     {
         Tween currentAnimation = GetStateAnimation(_currentState);
 
@@ -436,7 +446,7 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             currentAnimation.Complete(withCallbacks: true);
     }
 
-    private Dictionary<ButtonState, Tween> ConstructTweenMap (ButtonState state, Action onComplete = null)
+    private Dictionary<ButtonState, Tween> ConstructTweenMap(ButtonState state, Action onComplete = null)
     {
         Dictionary<ButtonState, Tween> map = new(8);
         ButtonStateSettings targetSettings = GetSettingsFor(state);
@@ -450,7 +460,7 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         return map;
     }
 
-    private Tween ConstructTween (ButtonStateSettings from, ButtonStateSettings to, Action onComplete = null)
+    private Tween ConstructTween(ButtonStateSettings from, ButtonStateSettings to, Action onComplete = null)
     {
         Sequence sequence = DOTween.Sequence();
 
@@ -519,7 +529,7 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         return sequence;
     }
 
-    private void KillTwinsMap (Dictionary<ButtonState, Tween> map)
+    private void KillTwinsMap(Dictionary<ButtonState, Tween> map)
     {
         if (map == null)
         {
@@ -532,12 +542,12 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         }
     }
 
-    private void OnPressedComplete ()
+    private void OnPressedComplete()
     {
         TrySetState(ResolveBaseState());
     }
 
-    private ButtonState ResolveBaseState ()
+    private ButtonState ResolveBaseState()
     {
         if (!IsInteractable())
             return ButtonState.Disabled;
@@ -545,7 +555,7 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         return _isPointerOver ? ButtonState.Highlighted : ButtonState.Normal;
     }
 
-    private bool IsInteractable ()
+    private bool IsInteractable()
     {
         Selectable selectable = GetComponent<Selectable>();
         if (selectable != null && !selectable.interactable)
@@ -557,7 +567,7 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         return true;
     }
 
-    private Tween GetStateAnimation (ButtonState state)
+    private Tween GetStateAnimation(ButtonState state)
     {
         return state switch
         {
@@ -569,7 +579,7 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         };
     }
 
-    private ButtonStateSettings GetSettingsFor (ButtonState state)
+    private ButtonStateSettings GetSettingsFor(ButtonState state)
     {
         return state switch
         {
@@ -581,7 +591,7 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         };
     }
 
-    private CachedSettings GetCachedSettingsFor (ButtonState state)
+    private CachedSettings GetCachedSettingsFor(ButtonState state)
     {
         return state switch
         {
@@ -593,7 +603,7 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         };
     }
 
-    public void RefreshAnimations ()
+    public void RefreshAnimations()
     {
         if (!_isInitialized)
             return;
@@ -601,7 +611,7 @@ public class ButtonAnimator : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         CheckAndUpdateAnimations();
     }
 
-    public void RefreshState ()
+    public void RefreshState()
     {
         if (!_isInitialized)
             return;
