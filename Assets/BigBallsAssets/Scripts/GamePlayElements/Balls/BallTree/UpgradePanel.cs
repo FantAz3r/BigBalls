@@ -1,8 +1,8 @@
-﻿using BigBalls.GameplayObjects;
+﻿using System;
+using System.Collections.Generic;
+using BigBalls.GameplayObjects;
 using BigBalls.Localization;
 using BigBalls.Services;
-using System;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -34,19 +34,18 @@ public class UpgradePanel : MonoBehaviour
     public event Action Upgraded;
     public event Action UpgradeFailed;
 
-    private void Start() => gameObject.SetActive(false);
+    private void Start () => gameObject.SetActive(false);
 
-    private void OnDestroy()
+    private void OnDestroy ()
     {
         _upgradeButton.Clicked -= Upgrade;
 
         if (_cardModel != null)
             _cardModel.Upgraded -= View;
-
     }
 
     [Inject]
-    public void Construct(
+    public void Construct (
         SoundSpawner soundSpawner,
         IBallUnlockService ballUnlockService,
         IPoolService poolService)
@@ -56,9 +55,9 @@ public class UpgradePanel : MonoBehaviour
         _poolService = poolService;
     }
 
-    public void Init(StatTextHolder statTextHolder) => _statTextHolder = statTextHolder;
+    public void Init (StatTextHolder statTextHolder) => _statTextHolder = statTextHolder;
 
-    public void SetNode(BallTreeNodeUI ballTreeNodeUI)
+    public void SetNode (BallTreeNodeUI ballTreeNodeUI)
     {
         _node = ballTreeNodeUI;
         _cardModel = ballTreeNodeUI.BallModel;
@@ -79,7 +78,7 @@ public class UpgradePanel : MonoBehaviour
         View(_cardModel);
     }
 
-    public void View(ICardModel useles)
+    public void View (ICardModel useles)
     {
         if (useles is not BallModel ballModel)
             return;
@@ -88,22 +87,19 @@ public class UpgradePanel : MonoBehaviour
 
         bool isOpen = _cardModel.IsOpen;
         bool canUnlock = _ballUnlockService.CanUnlock(ballModel);
-        bool showSlider = _cardModel.NoneGameLevel < _cardModel.MaxNoneGameLevel && isOpen;
 
         _image.sprite = _cardModel.Config.Icon;
         _image.color = Color.white;
         _descriptionText.text = _cardModel.Description;
-        _level.text = _cardModel.Level.ToString();
+        _level.text = $"{TextLocalizator.LVL}.{_cardModel.Level}";
         _nameText.text = _cardModel.Name;
 
-        string expText = $"{TextLocalizator.Damage}: {(int)_cardModel.ItemEXP} / {(int)_cardModel.EXPForNextLevel:0}";
-
-        if (_expSlider)
-            _expSlider.Render(_cardModel.ItemEXP, _cardModel.EXPForNextLevel, showSlider, expText);
+        string expText = $"{TextLocalizator.Damage}: {(int) _cardModel.ItemEXP} / {(int) _cardModel.EXPForNextLevel:0}";
+        _expSlider?.View(_cardModel, expText);
 
         if (isOpen)
         {
-            _updateText.text = TextLocalizator.Upgrade; 
+            _updateText.text = TextLocalizator.Upgrade;
             RenderStats(_cardModel, isOpen);
         }
         else
@@ -124,7 +120,7 @@ public class UpgradePanel : MonoBehaviour
         Upgraded?.Invoke();
     }
 
-    private void RenderLocked()
+    private void RenderLocked ()
     {
         _image.color = Color.black;
         _nameText.text = None;
@@ -136,7 +132,7 @@ public class UpgradePanel : MonoBehaviour
         _updateText.text = TextLocalizator.Locked;
     }
 
-    private void RenderStats(BallModel ball, bool showNextLevel)
+    private void RenderStats (BallModel ball, bool showNextLevel)
     {
         _statsParent.Enable();
 
@@ -144,16 +140,16 @@ public class UpgradePanel : MonoBehaviour
             InitStatTextHolder(item, showNextLevel);
     }
 
-    private void InitStatTextHolder(ItemStat stat, bool showNextLevel)
+    private void InitStatTextHolder (ItemStat stat, bool showNextLevel)
     {
         StatTextHolder statTextHolder = _poolService.Get(_statTextHolder, _statsParent);
         statTextHolder.RenderText(stat, showNextLevel);
         _statTextHolders.Add(statTextHolder);
     }
 
-    private void ClearStats() => Tools.ClearCollection(_statTextHolders);
+    private void ClearStats () => Tools.ClearCollection(_statTextHolders);
 
-    private void Upgrade()
+    private void Upgrade ()
     {
         if (_node.BallModel.IsOpen)
         {

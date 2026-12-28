@@ -777,9 +777,9 @@ namespace BigBalls.Localization
 
         private static readonly Dictionary<string, string> MaxLevelDict = new Dictionary<string, string>
         {
-            { Russian, "Макс. Уровень" },
-            { English, "Max Level" },
-            { Turkish, "Maks Seviye" },
+            { Russian, "Макс" },
+            { English, "Max" },
+            { Turkish, "Maks" },
         };
 
         private static readonly Dictionary<string, string> ShopDict = new Dictionary<string, string>

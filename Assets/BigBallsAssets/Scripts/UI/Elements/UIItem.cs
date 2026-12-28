@@ -80,7 +80,7 @@ public class UIItem : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDragHa
         Model.Upgraded += Render;
         Model.Changed += Render;
 
-        _upgradeArrow.SetActive(Model.ItemEXP >= Model.EXPForNextLevel);
+        _upgradeArrow.SetActive(Model.ItemEXP >= Model.EXPForNextLevel && Model.NoneGameLevel < Model.MaxNoneGameLevel);
         SlotImag.sprite = Model.Config.Icon;
         ItemLevelText.text = $"{TextLocalizator.LVL} {Model.NoneGameLevel}";
     }

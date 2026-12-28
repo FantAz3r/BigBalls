@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using BigBalls.Localization;
 using BigBalls.Services;
 using TMPro;
 using UnityEngine;
@@ -58,16 +59,12 @@ public class InventoryStatsView : MonoBehaviour
         _upgradeButton.SetActive(isMaxLevel == false);
         _maxLevelText.SetActive(isMaxLevel);
 
-        _expSlider.Render(
-            _cardModel.ItemEXP,
-            _cardModel.EXPForNextLevel,
-            _cardModel.IsOpen,
-            $"{_cardModel.ItemEXP}/{_cardModel.EXPForNextLevel}");
+        _expSlider.View(_cardModel);
 
         _image.sprite = _cardModel.Config.Icon;
         _nameText.text = _cardModel.Name;
         _descriptionText.text = _cardModel.Description;
-        _level.text = _cardModel.Level.ToString();
+        _level.text = $"{TextLocalizator.LVL}.{_cardModel.Level}";
 
         RenderStats(card);
     }

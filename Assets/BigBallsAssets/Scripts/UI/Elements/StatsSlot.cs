@@ -10,6 +10,7 @@ public class StatsSlot : MonoBehaviour
     [SerializeField] private Image _slotImage;
     [SerializeField] private TMP_Text _level;
     [SerializeField] private TMP_Text _unlockLevel;
+    [SerializeField] private Image _lock;
     [SerializeField] private SerializedDictionary<Rarity, Sprite> _sprites = new();
     [SerializeField] private Color _lockedColor = Color.black;
 
@@ -18,14 +19,11 @@ public class StatsSlot : MonoBehaviour
         _image.sprite = cardModel.Config.Icon;
         _slotImage.sprite = _sprites[cardModel.Config.Rarity];
         _image.color = unlocked ? Color.white : _lockedColor;
-        _level.SetActive(unlocked);
+        _level.Disable();
         _unlockLevel.SetActive(unlocked == false);
+        _lock.SetActive(unlocked == false);
 
-        if (unlocked)
-        {
-            _level.text = $"{TextLocalizator.LVL}.{cardModel.NoneGameLevel + itemModel.NoneGameLevel}";
-        }
-        else
+        if (unlocked == false)
         {
             _unlockLevel.text = $"{TextLocalizator.LVL}.{unlockLevel}";
         }

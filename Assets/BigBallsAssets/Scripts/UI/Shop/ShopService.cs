@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BigBalls.Services;
+using BigBalls.StaticData;
 using UnityEngine;
 
 public class ShopService : IShopService
@@ -80,20 +81,30 @@ public class ShopService : IShopService
 
         var allCards = new List<ICardModel>();
         var seenIds = new HashSet<int>();
-
         var seen = new HashSet<(Type, int)>();
 
-        void TryAdd(ICardModel card)
+        // Вспомогательная функция для добавления карты с проверками
+        void TryAdd (ICardModel card)
         {
             if (card == null)
+                return;
+
+            if (!seenIds.Add(card.ID))
                 return;
 
             if (!seen.Add((card.GetType(), card.ID)))
                 return;
 
+            if (IsMaxLevel(card))
+                return;
+
+            if (HasEnoughExpForMax(card))
+                return;
+
             allCards.Add(card);
         }
 
+        // Заполняем список карт
         foreach (var pair in _weapons.AllModels)
         {
             if (pair.Key == ItemType.Base)
@@ -250,6 +261,32 @@ public class ShopService : IShopService
         }
 
         model = null;
+        return false;
+    }
+
+    private bool IsMaxLevel (ICardModel card)
+    {
+        return card.NoneGameLevel >= card.MaxNoneGameLevel;
+    }
+
+    private bool HasEnoughExpForMax (ICardModel card)
+    {
+        if (card is ItemModel item)
+        {
+            if (item.NoneGameLevel >= item.MaxNoneGameLevel)
+                return true;
+
+            float totalExpNeeded = 0;
+            int currentLevel = item.NoneGameLevel;
+            int maxLevel = item.MaxNoneGameLevel;
+
+            for (int lvl = currentLevel + 1; lvl <= maxLevel; lvl++)
+            {
+                totalExpNeeded += item.GetUpgradePrice(lvl);
+            }
+
+            return item.ItemEXP >= totalExpNeeded;
+        }
         return false;
     }
 }

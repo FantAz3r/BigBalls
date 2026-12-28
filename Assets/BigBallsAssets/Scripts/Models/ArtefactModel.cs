@@ -26,7 +26,7 @@ public class ArtefactModel : ItemModel
 
     protected override List<ItemStat> GetStats() => ArtefactConfig.GetEffectStats(Level);
 
-    protected override float GetUpgradePrice (int level)
+    public override float GetUpgradePrice (int level)
     {
         if (level <= 0)
             return 0f;

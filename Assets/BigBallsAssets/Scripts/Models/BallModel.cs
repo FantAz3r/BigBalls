@@ -33,7 +33,7 @@ public class BallModel : ItemModel
 
     protected override List<ItemStat> GetStats() => BallConfig.GetEffectStats(Level);
 
-    protected override float GetUpgradePrice (int level)
+    public override float GetUpgradePrice (int level)
     {
         if (level <= 0)
             return 0f;

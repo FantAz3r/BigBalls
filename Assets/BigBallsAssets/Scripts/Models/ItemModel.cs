@@ -95,7 +95,7 @@ namespace BigBalls.StaticData
             return 0;
         }
 
-        protected virtual float GetUpgradePrice (int level)
+        public virtual float GetUpgradePrice (int level)
         {
             if (level <= 0)
                 return 0;

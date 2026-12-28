@@ -29,6 +29,33 @@ public class ExpSlider : MonoBehaviour
         _punchTween?.Kill();
     }
 
+    public void View (ICardModel card, string customText = null)
+    {
+        if (card == null)
+        {
+            Reset();
+            return;
+        }
+
+        bool isMaxLevel = card.NoneGameLevel >= card.MaxNoneGameLevel;
+        bool showSlider = card.IsOpen && !isMaxLevel;
+
+        string text = customText;
+
+        if (text == null)
+        {
+            text = isMaxLevel
+                ? string.Empty
+                : $"{card.ItemEXP}/{card.EXPForNextLevel}";
+        }
+        else if (isMaxLevel)
+        {
+            text = string.Empty;
+        }
+
+        Render(card.ItemEXP, card.EXPForNextLevel, showSlider, text);
+    }
+
     public void Render (float current, float max, bool isOpen, string progressText)
     {
         this.SetActive(isOpen);
@@ -37,11 +64,26 @@ public class ExpSlider : MonoBehaviour
             return;
 
         _slider.minValue = 0;
-        _slider.maxValue = max;
+        _slider.maxValue = Mathf.Max(max, 1f);
         _slider.value = current;
 
         if (_progressText != null)
             _progressText.text = progressText;
+    }
+
+    public void Reset ()
+    {
+        this.SetActive(false);
+
+        if (_slider != null)
+        {
+            _slider.minValue = 0;
+            _slider.maxValue = 0;
+            _slider.value = 0;
+        }
+
+        if (_progressText != null)
+            _progressText.text = string.Empty;
     }
 
     public void NotEnoughExp ()

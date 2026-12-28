@@ -1,6 +1,5 @@
 using System;
 using BigBalls.Infrastructure;
-using BigBalls.Services;
 using BigBalls.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -10,16 +9,20 @@ public class GameTutorial : PauseWindow, IPointerClickHandler
 {
     [SerializeField] private RectTransform _panel;
     [SerializeField] private RectTransform _mainPanel;
+    [SerializeField] private RectTransform _pcControl;
+    [SerializeField] private RectTransform _mobileControl;
 
     private CreateLevelState _createLevelState;
+    private IDeviceService _deviceService;
 
     public event Action Clicked;
     public bool IsTutorialShowed { get; private set; }
 
     [Inject]
-    public void Construct (CreateLevelState createLevelState)
+    public void Construct (CreateLevelState createLevelState, IDeviceService deviceService)
     {
         _createLevelState = createLevelState;
+        _deviceService = deviceService;
     }
 
     public override void Open ()
@@ -34,6 +37,9 @@ public class GameTutorial : PauseWindow, IPointerClickHandler
         {
             _mainPanel.Enable();
             _panel.Enable();
+
+            _pcControl.SetActive(_deviceService.IsDecktop);
+            _mobileControl.SetActive(_deviceService.IsDecktop == false);
         }
     }
 
