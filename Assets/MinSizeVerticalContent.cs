@@ -5,7 +5,13 @@ using UnityEngine.UI;
 [RequireComponent(typeof(ContentSizeFitter))]
 public class MinSizeVerticalContent : MonoBehaviour
 {
-    [Tooltip("ћинимальна€ высота контента. ≈сли объектов мало, Content не сожметс€ меньше этого значени€.")]
+    public enum Orientation
+    {
+        Vertical,
+        Horizontal
+    }
+
+    [SerializeField] private Orientation _orientation = Orientation.Vertical;
     [SerializeField] private float _minHeight = 500f;
 
     private RectTransform _rectTransform;
@@ -16,11 +22,7 @@ public class MinSizeVerticalContent : MonoBehaviour
         _rectTransform = GetComponent<RectTransform>();
         _fitter = GetComponent<ContentSizeFitter>();
 
-        // ѕринудительно настраиваем ContentSizeFitter
-        // √оризонтальный размер не трогаем (Unconstrained), 
-        // а вертикальный ставим PreferredSize, чтобы он т€нулс€ под детей.
-        _fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
-        _fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        ApplyFitterMode();
     }
 
     private void OnEnable ()
@@ -28,25 +30,63 @@ public class MinSizeVerticalContent : MonoBehaviour
         Recalculate();
     }
 
+    public void SetOrientation (Orientation orientation)
+    {
+        if (_orientation == orientation)
+            return;
+
+        _orientation = orientation;
+        ApplyFitterMode();
+        Recalculate();
+    }
+
+    private void ApplyFitterMode ()
+    {
+        if (_fitter == null)
+            return;
+
+        if (_orientation == Orientation.Vertical)
+        {
+            _fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            _fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        }
+        else
+        {
+            _fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            _fitter.verticalFit = ContentSizeFitter.FitMode.Unconstrained;
+        }
+    }
+
     public void Recalculate ()
     {
-        // 1. «аставл€ем Unity пересчитать предпочтительную высоту исход€ из детей (LayoutGroup)
+        if (_rectTransform == null)
+            return;
+
         LayoutRebuilder.ForceRebuildLayoutImmediate(_rectTransform);
 
-        // 2. ѕолучаем ту высоту, котора€ получилась бы у Content без ограничений
-        float preferredHeight = LayoutUtility.GetPreferredHeight(_rectTransform);
-
-        // 3. ≈сли предпочтительна€ высота меньше нашей минимальной, 
-        // принудительно раст€гиваем Content до минимальной.
-        if (preferredHeight < _minHeight)
+        if (_orientation == Orientation.Vertical)
         {
-            // ѕровер€ем, чтобы не спамить изменени€ каждый кадр (оптимизаци€)
-            if (!Mathf.Approximately(_rectTransform.sizeDelta.y, _minHeight))
+            float preferredHeight = LayoutUtility.GetPreferredHeight(_rectTransform);
+
+            if (preferredHeight < _minHeight)
             {
-                _rectTransform.sizeDelta = new Vector2(_rectTransform.sizeDelta.x, _minHeight);
+                if (!Mathf.Approximately(_rectTransform.sizeDelta.y, _minHeight))
+                {
+                    _rectTransform.sizeDelta = new Vector2(_rectTransform.sizeDelta.x, _minHeight);
+                }
             }
         }
-        // ≈сли детей много и высота больше минимальной, ContentSizeFitter 
-        // сам отлично справл€етс€, и мы ничего не делаем.
+        else
+        {
+            float preferredWidth = LayoutUtility.GetPreferredWidth(_rectTransform);
+
+            if (preferredWidth < _minHeight)
+            {
+                if (!Mathf.Approximately(_rectTransform.sizeDelta.x, _minHeight))
+                {
+                    _rectTransform.sizeDelta = new Vector2(_minHeight, _rectTransform.sizeDelta.y);
+                }
+            }
+        }
     }
 }

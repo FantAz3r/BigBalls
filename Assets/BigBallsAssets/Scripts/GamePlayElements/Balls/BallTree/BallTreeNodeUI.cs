@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using AYellowpaper.SerializedCollections;
 using BigBalls.Localization;
+using BigBalls.Services;
 using BigBalls.StaticData;
 using TMPro;
 using UnityEngine;
@@ -19,8 +19,6 @@ public class BallTreeNodeUI : MonoBehaviour, IPointerClickHandler
     [SerializeField] private GameObject _lockIcon;
     [SerializeField] private Slider _slider;
     [SerializeField] private RectTransform _arrow;
-
-    [SerializeField] private SerializedDictionary<Rarity, Color> _colors = new();
     [field: SerializeField] public HighliterUI HighliterUI { get; private set; }
 
 
@@ -30,6 +28,7 @@ public class BallTreeNodeUI : MonoBehaviour, IPointerClickHandler
     private List<BallTreeNodeUI> _parentNodes = new List<BallTreeNodeUI>();
 
     private bool _isOpen;
+    private GameConfig _gameConfig;
     private IBallUnlockService _unlockService;
 
     public event Action<BallTreeNodeUI> OnClick;
@@ -47,9 +46,10 @@ public class BallTreeNodeUI : MonoBehaviour, IPointerClickHandler
     }
 
     [Inject]
-    public void Construct(IBallUnlockService unlockService)
+    public void Construct(IBallUnlockService unlockService, IResourceLoader resourceLoader)
     {
         _unlockService = unlockService;
+        _gameConfig = resourceLoader.Load<GameConfig>();
     }
 
     public void Init(BallType type, BallModel node)
@@ -77,7 +77,7 @@ public class BallTreeNodeUI : MonoBehaviour, IPointerClickHandler
         bool canUnlock = _unlockService.CanUnlock(BallModel);
         int level = BallModel.Level;
 
-        _background.color = _colors[BallModel.Config.Rarity];
+        _background.color = _gameConfig.Colors[BallModel.Config.Rarity];
         _lockIcon.SetActive(_isOpen == false);
         _levelText.text = $"{TextLocalizator.LVL} {level}";
 
@@ -87,7 +87,7 @@ public class BallTreeNodeUI : MonoBehaviour, IPointerClickHandler
 
             if (canUnlock)
             {
-                _background.color = _colors[BallModel.Config.Rarity];
+                _background.color = _gameConfig.Colors[BallModel.Config.Rarity];
                 _icon.color = Color.white;
             }
             else

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using Assets.BigBallsAssets.Scripts.Services;
-using AYellowpaper.SerializedCollections;
 using BigBalls.GameplayObjects;
 using BigBalls.Localization;
 using BigBalls.Services;
@@ -31,16 +30,14 @@ public class CardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     [SerializeField] private RectTransform _slotsParent;
 
     [SerializeField] private SoundStruct _appearSound;
-    [SerializeField] private SerializedDictionary<Rarity, Color> _colorMap = new();
     [SerializeField] private Color _newCardTextColor = Color.white;
     [SerializeField] private Color _baseTextColor = Color.white;
-    [SerializeField] private Color _goldBackgroundColor = Color.yellow;
 
     [SerializeField] private RectTransform _descriptionParent;
     [SerializeField] private Sprite _gold;
 
     private StatsSlot _slotPrefab;
-
+    private GameConfig _gameConfig;
     private IADVServise _advService;
     private IPoolService _poolService;
     private IWalletModel _wallet;
@@ -80,7 +77,7 @@ public class CardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         SoundSpawner soundSpawner,
         CardViewAnimator animator,
         IResourceLoader resourceLoader,
-        IWalletModel walletModel)
+        IWalletModel walletModel        )
     {
         _animator = animator;
         _advService = advService;
@@ -89,6 +86,7 @@ public class CardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         _wallet = walletModel;
         _statTextHolder = resourceLoader.Load<StatTextHolder>();
         _slotPrefab = resourceLoader.Load<StatsSlot>();
+        _gameConfig = resourceLoader.Load<GameConfig>();
     }
 
     public void Init (PlayerCardHolder playerCardHolder)
@@ -159,7 +157,7 @@ public class CardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         _nameText.text = $"{TextLocalizator.Gold}:{amount}$";
         _levelText.Disable();
         _toggle.Disable();
-        _background.color = _goldBackgroundColor;
+        _background.color = _gameConfig.Colors[Rarity.Gold];
         _descriptionParent.Disable();
 
         SetupAdvButton(() => SelectGold(amount));
@@ -196,7 +194,7 @@ public class CardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         ClearContent();
 
-        _background.color = _colorMap[card.Config.Rarity];
+        _background.color = _gameConfig.Colors[card.Config.Rarity];
         _icon.sprite = card.Config.Icon;
         _nameText.text = name;
         _levelText.text = levelText;

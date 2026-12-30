@@ -7,4 +7,5 @@ public interface ISaveService
     void Load();
     void ResetSave();
     void RegisterResetable(IResetble resetble);
+    void FullResetSave ();
 }

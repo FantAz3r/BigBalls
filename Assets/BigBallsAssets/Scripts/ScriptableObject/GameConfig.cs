@@ -44,6 +44,7 @@ public class GameConfig : ScriptableObject
     [Header("Slots")]
     public int[] BallSlotPrices;
     public int[] ArtefactSlotPrices;
+    public SerializedDictionary<Rarity, Color> Colors = new();
 
     [Header("Boosters")]
     public int X2Price = 500;

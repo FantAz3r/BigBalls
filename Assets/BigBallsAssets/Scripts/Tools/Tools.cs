@@ -9,7 +9,10 @@ public static class Tools
             return;
 
         foreach (var item in collection)
-            GameObject.Destroy(item.gameObject);
+        {
+            if(item!=null)
+                GameObject.Destroy(item.gameObject);
+        }
 
         collection.Clear();
     }

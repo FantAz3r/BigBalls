@@ -15,7 +15,6 @@ public class ShopCard : MonoBehaviour
     [SerializeField] private Image _slotImage;
     [SerializeField] private Image _glow;
 
-    [SerializeField] private SerializedDictionary<Rarity, Color> _rarityColors = new SerializedDictionary<Rarity, Color>();
     [SerializeField] private float _glowAlpha = 0.6f;
 
     [SerializeField] private TMP_Text _nameText;
@@ -44,6 +43,7 @@ public class ShopCard : MonoBehaviour
     private ShopOffer _offer;
     private IPoolService _poolService;
     private GlobalWallet _globalWallet;
+    private GameConfig _gameConfig;
     private StatTextHolder _statTextHolderPrefab;
     private List<StatTextHolder> _statTextHolders = new();
     private Tween _appearTween;
@@ -58,6 +58,7 @@ public class ShopCard : MonoBehaviour
         _poolService = poolService;
         _globalWallet = globalWallet;
         _statTextHolderPrefab = resourceLoader.Load<StatTextHolder>();
+        _gameConfig = resourceLoader.Load<GameConfig>();
     }
 
     private void OnEnable()
@@ -190,19 +191,7 @@ public class ShopCard : MonoBehaviour
         if (_nameText)
             _nameText.text = card.Name;
 
-        ApplyRarityGlow(card.Config.Rarity);
-    }
-
-    private void ApplyRarityGlow(Rarity rarity)
-    {
-        if (_glow == null || _rarityColors == null)
-            return;
-
-        if (!_rarityColors.TryGetValue(rarity, out var color))
-            return;
-
-        color.a = _glowAlpha;
-        _glow.color = color;
+        _glow.color = _gameConfig.Colors[card.Config.Rarity];
     }
 
     private void RenderPrice(float price)
@@ -211,7 +200,7 @@ public class ShopCard : MonoBehaviour
             return;
 
         _price.Enable();
-        _price.text = $"{(int)price}$";
+        _price.text = $"{(int)price}";
         UpdatePriceColor();
     }
 

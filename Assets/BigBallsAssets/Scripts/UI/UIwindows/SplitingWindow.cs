@@ -10,6 +10,7 @@ using VContainer;
 public class SplitingWindow : MonoBehaviour
 {
     private readonly List<SplitingCard> _spawnedCards = new();
+    private readonly List<Tween> _activeTweens = new();
 
     [Header("Upgrades")]
     [SerializeField] private int _minUpgrades = 1;
@@ -102,6 +103,7 @@ public class SplitingWindow : MonoBehaviour
         }
 
         var upgradePool = new List<ICardModel>();
+
         foreach (var card in cards)
         {
             int free = card.MaxInGameLevel - card.InGameLevel;
@@ -126,7 +128,6 @@ public class SplitingWindow : MonoBehaviour
 
         SpawnCardsInCircle(selectedCards);
     }
-
 
     private void SpawnCardsInCircle (List<ICardModel> cards)
     {
@@ -158,6 +159,17 @@ public class SplitingWindow : MonoBehaviour
     private SplitingCard CreateCard (Sprite icon, int amount = 0)
     {
         SplitingCard card = _poolService.Get(_slotPrefab, _upgradeContainer);
+
+        card.transform.DOKill(true);
+        DOTween.Kill(card);
+
+        RectTransform rt = card.GetComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0.5f, 0.5f);
+        rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = _upgradeContainer.rect.center;
+        rt.localScale = Vector3.zero;
+
         card.RenderReward(icon, amount);
         _spawnedCards.Add(card);
 
@@ -168,12 +180,9 @@ public class SplitingWindow : MonoBehaviour
     {
         RectTransform cardTransform = card.GetComponent<RectTransform>();
 
-        cardTransform.anchoredPosition = Vector2.zero;
-        cardTransform.localScale = Vector3.zero;
-
         Vector2 targetPosition = CalculateCirclePosition(index, cardCount, _circleRadius);
 
-        DOTween.Sequence()
+        Sequence seq = DOTween.Sequence()
             .AppendInterval(index * _delayBetweenCards)
             .AppendCallback(() => _spawner.Spawn(_spawnSound, index, cardCount))
             .Append(cardTransform
@@ -183,14 +192,20 @@ public class SplitingWindow : MonoBehaviour
                     .DOScale(Vector3.one, _animationDuration)
                     .SetEase(Ease.OutBack))
             .SetUpdate(true);
+
+        seq.SetTarget(card);
+        _activeTweens.Add(seq);
     }
 
     private void EnableContinueButtonAfter (int cardCount)
     {
         float delay = (cardCount - 1) * _delayBetweenCards + _animationDuration;
 
-        DOVirtual.DelayedCall(delay, () => _continueButton.gameObject.SetActive(true))
+        Tween t = DOVirtual.DelayedCall(delay, () => _continueButton.gameObject.SetActive(true))
             .SetUpdate(true);
+
+        t.SetTarget(_continueButton);
+        _activeTweens.Add(t);
     }
 
     private Vector2 CalculateCirclePosition (int index, int cardCount, float radius)
@@ -206,6 +221,13 @@ public class SplitingWindow : MonoBehaviour
 
     private void ClearStats ()
     {
+        foreach (Tween t in _activeTweens)
+        {
+            if (t != null && t.IsActive())
+                t.Kill();
+        }
+        _activeTweens.Clear();
+
         DOTween.Kill(_upgradeContainer);
 
         foreach (SplitingCard card in _spawnedCards)
@@ -213,7 +235,8 @@ public class SplitingWindow : MonoBehaviour
             if (card == null)
                 continue;
 
-            card.transform.DOKill();
+            card.transform.DOKill(true);
+            DOTween.Kill(card);
             card.gameObject.SetActive(false);
             _poolService.Release(card);
         }
@@ -227,5 +250,7 @@ public class SplitingWindow : MonoBehaviour
             if (child.gameObject.activeSelf)
                 child.gameObject.SetActive(false);
         }
+
+        _continueButton.gameObject.SetActive(false);
     }
 }

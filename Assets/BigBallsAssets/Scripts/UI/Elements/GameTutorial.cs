@@ -14,20 +14,25 @@ public class GameTutorial : PauseWindow, IPointerClickHandler
 
     private CreateLevelState _createLevelState;
     private IDeviceService _deviceService;
+    private ISaveService _saveService;
 
     public event Action Clicked;
     public bool IsTutorialShowed { get; private set; }
 
     [Inject]
-    public void Construct (CreateLevelState createLevelState, IDeviceService deviceService)
+    public void Construct (CreateLevelState createLevelState, IDeviceService deviceService, ISaveService saveService)
     {
         _createLevelState = createLevelState;
         _deviceService = deviceService;
+        _saveService = saveService;
     }
 
     public override void Open ()
     {
         if (_createLevelState.LevelConfig.Level != LevelID.Level0)
+            return;
+
+        if (_saveService.GameProgress.TrainingLevelComplite)
             return;
 
         base.Open();

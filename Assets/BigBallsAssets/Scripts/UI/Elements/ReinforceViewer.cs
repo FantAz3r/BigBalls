@@ -55,7 +55,7 @@ public class ReinforceViewer : MonoBehaviour
         _sequence?.Kill();
 
         gameObject.SetActive(true);
-        _rewardText.text = $"+{_gameConfig.ReinforceReward}$";
+        _rewardText.text = $"+{_gameConfig.ReinforceReward}";
         _walletModel.AddCoins((int)_gameConfig.ReinforceReward);
 
         _sequence = DOTween.Sequence()

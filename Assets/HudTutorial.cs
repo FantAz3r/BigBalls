@@ -37,6 +37,7 @@ public class HudTutorial : MonoBehaviour
     private IPlayerExperience _playerExperience;
     private IWalletModel _walletModel;
     private ITimeService _timeService;
+    private ISaveService _saveService;
     private LevelTimeline _levelTimeline;
     private ScoreCounter _scoreCounter;
     private CreateLevelState _createLevelState;
@@ -71,6 +72,9 @@ public class HudTutorial : MonoBehaviour
             return;
 
         if (_createLevelState.CurrentLevel != LevelID.Level0)
+            return;
+
+        if (_saveService.GameProgress.TrainingLevelComplite)
             return;
 
         _expSlider.Disable();
@@ -128,7 +132,8 @@ public class HudTutorial : MonoBehaviour
         ScoreCounter scoreCounter,
         CreateLevelState createLevelState,
         ICoroutineRunner coroutineRunner,
-        ITimeService timeService)
+        ITimeService timeService,
+        ISaveService saveService)
     {
         _coroutineRunner = coroutineRunner;
         _playerExperience = playerExperience;
@@ -137,6 +142,7 @@ public class HudTutorial : MonoBehaviour
         _scoreCounter = scoreCounter;
         _createLevelState = createLevelState;
         _timeService = timeService;
+        _saveService = saveService;
         _isInited = true;
     }
 

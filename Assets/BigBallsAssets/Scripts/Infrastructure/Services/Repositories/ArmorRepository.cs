@@ -3,7 +3,6 @@ using BigBalls.Configs;
 using BigBalls.Infrastructure.DI;
 using BigBalls.Saves;
 using BigBalls.Services;
-using UnityEngine;
 
 public class ArmorRepository : ItemRepository<ItemType, ArmorModel, ArmorConfig, ArmorSaveData>
 {

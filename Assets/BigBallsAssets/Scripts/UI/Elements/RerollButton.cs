@@ -32,7 +32,7 @@ public class RerollButton : ButtonClickHandler
     private void Start ()
     {
         _transform = GetComponent<RectTransform>();
-        //_currentCost = _startCost;
+        _currentCost = _startCost;
         _currentCost = 0;
         _costText.text = _currentCost.ToString();
     }
@@ -41,7 +41,7 @@ public class RerollButton : ButtonClickHandler
     {
         if (_walletModel.TrySpendCoins(_currentCost))
         {
-            //_currentCost = _startCost * _rerollNumber + _currentCost;
+            _currentCost = _startCost * _rerollNumber + _currentCost;
             _costText.text = _currentCost.ToString();
             _rerollNumber++;
             _cardMenu.Reroll();

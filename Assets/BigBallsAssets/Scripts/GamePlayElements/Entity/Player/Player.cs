@@ -17,6 +17,7 @@ namespace BigBalls.GameplayObjects
         [field: SerializeField] public WeaponViewer WeaponViewer { get; private set; }
         [field: SerializeField] public ArmorViewer ArmorViewer { get; private set; }
         [field: SerializeField] public EffectViewer EffectViewer { get; private set; }
+        [field: SerializeField] public BounceTraectory BounceTraectory { get; private set; }
 
         public HealthHandler<Player> DeathHandler { get; private set; }
         public int Id { get; private set; }

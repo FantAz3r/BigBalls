@@ -48,7 +48,7 @@ public class GlobalWalletView : MonoBehaviour
     private void View()
     {
         if (_moneyText && _globalWallet != null)
-            _moneyText.text = $"{_globalWallet.Coins}$";
+            _moneyText.text = $"{_globalWallet.Coins}";
     }
 
     private void OnPurchaseRejected()

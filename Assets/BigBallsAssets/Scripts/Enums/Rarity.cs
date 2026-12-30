@@ -5,4 +5,5 @@
     Rare,
     Epic,
     Legendary,
+    Gold,
 }

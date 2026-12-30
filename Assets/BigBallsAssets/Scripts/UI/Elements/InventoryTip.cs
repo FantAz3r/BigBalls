@@ -35,7 +35,7 @@ public class InventoryTip : MonoBehaviour
 
         foreach (var model in models)
         {
-            if (model.ItemEXP >= model.EXPForNextLevel && model.IsOpen)
+            if (model.ItemEXP >= model.EXPForNextLevel && model.IsOpen && model.NoneGameLevel < model.MaxNoneGameLevel)
             {
                 _exclamationMark.Enable();
                 return;

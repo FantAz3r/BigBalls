@@ -1,4 +1,5 @@
 ﻿using System;
+using VContainer;
 
 public class PlayerAttackService
 {
@@ -16,6 +17,12 @@ public class PlayerAttackService
             _isAutoAttack = value;
             AutoAttackChanged?.Invoke(value);
         }
+    }
+
+    [Inject]
+    public void Construct(ISaveService saveService)
+    {
+        _isAutoAttack = saveService.GameProgress.AutoAttack;
     }
 
     public void AutoAttack(bool isOn)

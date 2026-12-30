@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using VContainer;
 
-public class MenuTotorial : MonoBehaviour
+public class MenuTutorial : MonoBehaviour
 {
     [SerializeField] private TutorialPanel _tutorialPanel;
     [SerializeField] private ClickHand _clickHand;
@@ -35,6 +35,12 @@ public class MenuTotorial : MonoBehaviour
     {
         if (_saveService == null || _createLevelState == null)
         {
+            return;
+        }
+
+        if(_saveService.GameProgress.TrainingLevelComplite && _saveService.GameProgress.FirstLevelStarted)
+        {
+            ApplyUnlockAll();
             return;
         }
 

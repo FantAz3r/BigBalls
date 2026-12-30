@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using BigBalls.GameplayObjects;
-using BigBalls.Services;
 using UnityEngine;
 using VContainer;
 
@@ -13,62 +12,37 @@ public class BounceTraectory : MonoBehaviour
     [SerializeField] private LayerMask _collisionMask;
     [SerializeField] private Vector3 _offset = new Vector3(0.5f, 0.5f, 0.5f);
 
-    private IInputService _inputService;
     private Vector3 _startPosition;
     private List<Vector3> _trajectoryPoints = new List<Vector3>();
-    private Vector3 _rotateDirection;
     private Transform _firePoint;
+    private bool _isActive = false;
 
     [Inject]
     public void Construct (InputServiceAdapter inputServiceAdapter)
     {
         _firePoint = GetComponent<Player>().WeaponSpawnPoint;
-        _inputService = inputServiceAdapter.Get();
-        _inputService.RotateDirectionSeted += OnMoveDirectionSeted;
     }
 
-    private void OnDestroy ()
-    {
-        if (_inputService != null)
-        {
-            _inputService.RotateDirectionSeted -= OnMoveDirectionSeted;
-        }
-    }
+    public void View() => _isActive = true;
 
     private void Update ()
     {
+        if(_isActive == false)  return;
+        if (_firePoint == null) return;
+
         _startPosition = _firePoint.position;
-        DrawTrajectory(_startPosition, _rotateDirection);
-    }
 
-    private void OnMoveDirectionSeted (Vector2 cursorScreenPos)
-    {
-        Vector2 direction;
+        Vector3 direction = _firePoint.forward;
+        direction.y = 0f;
 
-        if (_inputService.GetSelf() is InputService)
-        {
-            Vector3 playerScreenPos = Camera.main.WorldToScreenPoint(transform.position);
-            direction = cursorScreenPos - new Vector2(playerScreenPos.x, playerScreenPos.y);
-
-            if (direction.sqrMagnitude > 0f)
-                direction.Normalize();
-            else
-                direction = Vector2.zero;
-        }
-        else
-        {
-            direction = cursorScreenPos;
-        }
-
-        Vector3 direction3D = new Vector3(direction.x, 0f, direction.y).normalized;
-
-        if (direction3D == Vector3.zero)
+        if (direction.sqrMagnitude < 0.0001f)
         {
             _lineRenderer.positionCount = 0;
             return;
         }
 
-        _rotateDirection = direction3D;
+        direction.Normalize();
+        DrawTrajectory(_startPosition, direction);
     }
 
     private void DrawTrajectory (Vector3 origin, Vector3 direction)

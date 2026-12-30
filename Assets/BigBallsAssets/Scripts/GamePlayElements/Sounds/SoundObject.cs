@@ -73,7 +73,7 @@ public class SoundObject : MonoBehaviour
         }
 
         _isPaused = false;
-        AudioSource.Stop();
+        AudioSource?.Stop();
     }
 
     public void RemoveSound()

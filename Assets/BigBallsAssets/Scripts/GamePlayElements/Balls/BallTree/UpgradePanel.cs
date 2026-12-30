@@ -41,7 +41,10 @@ public class UpgradePanel : MonoBehaviour
         _upgradeButton.Clicked -= Upgrade;
 
         if (_cardModel != null)
+        {
+            _cardModel.Changed -= View;
             _cardModel.Upgraded -= View;
+        }
     }
 
     [Inject]
@@ -63,9 +66,13 @@ public class UpgradePanel : MonoBehaviour
         _cardModel = ballTreeNodeUI.BallModel;
 
         if (_cardModel != null)
+        {
+            _cardModel.Changed -= View;
             _cardModel.Upgraded -= View;
+        }
 
         _cardModel.Upgraded += View;
+        _cardModel.Changed += View;
 
         this.Enable();
         _upgradeButton.Clicked -= Upgrade;

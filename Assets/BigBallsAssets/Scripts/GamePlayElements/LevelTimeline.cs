@@ -3,6 +3,7 @@ using System.Collections;
 using BigBalls.Configs;
 using BigBalls.Factories;
 using BigBalls.GameplayObjects;
+using BigBalls.Infrastructure;
 using BigBalls.Saves;
 using BigBalls.Services;
 using BigBalls.UI;
@@ -136,6 +137,9 @@ public class LevelTimeline : IWinReason
         var newData = new LevelSaveData(currentLevelId, Stars, currentScore, _levelTimer, Kills, isStarted: true);
         var existingLevelSave = _saveService.GameProgress.Levels.Find(l => l.LevelID == currentLevelId);
 
+        if (_levelConfig.Level == BigBalls.Infrastructure.LevelID.Level0)
+            _saveService.GameProgress.TrainingLevelComplite = true;
+
         bool isNewRecord = false;
 
         if (existingLevelSave != null)
@@ -157,6 +161,8 @@ public class LevelTimeline : IWinReason
         {
             CalculateGlobalScores();
         }
+
+        _saveService.Save();
     }
 
     private void CalculateGlobalScores ()
@@ -286,6 +292,11 @@ public class LevelTimeline : IWinReason
     {
         int currentLevelId = (int) _levelConfig.Level;
         var existing = _saveService.GameProgress.Levels.Find(l => l.LevelID == currentLevelId);
+
+        if (currentLevelId == (int)LevelID.Level1)
+        {
+            _saveService.GameProgress.FirstLevelStarted = true;
+        }
 
         if (existing == null)
         {

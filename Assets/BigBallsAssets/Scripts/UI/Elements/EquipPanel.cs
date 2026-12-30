@@ -63,6 +63,7 @@ public class EquipPanel : MonoBehaviour
     private void InitSlot (Slot slot, CardType cardType)
     {
         _objectResolverProvider.CurrentResolver.Inject(slot);
+        slot.Enable();
         slot.Init(cardType, true);
     }
 

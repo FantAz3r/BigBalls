@@ -319,6 +319,9 @@ GameObject:
   - component: {fileID: 5999448722681725711}
   - component: {fileID: 730633719047014101}
   - component: {fileID: 6137661214382042634}
+  - component: {fileID: 184361108091249135}
+  - component: {fileID: 9116510863733975561}
+  - component: {fileID: 9025764269698749075}
   m_Layer: 5
   m_Name: Slot
   m_TagString: Untagged
@@ -396,12 +399,69 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _image: {fileID: 730633719047014101}
+  _lockImage: {fileID: 0}
+  _highlite: {fileID: 0}
+  _background: {fileID: 0}
   _text: {fileID: 5574628368748857885}
+  _slotImage: {fileID: 0}
   _weaponTip: {fileID: 0}
   _armorTip: {fileID: 0}
   _helmetTip: {fileID: 0}
   _slotType: 0
   <IsActiveSlot>k__BackingField: 0
+  <HighliterUI>k__BackingField: {fileID: 0}
+--- !u!223 &184361108091249135
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 713065403374746696}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 0
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 0
+  m_TargetDisplay: 0
+--- !u!114 &9116510863733975561
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 713065403374746696}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_IgnoreReversedGraphics: 1
+  m_BlockingObjects: 0
+  m_BlockingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+--- !u!114 &9025764269698749075
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 713065403374746696}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7818d0455d3d927458a43d0a4ef6ee65, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &778506662293482798
 GameObject:
   m_ObjectHideFlags: 0
@@ -763,6 +823,9 @@ GameObject:
   - component: {fileID: 2228257851610478348}
   - component: {fileID: 846196223133487574}
   - component: {fileID: 3950753996195539922}
+  - component: {fileID: 5276955228436393052}
+  - component: {fileID: 877092307304454933}
+  - component: {fileID: 3368850688347262597}
   m_Layer: 5
   m_Name: Slot
   m_TagString: Untagged
@@ -840,12 +903,69 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _image: {fileID: 846196223133487574}
+  _lockImage: {fileID: 0}
+  _highlite: {fileID: 0}
+  _background: {fileID: 0}
   _text: {fileID: 4727277444445761060}
+  _slotImage: {fileID: 0}
   _weaponTip: {fileID: 0}
   _armorTip: {fileID: 0}
   _helmetTip: {fileID: 0}
   _slotType: 0
   <IsActiveSlot>k__BackingField: 0
+  <HighliterUI>k__BackingField: {fileID: 0}
+--- !u!223 &5276955228436393052
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4188319869025135624}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 0
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 0
+  m_TargetDisplay: 0
+--- !u!114 &877092307304454933
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4188319869025135624}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_IgnoreReversedGraphics: 1
+  m_BlockingObjects: 0
+  m_BlockingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+--- !u!114 &3368850688347262597
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4188319869025135624}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7818d0455d3d927458a43d0a4ef6ee65, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &6096447563040445088
 GameObject:
   m_ObjectHideFlags: 0
@@ -1039,7 +1159,7 @@ Canvas:
   m_OverrideSorting: 0
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
-  m_VertexColorAlwaysGammaSpace: 0
+  m_VertexColorAlwaysGammaSpace: 1
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
@@ -1226,6 +1346,9 @@ GameObject:
   - component: {fileID: 6924224273147764081}
   - component: {fileID: 8181603818951718757}
   - component: {fileID: 1665059199519689346}
+  - component: {fileID: 1692178445590083882}
+  - component: {fileID: 1885752492858009269}
+  - component: {fileID: 1592526787269237094}
   m_Layer: 5
   m_Name: Slot
   m_TagString: Untagged
@@ -1303,12 +1426,69 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _image: {fileID: 8181603818951718757}
+  _lockImage: {fileID: 0}
+  _highlite: {fileID: 0}
+  _background: {fileID: 0}
   _text: {fileID: 224303167186444435}
+  _slotImage: {fileID: 0}
   _weaponTip: {fileID: 0}
   _armorTip: {fileID: 0}
   _helmetTip: {fileID: 0}
   _slotType: 0
   <IsActiveSlot>k__BackingField: 0
+  <HighliterUI>k__BackingField: {fileID: 0}
+--- !u!223 &1692178445590083882
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8132639668164829656}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 0
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 0
+  m_TargetDisplay: 0
+--- !u!114 &1885752492858009269
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8132639668164829656}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_IgnoreReversedGraphics: 1
+  m_BlockingObjects: 0
+  m_BlockingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+--- !u!114 &1592526787269237094
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8132639668164829656}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7818d0455d3d927458a43d0a4ef6ee65, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &8759501065684713954
 GameObject:
   m_ObjectHideFlags: 0
@@ -1321,6 +1501,9 @@ GameObject:
   - component: {fileID: 3311149471791468715}
   - component: {fileID: 5740274060604706032}
   - component: {fileID: 8574378982344198461}
+  - component: {fileID: 7873773011183538730}
+  - component: {fileID: 8363513995671950788}
+  - component: {fileID: 6082242738114758671}
   m_Layer: 5
   m_Name: Slot
   m_TagString: Untagged
@@ -1398,9 +1581,66 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _image: {fileID: 5740274060604706032}
+  _lockImage: {fileID: 0}
+  _highlite: {fileID: 0}
+  _background: {fileID: 0}
   _text: {fileID: 6095465118227050310}
+  _slotImage: {fileID: 0}
   _weaponTip: {fileID: 0}
   _armorTip: {fileID: 0}
   _helmetTip: {fileID: 0}
   _slotType: 0
   <IsActiveSlot>k__BackingField: 0
+  <HighliterUI>k__BackingField: {fileID: 0}
+--- !u!223 &7873773011183538730
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8759501065684713954}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 0
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 0
+  m_TargetDisplay: 0
+--- !u!114 &8363513995671950788
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8759501065684713954}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_IgnoreReversedGraphics: 1
+  m_BlockingObjects: 0
+  m_BlockingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+--- !u!114 &6082242738114758671
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8759501065684713954}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7818d0455d3d927458a43d0a4ef6ee65, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 

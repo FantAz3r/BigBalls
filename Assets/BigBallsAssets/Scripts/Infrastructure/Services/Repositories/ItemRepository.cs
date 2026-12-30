@@ -53,6 +53,7 @@ public abstract class ItemRepository<TKey, TModel, TConfig, TSaveData> : IResetb
         foreach (var model in Models.Values)
         {
             TSaveData save = (TSaveData) model.CreateSaveData();
+            int x = 1;
             saves.Add(save);
         }
 

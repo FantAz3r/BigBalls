@@ -37,6 +37,8 @@ namespace BigBalls.Saves
         public bool ShopOpened;
         public bool LevelSelectOpened;
         public bool EquipmentOpened;
+        public bool TrainingLevelComplite = false;
+        public bool FirstLevelStarted = false;
 
         public void ClearProgress ()
         {
@@ -59,6 +61,42 @@ namespace BigBalls.Saves
             ShowDamageNumbers = true;
             ShowFPS = false;
             AutoAttack = true;
+        }
+
+        public void ResetAll ()
+        {
+            Coins = 0;
+            Score = 0;
+            Level = 0;
+
+            Weapons.Clear();
+            Armors.Clear();
+            Helmets.Clear();
+            Balls.Clear();
+            Artefacts.Clear();
+            Sounds.Clear();
+            Levels.Clear();
+            ActiveBoosters.Clear();
+
+            Shop = new ShopSaveData();
+            NextRefreshUtcTicks = 0;
+
+            X2Unlocked = false;
+            X3Unlocked = false;
+
+            Language = "auto";
+            ShowDamageNumbers = true;
+            ShowFPS = false;
+            AutoAttack = false; 
+
+            InventoryTutotialComplite = false;
+            BallTreeTutotialComplite = false;
+            MenuTutorialStage = MenuTutorialStage.None;
+            ShopOpened = false;
+            LevelSelectOpened = false;
+            EquipmentOpened = false;
+            TrainingLevelComplite = false;
+            FirstLevelStarted = false;
         }
     }
 }

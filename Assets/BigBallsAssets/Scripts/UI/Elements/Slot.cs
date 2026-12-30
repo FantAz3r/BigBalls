@@ -1,6 +1,6 @@
 using System;
-using AYellowpaper.SerializedCollections;
 using BigBalls.Providers;
+using BigBalls.Services;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -19,7 +19,6 @@ public class Slot : MonoBehaviour, IDropHandler
     [SerializeField] private TMP_Text _text;
 
     [SerializeField] private Image _slotImage;
-    [SerializeField] private SerializedDictionary<Rarity, Sprite> _sprites = new SerializedDictionary<Rarity, Sprite>();
 
     [SerializeField] private Image _weaponTip;
     [SerializeField] private Image _armorTip;
@@ -30,6 +29,7 @@ public class Slot : MonoBehaviour, IDropHandler
     [field: SerializeField] public HighliterUI HighliterUI { get; private set; }
 
     private IItemConainerProvider _itemContainer;
+    private GameConfig _gameConfig;
 
     public event Action Droped;
     public ICardModel Card { get; private set; }
@@ -38,9 +38,10 @@ public class Slot : MonoBehaviour, IDropHandler
     public CardType SlotType => _slotType;
 
     [Inject]
-    public void Construct (IItemConainerProvider itemConainerProvider)
+    public void Construct (IItemConainerProvider itemConainerProvider, IResourceLoader resourceLoader)
     {
         _itemContainer = itemConainerProvider;
+        _gameConfig = resourceLoader.Load<GameConfig>();
     }
 
     public void Init (CardType slotType, bool isActiveSlot)
@@ -48,7 +49,9 @@ public class Slot : MonoBehaviour, IDropHandler
         _slotType = slotType;
         IsActiveSlot = isActiveSlot;
         HighliterUI = GetComponent<HighliterUI>();
-        _slotImage.sprite = _sprites[Rarity.None];
+
+        ApplyRarityColor(Rarity.None);
+
         _highlite.Disable();
         ShowTip(true);
         SetHighlite(false);
@@ -62,10 +65,14 @@ public class Slot : MonoBehaviour, IDropHandler
         _image.sprite = card == null ? _lockImage : card.Config.Icon;
         _text.text = card == null ? string.Empty : card.Level.ToString();
 
-        if (card != null)
-            _background.sprite = _sprites[card.Config.Rarity];
-        else
-            _background.sprite = _sprites[Rarity.None];
+        ApplyRarityColor(card != null ? card.Config.Rarity : Rarity.None);
+    }
+
+    public void View (Sprite card, string text = default, bool locked = false)
+    {
+        _image.SetActive(card != null || locked);
+        _image.sprite = card;
+        _text.text = text;
     }
 
     public void Clear ()
@@ -180,7 +187,7 @@ public class Slot : MonoBehaviour, IDropHandler
             oldSlot.RemoveItem(item);
 
         SetItem(item);
-
+        ApplyRarityColor(item.Model.Config.Rarity);
         item.transform.SetParent(transform);
         item.transform.localPosition = Vector3.zero;
         item.SetSourceSlot(this);
@@ -194,7 +201,7 @@ public class Slot : MonoBehaviour, IDropHandler
         if (IsActiveSlot)
             _itemContainer.Remove(item.Model);
 
-        _slotImage.sprite = _sprites[Rarity.None];
+        ApplyRarityColor(Rarity.None);
         item.SetSourceSlot(null);
         SetItem(null);
         ShowTip(true);
@@ -207,10 +214,16 @@ public class Slot : MonoBehaviour, IDropHandler
         if (item)
         {
             Droped?.Invoke();
-            _slotImage.sprite = _sprites[CurrentItem.Model.Config.Rarity];
+            ApplyRarityColor(CurrentItem.Model.Config.Rarity);
         }
 
         ShowTip(false);
+    }
+
+    private void ApplyRarityColor (Rarity rarity)
+    {
+        if (_slotImage != null)
+            _slotImage.color = _gameConfig.Colors[rarity];
     }
 
     private void ShowTip (bool isShow)

@@ -1,7 +1,9 @@
+using BigBalls.Services;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using VContainer;
 
 public class ChestCardView : MonoBehaviour
 {
@@ -13,21 +15,20 @@ public class ChestCardView : MonoBehaviour
     [SerializeField] private CanvasGroup _canvasGroup;
     [SerializeField] private RectTransform _rectTransform;
 
-    [Header("Rarity Colors")]
-    [SerializeField] private Color _commonColor = Color.gray;
-    [SerializeField] private Color _rareColor = Color.blue;
-    [SerializeField] private Color _epicColor = Color.magenta;
-    [SerializeField] private Color _legendaryColor = Color.yellow;
-    [SerializeField] private Color _goldColor = Color.yellow;
-
     [Header("EXP Animation")]
     [SerializeField] private float _expFillDuration = 0.5f;
 
     private ICardModel _currentCard;
     private Tween _expTween;
-
+    private GameConfig _gameConfig;
     public RectTransform RectTransform => _rectTransform;
     public CanvasGroup CanvasGroup => _canvasGroup;
+
+    [Inject]
+    public void Construct(IResourceLoader resourceLoader)
+    {
+        _gameConfig = resourceLoader.Load<GameConfig>();
+    }
 
     private void OnDisable()
     {
@@ -63,8 +64,7 @@ public class ChestCardView : MonoBehaviour
         float startExp = _itemExpSlider.value;
         _itemExpSlider.value = startExp;
 
-        SetRarityColor(cardModel.Config.Rarity);
-
+        _rarityBackground.color = _gameConfig.Colors[cardModel.Config.Rarity];
         _canvasGroup.alpha = 0f;
         _rectTransform.localScale = Vector3.zero;
     }
@@ -84,28 +84,9 @@ public class ChestCardView : MonoBehaviour
 
         _newText.Disable();
         _itemExpSlider.Disable();
-
-        SetRarityColor(Rarity.Common, true);
+        _rarityBackground.color = _gameConfig.Colors[Rarity.Gold];
 
         _canvasGroup.alpha = 0f;
-    }
-
-    private void SetRarityColor(Rarity rarity, bool isGold = false)
-    {
-        Color color = rarity switch
-        {
-            Rarity.Common => _commonColor,
-            Rarity.Rare => _rareColor,
-            Rarity.Epic => _epicColor,
-            Rarity.Legendary => _legendaryColor,
-            _ => _commonColor
-        };
-
-        if (isGold)
-            color = _goldColor;
-
-        if (_rarityBackground != null)
-            _rarityBackground.color = color;
     }
 
     public Sequence CreateAppearAnimation(float delay = 0f)

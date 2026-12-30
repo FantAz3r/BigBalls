@@ -116,7 +116,7 @@ public class CardInventory : PopupWindow
 
         foreach (var card in ordered)
         {
-            Slot slot = Instantiate(_slotPrefab, _parent.transform);
+            Slot slot = _objectResolverProvider.CurrentResolver.Instantiate(_slotPrefab, _parent.transform);
             _slots.Add(slot);
             slot.Init(CardType.Any, false);
             slot.HighliterUI.EnableRaycast();

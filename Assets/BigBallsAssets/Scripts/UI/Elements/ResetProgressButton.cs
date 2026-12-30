@@ -1,8 +1,10 @@
 using BigBalls.UI;
+using UnityEngine;
 using VContainer;
 
 public class ResetProgressButton : ButtonClickHandler
 {
+    [SerializeField] bool _isFullReset;
     private ISaveService _saveService;
 
     [Inject]
@@ -13,6 +15,11 @@ public class ResetProgressButton : ButtonClickHandler
 
     protected override void OnClick ()
     {
-        _saveService.ResetSave();
+        if(_isFullReset)
+            _saveService.FullResetSave();
+        else
+            _saveService.ResetSave();
     }
+
+
 }

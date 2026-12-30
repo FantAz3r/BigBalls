@@ -238,32 +238,6 @@ namespace BigBalls.Infrastructure
 
         public void Exit()
         {
-            IsGameStarted = false;
-
-            _scoreCounter.Stop();
-            _levelTimeCounter.Stop();
-            _levelTimeCounter.Reset();
-
-            _lootFactory.Disable();
-            _tileMover.Stop();
-            _levelTimeline.Stop();
-            _updateService.Clear();
-            _soundService.StopAll();
-            _soundSpawner.Disable();
-            _poolService.ClearAllPools();
-            _walletModel.PutAccumulatedCoins();
-
-            _ballsRepository.Save();
-            _artefactsRepository.Save();
-            _weaponRepository.Save();
-            _armorRepository.Save();
-            _helmetRepository.Save();
-            _saveService.Save();
-            _inputService.Dispose();
-
-            _uIFactory.ClearCache();
-            _timeService.SetTimescale(1);
-
             if (_mainMenu != null)
             {
                 _mainMenu.ShopButton.Subscribe(OpenWindow<Shop>);
@@ -274,6 +248,33 @@ namespace BigBalls.Infrastructure
                 _mainMenu.LeaderboardButton.Unsubscribe(OpenWindow<LeaderBoard>);
                 _mainMenu.SelectLevelButton.Subscribe(OpenWindow<LevelSelectionPanel>);
             }
+
+            IsGameStarted = false;
+
+            _walletModel.PutAccumulatedCoins();
+
+            _ballsRepository.Save();
+            _artefactsRepository.Save();
+            _weaponRepository.Save();
+            _armorRepository.Save();
+            _helmetRepository.Save();
+
+            _saveService.Save();
+
+            _inputService.Dispose();
+
+            _scoreCounter.Stop();
+            _levelTimeCounter.Stop();
+            _levelTimeCounter.Reset();
+            _lootFactory.Disable();
+            _tileMover.Stop();
+            _levelTimeline.Stop();
+            _updateService.Clear();
+            _soundService.StopAll();
+            _soundSpawner.Disable();
+            _poolService.ClearAllPools();
+            _uIFactory.ClearCache();
+            _timeService.SetTimescale(1);
         }
     }
 }

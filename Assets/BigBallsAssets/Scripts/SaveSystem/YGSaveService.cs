@@ -45,4 +45,17 @@ public class YGSaveService : ISaveService
 
         _sceneLoader.Load(LevelID.Level0);
     }
+
+    public void FullResetSave ()
+    {
+        GameProgress.ResetAll();
+        Save();
+
+        foreach (var resetble in _resetbles)
+        {
+            resetble.Reset();
+        }
+
+        _sceneLoader.Load(LevelID.Level0);
+    }
 }

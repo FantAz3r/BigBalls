@@ -211,6 +211,7 @@ namespace BigBalls.Factories
             _playerBallContainer.InitMagazine();
             _shooter.StartShoot();
             _cardHolder.Init();
+            _player.BounceTraectory.View();
         }
 
         public void OnResurect()

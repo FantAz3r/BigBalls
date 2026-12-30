@@ -23,6 +23,7 @@ public class ChestCalculator
         _helmetRepository = helmetRepository;
 
         _cards.AddRange(_weaponRepository.AllModels.Values);
+        _cards.Remove(_weaponRepository.AllModels[ItemType.Base]);
         _cards.AddRange(_armorRepository.AllModels.Values);
         _cards.AddRange(_helmetRepository.AllModels.Values);
         _gameConfig = resourceLoader.Load<GameConfig>();
